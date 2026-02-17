@@ -12,3 +12,10 @@ docker-compose.yml
 
 node_modules
 
+sample_docker
+docker-compose*.yml
+docker-entrypoint*.sh
+docker-entrypoint.sh
+Dockerfile*
+nginx.*
+.env*

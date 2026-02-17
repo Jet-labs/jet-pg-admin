@@ -229,6 +229,17 @@ tenantService.createTenant = async ({
       params: { userID, tenantTitle, tenantLogoURL, tenantDBURL, tenantDBType },
     });
 
+    if (!userID) {
+      Logger.log("error", {
+        message: "tenantService:createTenant:catch-2",
+        params: {
+          userID,
+          error: constants.ERROR_CODES.INVALID_USER,
+        },
+      });
+      throw new Error(constants.ERROR_CODES.INVALID_USER);
+    }
+
     const newTenant = await prisma.$transaction(async (tx) => {
       const newTenant = await tx.tblTenants.create({
         data: {
@@ -242,9 +253,17 @@ tenantService.createTenant = async ({
       // add user config
       const newUserConfig = await tx.tblUserTenantConfigMap.create({
         data: {
-          userID: userID,
-          tenantID: newTenant.tenantID,
           config: {},
+          tblTenants: {
+            connect: {
+              tenantID: newTenant.tenantID,
+            },
+          },
+          tblUsers: {
+            connect: {
+              userID,
+            },
+          },
         },
       });
 

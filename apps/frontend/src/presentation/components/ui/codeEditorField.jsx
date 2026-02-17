@@ -1,6 +1,6 @@
 import React from "react"; // useEffect, useMemo, useRef are not strictly needed for this basic version
 import Editor from "@monaco-editor/react";
-import GithubLight from 'monaco-themes/themes/GitHub Light.json';
+// import GithubLight from 'monaco-themes/themes/GitHub Light.json';
 import PropTypes from "prop-types"; // Keep PropTypes
 
 // Define the name we'll use for the GitHub Light theme in Monaco
@@ -33,7 +33,7 @@ export const CodeEditorField = ({
 
   const handleEditorWillMount = (monaco) => {
     // Register the GitHub Light theme using the imported JSON data
-    monaco.editor.defineTheme(GITHUB_LIGHT_THEME_NAME, GithubLight);
+    // monaco.editor.defineTheme(GITHUB_LIGHT_THEME_NAME, GithubLight);
   };
 
   // Monaco options corresponding to CodeMirror's basicSetup and indentWithTab

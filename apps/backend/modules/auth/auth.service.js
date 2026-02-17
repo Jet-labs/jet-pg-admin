@@ -23,6 +23,13 @@ authService.getUserFromFirebaseID = async ({ firebaseID }) => {
         firebaseID,
       },
     });
+    if (!user) {
+      Logger.log("error", {
+        message: "authService:getUserFromFirebaseID:catch-2",
+        params: { firebaseID, error: constants.ERROR_CODES.INVALID_USER },
+      });
+      throw new Error(constants.ERROR_CODES.INVALID_USER);
+    }
     Logger.log("success", {
       message: "authService:getUserFromFirebaseID:userFound",
       params: { user },
@@ -131,6 +138,13 @@ authService.getUserFromEmailID = async ({ email }) => {
         email,
       },
     });
+    if (!user) {
+      Logger.log("error", {
+        message: "authService:getUserFromEmailID:catch-2",
+        params: { email, error: constants.ERROR_CODES.INVALID_USER },
+      });
+      throw new Error(constants.ERROR_CODES.INVALID_USER);
+    }
     Logger.log("success", {
       message: "authService:getUserFromEmailID:userFound",
       params: { user },
