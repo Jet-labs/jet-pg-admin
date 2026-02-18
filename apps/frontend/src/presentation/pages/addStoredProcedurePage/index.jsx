@@ -1,13 +1,20 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
-import { CircularProgress } from "@mui/material";
 import { MdFunctions, MdAdd, MdDelete } from "react-icons/md";
 import { createStoredProcedureAPI } from "../../../data/apis/storedProcedure";
 import { useStoredProceduresActions } from "../../../logic/contexts/storedProceduresContext";
 import { displaySuccess, displayError } from "../../../utils/notification";
 import { extractError } from "../../../utils/error";
 import { CONSTANTS } from "../../../constants";
+import { PageHeader } from "../../components/ui/pageHeader";
+import { FormSection } from "../../components/ui/formSection";
+import { FormInput } from "../../components/ui/formInput";
+import Button from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import Select from "../../components/ui/select";
+import { Textarea } from "../../components/ui/textarea";
+import { Checkbox } from "../../components/ui/checkbox";
 
 const AddStoredProcedurePage = () => {
   const { tenantID, databaseSchemaName } = useParams();
@@ -72,161 +79,157 @@ const AddStoredProcedurePage = () => {
   return (
     <div className="p-4 h-full overflow-auto">
       <div className="max-w-4xl mx-auto">
+
+
+        // ... (imports remain)
+
         {/* Header */}
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-amber-50 rounded">
-            <MdFunctions size={24} className="text-amber-600" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-slate-700">Create Procedure</h1>
-            <p className="text-sm text-slate-500">Create a new procedure in {databaseSchemaName}</p>
-            <p className="text-xs text-slate-400">Requires PostgreSQL 11+</p>
-          </div>
-        </div>
+        <PageHeader
+          title="Create Procedure"
+          subtitle={`Create a new procedure in ${databaseSchemaName}`}
+          icon={MdFunctions}
+        />
 
         <form onSubmit={handleSubmit}>
           {/* Basic Info */}
-          <div className="bg-white p-4 rounded border border-slate-200 mb-4">
-            <h3 className="font-medium text-slate-700 mb-3">Basic Information</h3>
+          <FormSection title="Basic Information">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-600 mb-1">
-                  Procedure Name <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
+                <FormInput
+                  label="Procedure Name"
+                  required
                   value={procedureName}
                   onChange={(e) => setProcedureName(e.target.value)}
                   placeholder="my_procedure"
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded text-sm focus:outline-none focus:border-[#646cff]"
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-600 mb-1">Language</label>
-                <select
+                <Select
                   value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded text-sm focus:outline-none focus:border-[#646cff]"
-                >
-                  <option value="plpgsql">PL/pgSQL</option>
-                  <option value="sql">SQL</option>
-                </select>
+                  onChange={(value) => setLanguage(value)}
+                  options={[
+                    { label: "PL/pgSQL", value: "plpgsql" },
+                    { label: "SQL", value: "sql" },
+                  ]}
+                />
               </div>
             </div>
-          </div>
+          </FormSection>
 
           {/* Options */}
-          <div className="bg-white p-4 rounded border border-slate-200 mb-4">
-            <h3 className="font-medium text-slate-700 mb-3">Options</h3>
+          <FormSection title="Options">
             <div className="flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={orReplace} onChange={(e) => setOrReplace(e.target.checked)} className="rounded" />
+              <Checkbox checked={orReplace} onChange={(e) => setOrReplace(e.target.checked)}>
                 <span className="text-sm text-slate-600">OR REPLACE</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" checked={securityDefiner} onChange={(e) => setSecurityDefiner(e.target.checked)} className="rounded" />
+              </Checkbox>
+              <Checkbox checked={securityDefiner} onChange={(e) => setSecurityDefiner(e.target.checked)}>
                 <span className="text-sm text-slate-600">SECURITY DEFINER</span>
-              </label>
+              </Checkbox>
             </div>
             <p className="text-xs text-slate-400 mt-2">
               Note: Procedures don&apos;t have return types or volatility settings (unlike functions)
             </p>
-          </div>
+          </FormSection>
 
           {/* Parameters */}
-          <div className="bg-white p-4 rounded border border-slate-200 mb-4">
+          <FormSection>
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-medium text-slate-700">Parameters</h3>
-              <button
+              <Button
                 type="button"
                 onClick={addParameter}
-                className="flex items-center gap-1 px-2 py-1 text-sm text-[#646cff] hover:bg-[#eaebff] rounded"
+                variant="ghost"
+                size="sm"
+                className="text-primary hover:bg-primary/10 hover:text-primary"
               >
-                <MdAdd size={16} /> Add Parameter
-              </button>
+                <MdAdd size={16} className="mr-1" /> Add Parameter
+              </Button>
             </div>
             {parameters.length === 0 ? (
-              <p className="text-sm text-slate-400">No parameters defined</p>
+              <p className="text-sm text-muted-foreground">No parameters defined</p>
             ) : (
               <div className="space-y-2">
                 {parameters.map((param, i) => (
                   <div key={i} className="flex items-center gap-2">
-                    <select
+                    <Select
                       value={param.mode}
-                      onChange={(e) => updateParameter(i, "mode", e.target.value)}
-                      className="px-2 py-1 bg-white border border-slate-300 rounded text-sm w-20"
-                    >
-                      <option value="IN">IN</option>
-                      <option value="OUT">OUT</option>
-                      <option value="INOUT">INOUT</option>
-                    </select>
-                    <input
+                      onChange={(value) => updateParameter(i, "mode", value)}
+                      className="w-24"
+                      options={[
+                        { label: "IN", value: "IN" },
+                        { label: "OUT", value: "OUT" },
+                        { label: "INOUT", value: "INOUT" },
+                      ]}
+                    />
+                    <Input
                       type="text"
                       value={param.name}
                       onChange={(e) => updateParameter(i, "name", e.target.value)}
                       placeholder="param_name"
-                      className="flex-1 px-2 py-1 bg-white border border-slate-300 rounded text-sm"
+                      className="flex-1"
                     />
-                    <input
+                    <Input
                       type="text"
                       value={param.type}
                       onChange={(e) => updateParameter(i, "type", e.target.value)}
                       placeholder="type"
-                      className="w-32 px-2 py-1 bg-white border border-slate-300 rounded text-sm"
+                      className="w-32"
                     />
-                    <input
+                    <Input
                       type="text"
                       value={param.default}
                       onChange={(e) => updateParameter(i, "default", e.target.value)}
                       placeholder="default"
-                      className="w-24 px-2 py-1 bg-white border border-slate-300 rounded text-sm"
+                      className="w-24"
                     />
-                    <button
+                    <Button
                       type="button"
                       onClick={() => removeParameter(i)}
-                      className="p-1 text-red-500 hover:bg-red-50 rounded"
+                      variant="ghost"
+                      size="icon"
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                     >
                       <MdDelete size={18} />
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </FormSection>
 
           {/* Procedure Body */}
-          <div className="bg-white p-4 rounded border border-slate-200 mb-4">
+          <FormSection>
             <label className="block text-sm font-medium text-slate-600 mb-2">
               Procedure Body <span className="text-red-500">*</span>
             </label>
-            <textarea
+            <Textarea
               value={body}
               onChange={(e) => setBody(e.target.value)}
               rows={12}
-              className="w-full px-3 py-2 bg-white border border-slate-300 rounded text-sm font-mono focus:outline-none focus:border-[#646cff]"
+              className="font-mono"
             />
             <p className="text-xs text-slate-400 mt-2">
               Procedures can use COMMIT and ROLLBACK for transaction control (unlike functions)
             </p>
-          </div>
+          </FormSection>
 
           {/* Actions */}
           <div className="flex gap-3">
-            <button
+            <Button
               type="submit"
               disabled={isPending}
-              className="flex items-center gap-2 px-6 py-2 bg-[#646cff] text-white rounded hover:bg-[#5558dd] disabled:opacity-50"
+              loading={isPending}
             >
-              {isPending && <CircularProgress size={16} color="inherit" />}
               Create Procedure
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => navigate(-1)}
-              className="px-6 py-2 border border-slate-300 text-slate-600 rounded hover:bg-slate-50"
+              variant="outline"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       </div>

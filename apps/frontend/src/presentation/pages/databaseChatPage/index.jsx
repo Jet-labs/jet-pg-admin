@@ -15,6 +15,8 @@ import {
 import { PGSQLQueryExecutor } from "../../components/dataQueryComponents/pgsqlQueryExecutor";
 import { CONSTANTS } from "../../../constants";
 import { Tooltip } from "@mui/material";
+import Button from "../../components/ui/button";
+import { Textarea } from "../../components/ui/textarea";
 
 // --- Components ---
 
@@ -26,7 +28,7 @@ const ConfidenceBadge = ({ score }) => {
   if (percentage < 40) color = "text-red-600 bg-red-50 border-red-200";
 
   return (
-    <div className={`flex flex-row items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium border ${color}`}>
+    <div className={`flex flex-row items-center gap-1.5 px-2 py-1 rounded text-xs font-medium border ${color}`}>
       <HiLightningBolt className="text-sm" /> <span>{percentage}% Confidence</span>
     </div>
   );
@@ -77,11 +79,11 @@ const MessageBubble = ({ message, isUser, onRetry }) => {
         {/* Avatar */}
         <div className="flex-shrink-0 pt-0.5">
           {isUser ? (
-            <div className="w-9 h-9 rounded-lg bg-slate-700 flex items-center justify-center text-white text-xs font-semibold">
+            <div className="w-9 h-9 rounded bg-slate-700 flex items-center justify-center text-white text-xs font-semibold">
               YOU
             </div>
           ) : (
-            <div className="w-9 h-9 rounded-lg bg-[#646cff] flex items-center justify-center text-white">
+              <div className="w-9 h-9 rounded bg-primary flex items-center justify-center text-white">
               <IoSparklesSharp className="w-4 h-4" />
             </div>
           )}
@@ -103,20 +105,24 @@ const MessageBubble = ({ message, isUser, onRetry }) => {
 
             {/* Action Buttons */}
             <div className="flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={handleCopy}
-                className="p-1.5 text-slate-500 hover:text-[#646cff] bg-white hover:bg-slate-50 rounded-lg transition-colors border border-slate-200"
+                className="h-7 w-7 text-slate-500 hover:text-primary bg-white hover:bg-slate-50 border border-slate-200"
                 title="Copy"
               >
                 <IoCopyOutline size={14} />
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => onRetry && onRetry(message)}
-                className="p-1.5 text-slate-500 hover:text-[#646cff] bg-white hover:bg-slate-50 rounded-lg transition-colors border border-slate-200"
+                className="h-7 w-7 text-slate-500 hover:text-primary bg-white hover:bg-slate-50 border border-slate-200"
                 title="Retry"
               >
                 <IoRefreshOutline size={14} />
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -150,14 +156,15 @@ const MessageBubble = ({ message, isUser, onRetry }) => {
 };
 
 const SuggestedQueryCard = ({ icon, title, desc, onClick }) => (
-  <button
+  <Button
+    variant="outline"
     onClick={onClick}
-    className="flex flex-col items-start p-4 bg-white border border-slate-200 rounded-lg hover:border-[#646cff] hover:bg-slate-50 transition-all duration-200 group text-left"
+    className="flex flex-col items-start p-4 h-auto bg-white border-slate-200 hover:border-primary hover:bg-slate-50 transition-all duration-200 group text-left w-full"
   >
     <span className="text-2xl mb-2 grayscale group-hover:grayscale-0 transition-all duration-200">{icon}</span>
     <span className="font-medium text-slate-800 text-sm">{title}</span>
-    <span className="text-xs text-slate-500 mt-1">{desc}</span>
-  </button>
+    <span className="text-xs text-muted-foreground mt-1 font-normal">{desc}</span>
+  </Button>
 );
 
 const DatabaseChatPage = () => {
@@ -345,56 +352,49 @@ const DatabaseChatPage = () => {
       {/* Header */}
       <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-[#646cff] rounded-lg flex items-center justify-center text-white">
+          <div className="w-9 h-9 bg-primary rounded flex items-center justify-center text-white">
             <IoStatsChart className="text-lg" />
           </div>
           <div>
-            <h1 className="text-sm font-bold text-slate-800">Data Explorer</h1>
+            <h1 className="text-lg font-bold text-slate-700">Data Explorer</h1>
             <p className="text-[11px] text-slate-500 font-medium">AI-POWERED ANALYTICS</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {/* Read-Only Mode Toggle */}
           <Tooltip title={readOnlyMode ? "Read-Only Mode: Write queries will be analyzed but not executed" : "Full Mode: All queries will be executed"} arrow>
-            <button
+            <Button
               onClick={() => setReadOnlyMode(!readOnlyMode)}
-              className={`flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg transition-colors border ${
+              variant="outline"
+              size="sm"
+              startIcon={readOnlyMode ? <IoShieldCheckmark size={14} /> : <IoShieldOutline size={14} />}
+              className={
                 readOnlyMode
                   ? "bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
                   : "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
-              }`}
+              }
             >
-              {readOnlyMode ? (
-                <>
-                  <IoShieldCheckmark size={14} />
-                  Read-Only
-                </>
-              ) : (
-                <>
-                  <IoShieldOutline size={14} />
-                  Full Access
-                </>
-              )}
-            </button>
+              {readOnlyMode ? "Read-Only" : "Full Access"}
+            </Button>
           </Tooltip>
           
-          {isPanelOpen ? (
-            <button
-              onClick={() => setIsPanelOpen(false)}
-              className="text-xs font-medium text-slate-600 hover:text-slate-800 px-3 py-2 hover:bg-slate-100 rounded-lg transition-colors bg-white border border-slate-200"
-            >
-              Hide Query Panel
-            </button>
-          ):<button onClick={() => setIsPanelOpen(true)} className="text-xs font-medium text-slate-600 hover:text-slate-800 px-3 py-2 hover:bg-slate-100 rounded-lg transition-colors bg-white border border-slate-200">
-              Show Query Panel
-            </button>
-          }
-          <button
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsPanelOpen(!isPanelOpen)}
+            className="text-slate-600 hover:text-slate-800 bg-white border-slate-200"
+          >
+            {isPanelOpen ? "Hide Query Panel" : "Show Query Panel"}
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => { setMessages([]); setConversationHistory([]); setCurrentQuery(null); setIsPanelOpen(false); }}
-            className="text-xs font-medium text-slate-600 hover:text-red-600 px-3 py-2 hover:bg-red-50 rounded-lg transition-colors bg-white border border-slate-200"
+            className="text-slate-600 hover:text-destructive hover:bg-red-50 bg-white border-slate-200 hover:border-red-200"
           >
             Reset Session
-          </button>
+          </Button>
         </div>
       </header>
 
@@ -412,10 +412,10 @@ const DatabaseChatPage = () => {
               <div className="flex-1 overflow-y-auto scroll-smooth">
                 {messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center p-6">
-                    <div className="w-14 h-14 bg-[#646cff] rounded-lg flex items-center justify-center mb-6">
+                    <div className="w-14 h-14 bg-primary rounded flex items-center justify-center mb-6">
                       <IoSparklesSharp className="text-2xl text-white" />
                     </div>
-                    <h2 className="text-xl font-semibold text-slate-800 mb-2">How can I help you today?</h2>
+                    <h2 className="text-xl font-bold text-slate-700 mb-2">How can I help you today?</h2>
                     <p className="text-slate-500 text-sm mb-8 text-center max-w-md">
                       I can analyze your data, generate visualizations, and SQL queries.
                     </p>
@@ -439,13 +439,13 @@ const DatabaseChatPage = () => {
               {/* Input Area */}
               <div className="p-4 bg-white border-t border-slate-200">
                 <div className="max-w-3xl mx-auto">
-                  <div className="bg-white rounded-lg border border-slate-200 overflow-hidden focus-within:border-[#646cff] transition-colors">
-                    <textarea
+                  <div className="bg-white rounded border border-slate-200 overflow-hidden focus-within:border-primary transition-colors focus-within:ring-1 focus-within:ring-primary">
+                    <Textarea
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.trim() && !isStreaming) sendMessage(input); } }}
                       placeholder="Ask a question about your data..."
-                      className="w-full text-sm max-h-40 p-4 bg-transparent border-none outline-none resize-none text-slate-700 placeholder-slate-400 leading-relaxed"
+                      className="w-full text-sm max-h-40 p-4 bg-transparent border-none outline-none resize-none text-slate-700 placeholder:text-slate-400 leading-relaxed shadow-none focus-visible:ring-0"
                       rows={1}
                       disabled={isStreaming}
                     />
@@ -463,31 +463,33 @@ const DatabaseChatPage = () => {
                       <div className="flex items-center gap-2">
                         {/* Cancel button - only show when streaming */}
                         {isStreaming && (
-                          <button
+                          <Button
+                            variant="destructive"
+                            size="icon"
                             onClick={cancelStream}
-                            className="p-2.5 rounded-lg transition-all duration-200 flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100 border border-red-200"
+                            className="h-9 w-9 bg-red-50 text-destructive hover:bg-red-100 border border-red-200 shadow-sm"
                             title="Stop generating"
                           >
                             <IoStop size={18} />
-                          </button>
+                          </Button>
                         )}
                         
                         {/* Send button */}
-                        <button
+                        <Button
                           onClick={() => sendMessage(input)}
                           disabled={!input.trim() || isStreaming}
-                          className={`p-2.5 rounded-lg transition-all duration-200 flex items-center justify-center
-                            ${input.trim() && !isStreaming
-                              ? 'bg-[#646cff] text-white hover:bg-[#5558e3]'
-                              : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                          size="icon"
+                          className={`h-9 w-9 transition-all duration-200 shadow-sm ${input.trim() && !isStreaming
+                            ? ''
+                            : 'bg-slate-100 text-slate-400 hover:bg-slate-100 border-none'
                             }`}
                         >
                           {isStreaming ? (
                             <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                           ) : (
-                            <MdSend size={20} />
+                              <MdSend size={18} />
                           )}
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -507,13 +509,15 @@ const DatabaseChatPage = () => {
                 <div className="h-full flex flex-col bg-white border-l border-slate-200">
                   {/* Panel Header */}
                   <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
-                    <h3 className="text-sm font-semibold text-slate-700">Query Executor</h3>
-                    <button
+                    <h3 className="text-base font-semibold text-slate-700">Query Executor</h3>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => setIsPanelOpen(false)}
-                      className="bg-[#646cff]/10 p-1.5 text-slate-500 hover:text-slate-700 hover:bg-slate-200 rounded-lg transition-colors"
+                      className="h-8 w-8 text-slate-500 hover:text-slate-700"
                     >
                       <IoClose size={18} />
-                    </button>
+                    </Button>
                   </div>
                   {/* Query Executor */}
                   <div className="flex-1 overflow-hidden">

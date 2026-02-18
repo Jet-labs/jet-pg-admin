@@ -12,7 +12,7 @@
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
-  color: #646cff;
+  color: var(--color-primary);
   color-scheme: light;
 }
 
@@ -45,7 +45,7 @@ input[type="range"]:focus {
 /***** Chrome, Safari, Opera and Edge Chromium styles *****/
 /* slider track */
 input[type="range"]::-webkit-slider-runnable-track {
-   background-color: #646cff5e;
+  background-color: color-mix(in srgb, var(--color-primary), transparent 63%);
    border-radius: 0.5rem;
    height: 0.5rem;  
 }
@@ -57,17 +57,13 @@ input[type="range"]::-webkit-slider-thumb {
    margin-top: -4px;
 
    /*custom styles*/
-   background-color: #646cff;
+  background-color: var(--color-primary);
    height: 1rem;
    width: 1rem;
    border-radius: 50%;
 }
 
-input[type="range"]:focus::-webkit-slider-thumb {   
-  /* border: 1px solid #053a5f;
-  outline: 3px solid #053a5f;
-  outline-offset: 0.125rem;  */
-}
+
 
 /******** Firefox styles ********/
 /* slider track */
@@ -132,12 +128,14 @@ input[type="range"]:focus::-moz-range-thumb {
   position: relative;
 }
 
-.react-grid-item.react-grid-placeholder { background: #646cff !important; }
+.react-grid-item.react-grid-placeholder {
+  background: var(--color-primary) !important;
+}
 
 .react-grid-placeholder {
-  background: #646cff3a !important;
+  background: color-mix(in srgb, var(--color-primary), transparent 77%) !important;
   /* Tailwind blue-500 tint */
-  border: 2px dashed #646cffb4;
+  border: 2px dashed color-mix(in srgb, var(--color-primary), transparent 29%);
   border-radius: 4px;
   /* Match widget card radius */
   transition: all 0.15s ease;

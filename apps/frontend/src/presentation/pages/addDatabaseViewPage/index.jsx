@@ -1,13 +1,19 @@
 import React, { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CircularProgress } from "@mui/material";
 import { MdTableView } from "react-icons/md";
 import { createDatabaseViewAPI } from "../../../data/apis/databaseView";
 import { useDatabaseViewsActions } from "../../../logic/contexts/databaseViewsContext";
 import { displaySuccess, displayError } from "../../../utils/notification";
 import { extractError } from "../../../utils/error";
 import { CONSTANTS } from "../../../constants";
+import { PageHeader } from "../../components/ui/pageHeader";
+import { FormSection } from "../../components/ui/formSection";
+import { FormInput } from "../../components/ui/formInput";
+import Button from "../../components/ui/button";
+import Select from "../../components/ui/select";
+import { Textarea } from "../../components/ui/textarea";
+import { Checkbox } from "../../components/ui/checkbox";
 
 const AddDatabaseViewPage = () => {
   const { tenantID, databaseSchemaName } = useParams();
@@ -57,86 +63,76 @@ const AddDatabaseViewPage = () => {
   return (
     <div className="p-4 h-full overflow-auto">
       <div className="max-w-4xl mx-auto">
+
+
+        // ... (imports remain)
+
         {/* Header */}
-        <div className="flex items-center gap-2 mb-4">
-          <div className="p-2 bg-[#eaebff] rounded">
-            <MdTableView size={24} className="text-[#646cff]" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-slate-700">Create View</h1>
-            <p className="text-sm text-slate-500">Create a new database view in {databaseSchemaName}</p>
-          </div>
-        </div>
+        <PageHeader
+          title="Create View"
+          subtitle={`Create a new database view in ${databaseSchemaName}`}
+          icon={MdTableView}
+        />
 
         <form onSubmit={handleSubmit}>
           {/* View Name */}
-          <div className="bg-white p-4 rounded border border-slate-200 mb-4">
-            <label className="block text-sm font-medium text-slate-600 mb-2">
-              View Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
+          <FormSection>
+            <FormInput
+              label="View Name"
+              required
               value={viewName}
               onChange={(e) => setViewName(e.target.value)}
               placeholder="my_view"
-              className="w-full px-3 py-2 border border-slate-300 rounded text-sm focus:outline-none focus:border-[#646cff]"
             />
-          </div>
+          </FormSection>
 
           {/* Options */}
-          <div className="bg-white p-4 rounded border border-slate-200 mb-4">
-            <h3 className="font-medium text-slate-700 mb-3">Options</h3>
+          <FormSection title="Options">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={orReplace}
-                  onChange={(e) => setOrReplace(e.target.checked)}
-                  className="rounded"
-                />
+              <Checkbox
+                checked={orReplace}
+                onChange={(e) => setOrReplace(e.target.checked)}
+              >
                 <span className="text-sm text-slate-600">OR REPLACE</span>
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={materialized}
-                  onChange={(e) => setMaterialized(e.target.checked)}
-                  className="rounded"
-                />
+              </Checkbox>
+              <Checkbox
+                checked={materialized}
+                onChange={(e) => setMaterialized(e.target.checked)}
+              >
                 <span className="text-sm text-slate-600">MATERIALIZED</span>
-              </label>
+              </Checkbox>
               <div>
                 <label className="block text-xs text-slate-500 mb-1">Check Option</label>
-                <select
+                <Select
                   value={checkOption}
-                  onChange={(e) => setCheckOption(e.target.value)}
-                  className="w-full px-2 py-1 border border-slate-300 rounded text-sm focus:outline-none focus:border-[#646cff]"
+                  onChange={(value) => setCheckOption(value)}
                   disabled={materialized}
-                >
-                  <option value="">None</option>
-                  <option value="LOCAL">LOCAL</option>
-                  <option value="CASCADED">CASCADED</option>
-                </select>
+                  options={[
+                    { label: "None", value: "" },
+                    { label: "LOCAL", value: "LOCAL" },
+                    { label: "CASCADED", value: "CASCADED" },
+                  ]}
+                />
               </div>
             </div>
-          </div>
+          </FormSection>
 
           {/* SELECT Query */}
-          <div className="bg-white p-4 rounded border border-slate-200 mb-4">
+          <FormSection>
             <label className="block text-sm font-medium text-slate-600 mb-2">
               SELECT Query <span className="text-red-500">*</span>
             </label>
-            <textarea
+            <Textarea
               value={selectQuery}
               onChange={(e) => setSelectQuery(e.target.value)}
               placeholder="SELECT column1, column2 FROM table_name WHERE condition"
               rows={10}
-              className="w-full px-3 py-2 border border-slate-300 rounded text-sm font-mono focus:outline-none focus:border-[#646cff]"
+              className="font-mono"
             />
             <p className="text-xs text-slate-400 mt-2">
               Enter the SELECT statement that defines the view (without CREATE VIEW).
             </p>
-          </div>
+          </FormSection>
 
           {/* Preview */}
           <div className="bg-slate-50 p-4 rounded border border-slate-200 mb-4">
@@ -151,21 +147,20 @@ const AddDatabaseViewPage = () => {
 
           {/* Actions */}
           <div className="flex gap-3">
-            <button
+            <Button
               type="submit"
               disabled={isPending}
-              className="flex items-center gap-2 px-6 py-2 bg-[#646cff] text-white rounded hover:bg-[#5558dd] disabled:opacity-50"
+              loading={isPending}
             >
-              {isPending && <CircularProgress size={16} color="inherit" />}
               Create View
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
               onClick={() => navigate(-1)}
-              className="px-6 py-2 border border-slate-300 text-slate-600 rounded hover:bg-slate-50"
+              variant="outline"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       </div>

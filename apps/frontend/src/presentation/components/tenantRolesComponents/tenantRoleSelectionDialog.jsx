@@ -1,9 +1,10 @@
-import { Checkbox } from "@mui/material";
+import { Checkbox } from "../ui/checkbox";
 import React, { useState } from "react";
 import { FaTimes } from "react-icons/fa";
 import { CONSTANTS } from "../../../constants";
 import { TenantRoleSelectionInput } from "./tenantRoleSelectionInput";
 import PropTypes from "prop-types";
+import { Button } from "../ui/button";
 
 export const TenantRoleSelectionDialog = ({
   tenantID,
@@ -43,12 +44,14 @@ export const TenantRoleSelectionDialog = ({
           <h2 className="text-lg font-medium text-slate-700">
             {CONSTANTS.STRINGS.TENANT_ROLE_SELECTION_TITLE}
           </h2>
-          <button
+          <Button
             onClick={handleCloseTenantRoleSelectDialog}
-            className="rounded p-1 font-thin text-slate-700 hover:text-[#646cff] bg-white outline-none focus:outline-none border-0"
+            variant="ghost"
+            size="icon"
+            className="rounded p-1 font-thin text-slate-700 hover:text-primary bg-white outline-none focus:outline-none border-0"
           >
             <FaTimes className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
 
         {/* Content */}
@@ -62,14 +65,13 @@ export const TenantRoleSelectionDialog = ({
                       userTenantRelationship ==
                       CONSTANTS.ROLES.PRIMARY.ADMIN.value
                     }
-                    onChange={(_, checked) => {
+                    onChange={(e) => {
                       setUserTenantRelationship(
-                        checked
+                        e.target.checked
                           ? CONSTANTS.ROLES.PRIMARY.ADMIN.value
                           : CONSTANTS.ROLES.PRIMARY.MEMBER.value
                       );
                     }}
-                    className="!p-0 text-[#646cff] hover:bg-[#646cff]/10 focus:outline-none focus:ring-2 focus:ring-[#646cff]/50"
                   />
                   <span className="text-sm font-medium mr-2 text-slate-700">
                     {CONSTANTS.STRINGS.TENANT_ROLE_SELECTION_MEMBERSHIP_LABEL}
@@ -92,17 +94,18 @@ export const TenantRoleSelectionDialog = ({
 
         {/* Footer */}
         <div className="p-4 pt-0 flex flex-row justify-stretch items-center w-full">
-          <button
+          <Button
             onClick={() => {
               handleSubmitTenantRoleSelectDialog({
                 roleIDs: selectedTenantRoleIDs,
                 userTenantRelationship,
               });
             }}
-            className={`flex w-full items-center justify-center rounded border border-[#646cff] bg-white px-4 py-2 text-sm font-medium text-[#646cff] hover:bg-[#646cff]/10 focus:outline-none focus:ring-2 focus:ring-[#646cff]/50 `}
+            variant="outline-primary"
+            fullWidth={true}
           >
             {CONSTANTS.STRINGS.TENANT_ROLE_SELECTION_SUBMIT}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

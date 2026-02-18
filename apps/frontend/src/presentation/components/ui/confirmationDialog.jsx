@@ -1,14 +1,9 @@
-import CloseIcon from "@mui/icons-material/Close";
-import {
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-} from "@mui/material";
-import PropTypes from "prop-types";
 import React from "react";
+import PropTypes from "prop-types";
+import { Modal, Spin, Typography } from "antd";
+import Button from "./button";
+
+const { Text } = Typography;
 
 export const ConfirmationDialog = ({
   onDecline,
@@ -20,54 +15,52 @@ export const ConfirmationDialog = ({
   loadingText,
   confirmText,
 }) => {
-  ConfirmationDialog.propTypes = {
-    onDecline: PropTypes.func.isRequired,
-    onAccepted: PropTypes.func.isRequired,
-    title: PropTypes.string.isRequired,
-    message: PropTypes.string.isRequired,
-    open: PropTypes.bool.isRequired,
-    isLoading: PropTypes.bool.isRequired,
-    loadingText: PropTypes.string,
-    confirmText: PropTypes.string,
-  };
   return (
-    <Dialog
+    <Modal
       open={open}
-      onClose={onDecline}
-      aria-labelledby="alert-dialog-title"
-      aria-describedby="alert-dialog-description"
+      title={
+        !isLoading && (
+          <Text strong style={{ fontSize: 13 }}>
+            {title}
+          </Text>
+        )
+      }
+      onCancel={onDecline}
+      footer={
+        isLoading
+          ? null
+          : [
+            <Button key="confirm" size="sm" onClick={onAccepted}>
+              {confirmText || "Confirm"}
+            </Button>,
+          ]
+      }
+      width={400}
+      destroyOnClose
     >
       {isLoading ? (
-        <DialogContent className="!flex !flex-row !justify-start !items-center !p-2">
+        <div className="flex flex-row justify-start items-center p-2 gap-3">
           {loadingText && (
-            <span className="!text-sm font-semibold text-slate-700">
+            <Text strong style={{ fontSize: 12 }}>
               {loadingText}
-            </span>
+            </Text>
           )}
-          <CircularProgress size={16} className="!ml-3" />
-        </DialogContent>
+          <Spin size="small" />
+        </div>
       ) : (
-        <>
-          <DialogTitle className="!p-3 !text-sm !flex flex-row justify-between items-center w-full !font-semibold">
-            {title}
-            <IconButton aria-label="close" onClick={onDecline}>
-              <CloseIcon className="!text-base !text-slate-600" />
-            </IconButton>
-          </DialogTitle>
-          <DialogContent className="!px-3">
-            <span className="!font-normal !text-sm">{message}</span>
-          </DialogContent>
-          <DialogActions className="!p-3 !pt-1">
-            <button
-              type="button"
-              onClick={onAccepted}
-              className="px-3 py-2 text-xs font-medium text-center text-white bg-blue-700 rounded hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800"
-            >
-              {confirmText ? confirmText : "Confirm"}
-            </button>
-          </DialogActions>
-        </>
+          <Text style={{ fontSize: 13 }}>{message}</Text>
       )}
-    </Dialog>
+    </Modal>
   );
+};
+
+ConfirmationDialog.propTypes = {
+  onDecline: PropTypes.func.isRequired,
+  onAccepted: PropTypes.func.isRequired,
+  title: PropTypes.string.isRequired,
+  message: PropTypes.string.isRequired,
+  open: PropTypes.bool.isRequired,
+  isLoading: PropTypes.bool.isRequired,
+  loadingText: PropTypes.string,
+  confirmText: PropTypes.string,
 };

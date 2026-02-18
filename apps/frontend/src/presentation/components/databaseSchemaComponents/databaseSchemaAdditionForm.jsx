@@ -1,4 +1,4 @@
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import { CONSTANTS } from "../../../constants";
@@ -7,6 +7,8 @@ import { displayError, displaySuccess } from "../../../utils/notification";
 import { formValidations } from "../../../utils/formValidation";
 import PropTypes from "prop-types";
 import React from "react";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 
 export const DatabaseSchemaAdditionForm = ({ tenantID }) => {
   DatabaseSchemaAdditionForm.propTypes = {
@@ -62,11 +64,10 @@ export const DatabaseSchemaAdditionForm = ({ tenantID }) => {
             >
               {CONSTANTS.STRINGS.ADD_SCHEMA_FORM_NAME_FIELD_LABEL}
             </label>
-            <input
-              type="databaseSchemaName"
+            <Input
+              type="text"
               name="databaseSchemaName"
               id="databaseSchemaName"
-              className=" placeholder:text-slate-400 bg-slate-50 text-sm border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
               placeholder={
                 CONSTANTS.STRINGS.ADD_SCHEMA_FORM_NAME_FIELD_PLACEHOLDER
               }
@@ -77,16 +78,13 @@ export const DatabaseSchemaAdditionForm = ({ tenantID }) => {
             />
           </div>
 
-          <button
+          <Button
             type="submit"
+            loading={isCreatingNewDatabaseSchema}
             disabled={isCreatingNewDatabaseSchema}
-            className="flex flex-row justify-center items-center px-3 py-2 text-xs font-medium text-center text-white bg-[#646cff] rounded hover:bg-[#646cff] focus:ring-4 focus:outline-none "
           >
-            {isCreatingNewDatabaseSchema && (
-              <CircularProgress className="!mr-3" size={16} color="white" />
-            )}
             {CONSTANTS.STRINGS.ADD_SCHEMA_FORM_SUBMIT_BUTTON}
-          </button>
+          </Button>
         </form>
       </div>
     </section>

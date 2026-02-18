@@ -70,13 +70,13 @@ export const DatabaseSchemaDrawerList = () => {
               <div
                 className={`flex flex-col items-center justify-center w-full rounded mb-2 p-3 ${
                   isCurrentPage
-                    ? "bg-[#eaebff]"
-                    : "bg-gray-100 hover:bg-[#eaebff]"
+                  ? "bg-primary/10"
+                  : "bg-gray-100 hover:bg-primary/10"
                 }`}
               >
                 <div
                   className={`flex flex-col items-center justify-center ${
-                    isCurrentPage ? "text-[#646cff]" : "text-gray-600"
+                    isCurrentPage ? "text-primary" : "text-gray-600"
                   }`}
                 >
                   {item.icon}
@@ -84,7 +84,7 @@ export const DatabaseSchemaDrawerList = () => {
                 {
                   <p
                     className={`mt-1 text-xs font-semibold ${
-                      isCurrentPage ? "text-[#646cff]" : "text-gray-600"
+                      isCurrentPage ? "text-primary" : "text-gray-600"
                     }`}
                   >
                     {item.text}

@@ -1,14 +1,30 @@
 import React, { useMemo, useState, useCallback, useEffect } from "react";
 import {
-  FaChevronDown,
-  FaTimes,
-  FaPlus,
-  FaTrash,
-  FaLayerGroup,
+  FaTimes, // Still used for close button in header
 } from "react-icons/fa";
+import {
+  PlusOutlined,
+  DeleteOutlined,
+  GroupOutlined,
+  SortAscendingOutlined
+} from '@ant-design/icons';
 import { CONSTANTS } from "../../../constants";
 import { PostgreSQLUtils } from "../../../utils/postgre";
 import PropTypes from "prop-types";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import Select from "../ui/select";
+import { InputNumber } from "../ui/inputNumber";
+import { DatePicker } from "../ui/datePicker";
+import { Space } from "../ui/space";
+import { Text, Heading } from "../ui/typography";
+import { Badge } from "../ui/badge";
+import { Modal } from "../ui/modal";
+import { Drawer } from "../ui/drawer";
+import { Divider } from "../ui/divider";
+import dayjs from "dayjs";
+
+
 
 // Operator definitions based on field types
 const OPERATORS_BY_TYPE = {
@@ -110,24 +126,23 @@ const FilterRule = ({
     return availableOperators.find((op) => op.value === rule.operator);
   }, [availableOperators, rule.operator]);
 
-  const handleFieldChange = (e) => {
+  const handleFieldChange = (value) => {
     onUpdate(index, {
       ...rule,
-      field: e.target.value,
-      operator: "",
-      value: "",
+      field: value,
+      operator: "", // Reset operator
+      value: "",     // Reset value
     });
   };
 
-  const handleOperatorChange = (e) => {
-    const newOperator = e.target.value;
+  const handleOperatorChange = (value) => {
     const operatorDef = availableOperators.find(
-      (op) => op.value === newOperator
+      (op) => op.value === value
     );
 
     onUpdate(index, {
       ...rule,
-      operator: newOperator,
+      operator: value,
       value: operatorDef?.requiresValue ? rule.value : null,
     });
   };
@@ -139,18 +154,19 @@ const FilterRule = ({
   const renderValueInput = () => {
     if (!selectedOperator?.requiresValue) return null;
 
+    const commonStyle = { width: '100%' };
+
     // Multi-value input (for IN, NOT IN)
     if (selectedOperator.multiValue) {
+      // Use Antd Select with mode="tags" for multi-value input
       return (
-        <input
-          type="text"
-          value={Array.isArray(rule.value) ? rule.value.join(", ") : rule.value}
-          onChange={(e) => {
-            const values = e.target.value.split(",").map((v) => v.trim());
-            handleValueChange(values);
-          }}
-          placeholder="Enter values separated by commas"
-          className="w-full rounded border p-2 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
+        <Select
+          mode="tags"
+          style={commonStyle}
+          placeholder="Enter values"
+          value={Array.isArray(rule.value) ? rule.value : (rule.value ? [rule.value] : [])}
+          onChange={(values) => handleValueChange(values)}
+          tokenSeparators={[',']}
         />
       );
     }
@@ -160,63 +176,91 @@ const FilterRule = ({
       const [min = "", max = ""] = Array.isArray(rule.value)
         ? rule.value
         : ["", ""];
+
+      const isDate = normalizedFieldType === CONSTANTS.DATA_TYPES.DATETIME;
+      const isNumber = normalizedFieldType === CONSTANTS.DATA_TYPES.NUMBER;
+
+      if (isDate) {
+        return (
+          <Space.Compact style={commonStyle}>
+            <DatePicker
+              showTime
+              value={min ? dayjs(min) : null}
+              onChange={(date) => handleValueChange([date ? date.toISOString() : "", max])}
+              placeholder="Start Date"
+              style={{ width: '50%' }}
+            />
+            <DatePicker
+              showTime
+              value={max ? dayjs(max) : null}
+              onChange={(date) => handleValueChange([min, date ? date.toISOString() : ""])}
+              placeholder="End Date"
+              style={{ width: '50%' }}
+            />
+          </Space.Compact>
+        );
+      }
+
+      if (isNumber) {
+        return (
+          <Space.Compact style={commonStyle}>
+            <InputNumber 
+              value={min} 
+              onChange={(val) => handleValueChange([val, max])}
+              placeholder="Min"
+              style={{ width: '50%' }}
+            />
+            <InputNumber
+              value={max}
+              onChange={(val) => handleValueChange([min, val])}
+              placeholder="Max"
+              style={{ width: '50%' }}
+            />
+          </Space.Compact>
+        );
+      }
+
       return (
-        <div className="flex gap-2">
-          <input
-            type={
-              normalizedFieldType === CONSTANTS.DATA_TYPES.DATETIME
-                ? "datetime-local"
-                : normalizedFieldType === CONSTANTS.DATA_TYPES.NUMBER
-                  ? "number"
-                  : "text"
-            }
+        <Space.Compact style={commonStyle}>
+          <Input
             value={min}
             onChange={(e) => handleValueChange([e.target.value, max])}
             placeholder="Min"
-            className="w-full rounded border p-2 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
+            style={{ width: '50%' }}
           />
-          <span className="flex items-center text-gray-500">and</span>
-          <input
-            type={
-              normalizedFieldType === CONSTANTS.DATA_TYPES.DATETIME
-                ? "datetime-local"
-                : normalizedFieldType === CONSTANTS.DATA_TYPES.NUMBER
-                  ? "number"
-                  : "text"
-            }
+          <Input
             value={max}
             onChange={(e) => handleValueChange([min, e.target.value])}
             placeholder="Max"
-            className="w-full rounded border p-2 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
+            style={{ width: '50%' }}
           />
-        </div>
+        </Space.Compact>
       );
     }
 
     // Boolean input
     if (normalizedFieldType === CONSTANTS.DATA_TYPES.BOOLEAN) {
       return (
-        <select
-          value={rule.value}
-          onChange={(e) => handleValueChange(e.target.value === "true")}
-          className="w-full appearance-none rounded border p-2 pr-8 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
+        <Select
+          style={commonStyle}
+          value={rule.value === "" ? undefined : String(rule.value)}
+          onChange={(val) => handleValueChange(val === "true")}
+          placeholder="Select..."
         >
-          <option value="">Select...</option>
-          <option value="true">True</option>
-          <option value="false">False</option>
-        </select>
+          <Option value="true">True</Option>
+          <Option value="false">False</Option>
+        </Select>
       );
     }
 
     // Number input
     if (normalizedFieldType === CONSTANTS.DATA_TYPES.NUMBER) {
       return (
-        <input
-          type="number"
+        <InputNumber
+          style={commonStyle}
           value={rule.value}
-          onChange={(e) => handleValueChange(e.target.value)}
+          onChange={(val) => handleValueChange(val)}
           placeholder="Enter number"
-          className="w-full rounded border p-2 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
         />
       );
     }
@@ -224,79 +268,97 @@ const FilterRule = ({
     // DateTime input
     if (normalizedFieldType === CONSTANTS.DATA_TYPES.DATETIME) {
       return (
-        <input
-          type="datetime-local"
-          value={rule.value}
-          onChange={(e) => handleValueChange(e.target.value)}
-          className="w-full rounded border p-2 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
+        <DatePicker
+          showTime
+          style={commonStyle}
+          value={rule.value ? dayjs(rule.value) : null}
+          onChange={(date) => handleValueChange(date ? date.toISOString() : "")}
         />
       );
     }
 
     // Default text input
     return (
-      <input
-        type="text"
+      <Input
+        style={commonStyle}
         value={rule.value}
         onChange={(e) => handleValueChange(e.target.value)}
         placeholder="Enter value"
-        className="w-full rounded border p-2 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
       />
     );
   };
 
   return (
     <div className="flex flex-col gap-2 p-3 bg-gray-50 rounded border border-gray-200">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
         {/* Field Select */}
-        <div className="relative">
-          <select
-            value={rule.field}
+        <div className="md:col-span-4">
+          <Select
+            showSearch
+            style={{ width: "100%" }}
+            placeholder="Select Field"
+            optionFilterProp="children"
+            value={rule.field || undefined}
             onChange={handleFieldChange}
-            className="w-full rounded border py-1 px-2 pr-8 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
+            filterOption={(input, option) =>
+              (option?.children ?? '').toLowerCase().includes(input.toLowerCase())
+            }
           >
-            <option value="">Select Field</option>
             {databaseTableColumns?.map((column) => (
-              <option
+              <Option
                 key={column.databaseTableColumnName}
                 value={column.databaseTableColumnName}
               >
                 {column.databaseTableColumnName}
-              </option>
+              </Option>
             ))}
-          </select>
+          </Select>
         </div>
 
         {/* Operator Select */}
-        <div className="relative">
-          <select
-            value={rule.operator}
+        <div className="md:col-span-4">
+          <Select
+            style={{ width: "100%" }}
+            placeholder="Operator"
+            value={rule.operator || undefined}
             onChange={handleOperatorChange}
             disabled={!rule.field}
-            className="w-full rounded border py-1 px-2  pr-8 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <option value="">Select Operator</option>
             {availableOperators.map((op) => (
-              <option key={op.value} value={op.value}>
+              <Option key={op.value} value={op.value}>
                 {op.label}
-              </option>
+              </Option>
             ))}
-          </select>
+          </Select>
+        </div>
+
+        {/* Value Input (Takes remaining space or new row if needed) */}
+        <div className="md:col-span-3">
+          {/* We handle value input separately below if big, but for simple matches we can put here? 
+                 Actually, layout is tricky. Let's make "Remove" taking small space and Value taking its own row if needed.
+                 Or let's stick to the 3-column layout if value is small.
+              */}
+          {/* Placeholder for alignment if no value needed */}
+          {!selectedOperator?.requiresValue && <span className="text-gray-400 text-sm italic">No value required</span>}
         </div>
 
         {/* Remove Button */}
-        <button
-          onClick={() => onRemove(index)}
-          className="flex items-center justify-center gap-2 rounded border-0 bg-red-50 px-2 py-1 text-sm font-medium text-red-400 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-400/50 "
-        >
-          <FaTrash className="h-3 w-3" />
-          <span className="hidden md:inline">Remove</span>
-        </button>
+        <div className="md:col-span-1 flex justify-end">
+          <Button
+            danger
+            type="text"
+            icon={<DeleteOutlined />}
+            onClick={() => onRemove(index)}
+            title="Remove Rule"
+          />
+        </div>
       </div>
 
-      {/* Value Input */}
+      {/* Value Input Row - Rendered fully if needed */}
       {rule.field && rule.operator && selectedOperator?.requiresValue && (
-        <div className="w-full">{renderValueInput()}</div>
+        <div className="w-full mt-1">
+          {renderValueInput()}
+        </div>
       )}
     </div>
   );
@@ -319,8 +381,8 @@ const FilterGroup = ({
   databaseTableColumns,
   isRoot = false,
 }) => {
-  const handleCombinatorChange = (e) => {
-    onUpdate(groupIndex, { ...group, combinator: e.target.value });
+  const handleCombinatorChange = (value) => {
+    onUpdate(groupIndex, { ...group, combinator: value });
   };
 
   const handleAddRule = () => {
@@ -359,36 +421,39 @@ const FilterGroup = ({
 
   return (
     <div
-      className={`space-y-3 ${!isRoot ? "p-3 bg-blue-50 rounded border-2 border-blue-200" : ""
-        }`}
+      className={`space-y-3 ${!isRoot ? "p-3 bg-blue-50 rounded border border-blue-200 ml-4" : ""}`}
     >
       {/* Group Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          {!isRoot && <FaLayerGroup className="text-blue-500" />}
-          <div className="relative">
-            <select
+          {!isRoot && <GroupOutlined className="text-blue-500" />}
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-600">
+              {isRoot ? "Match" : ""}
+            </span>
+            <Select
               value={group.combinator}
               onChange={handleCombinatorChange}
-              className="w-full appearance-none rounded border p-2.5 py-1 pr-8 text-sm text-gray-900 focus:border-[#646cff] focus:ring-2 focus:ring-[#646cff]/50 bg-white outline-none"
+              style={{ width: 80 }}
+              size="small"
+              variant="filled"
             >
-              <option value="AND">AND</option>
-              <option value="OR">OR</option>
-            </select>
-            <FaChevronDown className="pointer-events-none absolute right-2 top-2.5 h-3 w-3 text-gray-400" />
+              <Option value="AND">ALL</Option>
+              <Option value="OR">ANY</Option>
+            </Select>
+            <span className="text-sm text-gray-600">
+              of the following:
+            </span>
           </div>
-          <span className="text-sm text-gray-600">
-            {isRoot ? "Match" : ""} {group.combinator === "AND" ? "all" : "any"}{" "}
-            of the following:
-          </span>
         </div>
         {!isRoot && (
-          <button
+          <Button
+            danger
+            type="text"
+            size="small"
+            icon={<DeleteOutlined />}
             onClick={() => onRemove(groupIndex)}
-            className="rounded p-1 text-red-400 hover:bg-red-100 focus:outline-none bg-transparent hover:outline-none hover:border-none"
-          >
-            <FaTimes className="h-4 w-4" />
-          </button>
+          />
         )}
       </div>
 
@@ -424,21 +489,23 @@ const FilterGroup = ({
       </div>
 
       {/* Add Rule/Group Buttons */}
-      <div className="flex gap-2">
-        <button
+      <div className="flex gap-2 mt-2">
+        <Button
+          type="dashed"
           onClick={handleAddRule}
-          className="flex items-center gap-2 rounded border border-[#646cff] bg-white px-2 py-1 text-sm font-medium text-[#646cff] hover:bg-[#646cff]/10 focus:outline-none focus:ring-2 focus:ring-[#646cff]/50"
+          icon={<PlusOutlined />}
+          size="small"
         >
-          <FaPlus className="h-3 w-3" />
           Add Rule
-        </button>
-        <button
+        </Button>
+        <Button
+          type="dashed"
           onClick={handleAddGroup}
-          className="flex items-center gap-2 rounded border border-blue-500 bg-white px-2 py-1 text-sm font-medium text-blue-500 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+          icon={<GroupOutlined />}
+          size="small"
         >
-          <FaLayerGroup className="h-3 w-3" />
           Add Group
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -611,7 +678,7 @@ export const DatabaseTableColumnFilter = ({
     const filters = [];
 
     const processGroup = (group, parentCombinator = null) => {
-      console.log("processGroup", group, parentCombinator);
+      //   console.log("processGroup", group, parentCombinator);
       group.rules.forEach((rule, index) => {
         if (rule.combinator !== undefined && rule.rules !== undefined) {
           // Nested group
@@ -667,76 +734,48 @@ export const DatabaseTableColumnFilter = ({
     [filterStructure]
   );
 
-  if (!isDatabaseTableColumnFiltersMenuOpen) return null;
+  //   if (!isDatabaseTableColumnFiltersMenuOpen) return null; // Modal controls visibility
 
-  // console.log({ "filterStructure": filterStructure, "processedFilters": convertToFilterArray(filterStructure) });
-
+  // Using Ant Design Modal for the popup
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded bg-white shadow-xl">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b p-4">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-800">
-              Advanced Filters
-            </h2>
-            <p className="text-sm text-slate-500 mt-1">
-              Create complex filter conditions with groups and nested logic
-            </p>
-          </div>
-          <button
-            onClick={handleCloseDatabaseTableColumnFiltersMenu}
-            className="rounded p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none bg-transparent"
-          >
-            <FaTimes className="h-4 w-4" />
-          </button>
+    <Modal
+      title={
+        <div className="flex flex-col">
+          <Heading level={4} style={{ margin: 0 }}>Advanced Filters</Heading>
+          <Text type="secondary" style={{ fontSize: '13px', fontWeight: 'normal' }}>Create complex filter conditions with groups and nested logic</Text>
         </div>
-
-        {/* Content - Scrollable */}
-        <div className="flex-1 overflow-y-auto p-4">
-          <FilterGroup
+        }
+      open={isDatabaseTableColumnFiltersMenuOpen}
+      onCancel={handleCloseDatabaseTableColumnFiltersMenu}
+      width={800}
+      footer={[
+        <Button key="clear" onClick={handleClearAll}>
+          Clear All
+        </Button>,
+        <Button key="cancel" onClick={handleCloseDatabaseTableColumnFiltersMenu}>
+          Cancel
+        </Button>,
+        <Button
+          key="apply"
+          type="primary"
+          onClick={handleApplyFilters}
+          disabled={!isValid}
+        >
+          Apply Filters
+        </Button>
+      ]}
+      styles={{ body: { padding: '24px', maxHeight: '70vh', overflowY: 'auto' } }}
+      destroyOnClose
+    >
+      <FilterGroup
             group={filterStructure}
             groupIndex={0}
             onUpdate={handleUpdateGroup}
             onRemove={handleRemoveGroup}
             databaseTableColumns={databaseTableColumns}
             isRoot={true}
-          />
-
-          {/* Filter Preview */}
-          {/* {isValid && (
-            <div className="mt-4 p-3 bg-slate-50 rounded border border-slate-200">
-              <h3 className="text-sm font-medium text-slate-700 mb-2">
-                Filter Preview:
-              </h3>
-              <pre className="text-xs text-slate-600 overflow-x-auto">
-                {JSON.stringify(filterStructure, null, 2)}
-              </pre>
-            </div>
-          )} */}
-        </div>
-
-        {/* Footer */}
-        <div className="border-t p-4 bg-gray-50 flex gap-2">
-          <button
-            onClick={handleClearAll}
-            className="flex-1 rounded border border-gray-300 bg-white py-1.5 px-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400/50"
-          >
-            Clear All
-          </button>
-          <button
-            onClick={handleApplyFilters}
-            disabled={!isValid}
-            className={`flex-1 rounded border py-1.5 px-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#646cff]/50 ${isValid
-              ? "border-[#646cff] bg-[#646cff] text-white hover:bg-[#535bf7]"
-              : "border-gray-300 bg-gray-100 text-gray-400 cursor-not-allowed"
-            }`}
-          >
-            Apply Filters
-          </button>
-        </div>
-      </div>
-    </div>
+      />
+    </Modal>
   );
 };
 

@@ -1,6 +1,4 @@
-import {
-  CircularProgress
-} from "@mui/material";
+import { Button } from "../ui/button";
 import { useMutation } from "@tanstack/react-query";
 import { CONSTANTS } from "../../../constants";
 import { databaseTableBulkRowDeletionAPI } from "../../../data/apis/databaseTable";
@@ -70,28 +68,20 @@ export const DatabaseTableRowsDeletionForm = ({
 
   return (
     <>
-      <button
+      <Button
         onClick={_handleBulkDeleteDatabaseTableRows}
-        disabled={isBulkDeletingDatabaseTableRows} // Disable button during loading
-        className={`!outline-none !hover:outline-none flex items-center rounded px-2 py-0.5 text-xs ${
-          isBulkDeletingDatabaseTableRows
-            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-            : "!outline-none !hover:outline-none flex items-center rounded bg-white px-2 py-0.5 text-xs text-[#ff6e64] border border-[#ff6e64] hover:bg-[#ffebe9] hover:border-[#ff6e64]"
-        }`}
+        disabled={isBulkDeletingDatabaseTableRows}
+        loading={isBulkDeletingDatabaseTableRows}
+        variant="danger-soft"
+        size="sm"
       >
-        {isBulkDeletingDatabaseTableRows ? (
-          <>
-            Deleting selected rows...
-            <CircularProgress size={16} color="inherit" className="!ml-2" />
-          </>
-        ) : (
-          `Delete ${
-            isAllRowSelectChecked
-              ? databaseTableRowCount
-              : rowSelectionModel?.length
-          } ${rowSelectionModel?.length == 1 ? "row" : "rows"}`
-        )}
-      </button>
+        {isBulkDeletingDatabaseTableRows
+          ? "Deleting selected rows..."
+          : `Delete ${isAllRowSelectChecked
+            ? databaseTableRowCount
+            : rowSelectionModel?.length
+          } ${rowSelectionModel?.length == 1 ? "row" : "rows"}`}
+      </Button>
     </>
   );
 };

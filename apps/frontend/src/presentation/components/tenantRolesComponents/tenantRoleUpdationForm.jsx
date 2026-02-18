@@ -2,7 +2,7 @@ import { useFormik } from "formik";
 import { useParams } from "react-router-dom";
 import { CONSTANTS } from "../../../constants";
 
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useCallback, useEffect } from "react";
 import {
@@ -14,6 +14,8 @@ import { TenantRoleDeletionForm } from "./tenantRoleDeletionForm";
 import { TenantPermissionSelectionInput } from "./tenantPermissionSelectionInput";
 import { formValidations } from "../../../utils/formValidation";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 
 export const TenantRoleUpdationForm = () => {
   const { tenantID, tenantRoleID } = useParams();
@@ -123,11 +125,10 @@ export const TenantRoleUpdationForm = () => {
                       .TENANT_ROLE_UPDATION_FORM_ROLE_NAME_FIELD_LABEL
                   }
                 </label>
-                <input
-                  type="roleTitle"
+                <Input
+                  type="text"
                   name="roleTitle"
                   id="roleTitle"
-                  className=" placeholder:text-slate-400 bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
                   placeholder={
                     CONSTANTS.STRINGS
                       .TENANT_ROLE_UPDATION_FORM_ROLE_NAME_FIELD_PLACEHOLDER
@@ -149,11 +150,10 @@ export const TenantRoleUpdationForm = () => {
                       .TENANT_ROLE_UPDATION_FORM_ROLE_DESCRIPTION_FIELD_LABEL
                   }
                 </label>
-                <input
-                  type="roleDescription"
+                <Input
+                  type="text"
                   name="roleDescription"
                   id="roleDescription"
-                  className=" placeholder:text-slate-400 bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
                   placeholder={
                     CONSTANTS.STRINGS
                       .TENANT_ROLE_UPDATION_FORM_ROLE_DESCRIPTION_FIELD_PLACEHOLDER
@@ -175,20 +175,13 @@ export const TenantRoleUpdationForm = () => {
                   tenantID={tenantID}
                   tenantRoleID={tenantRoleID}
                 />
-                <button
+                <Button
                   type="submit"
+                  loading={isUpdatingTenantRoleByID}
                   disabled={isUpdatingTenantRoleByID}
-                  className="flex flex-row justify-center items-center px-3 py-2 text-xs font-medium text-center text-white bg-[#646cff] rounded hover:bg-[#646cff] focus:ring-4 focus:outline-none focus:ring-blue-300 "
                 >
-                  {isUpdatingTenantRoleByID && (
-                    <CircularProgress
-                      className="!mr-3"
-                      size={16}
-                      color="white"
-                    />
-                  )}
                   {CONSTANTS.STRINGS.TENANT_ROLE_UPDATION_FORM_SUBMIT_BUTTON}
-                </button>
+                </Button>
               </div>
             </form>
           )}

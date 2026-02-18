@@ -1,16 +1,13 @@
-import {
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle
-} from "@mui/material";
+import { Modal } from "../ui/modal";
+import { Spinner } from "../ui/spinner";
 import { useMutation } from "@tanstack/react-query";
 import React, { useCallback, useState } from "react";
 import { CONSTANTS } from "../../../constants";
 import { databaseTableBulkRowExportAPI } from "../../../data/apis/databaseTable";
 import { displayError, displaySuccess } from "../../../utils/notification";
 import PropTypes from "prop-types";
+import { Button } from "../ui/button";
+import { Radio, RadioGroup } from "../ui/radio-group";
 
 export const DatabaseTableRowsExportForm = ({
   tenantID,
@@ -71,19 +68,21 @@ export const DatabaseTableRowsExportForm = ({
 
   return (
     <>
-      <button
+      <Button
+        size="xs"
+        variant="outline"
         onClick={_handleOpenExportRowsConfirmation}
         disabled={isBulkExportingDatabaseTableRows}
         className={`flex items-center rounded px-2 py-0.5 text-xs mr-2 ${
           isBulkExportingDatabaseTableRows
             ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-            : "bg-white text-[#646cff] border border-[#646cff] hover:bg-[#e8e9ff]"
+          : "bg-white text-primary border border-primary hover:bg-primary/10"
         }`}
       >
         {isBulkExportingDatabaseTableRows ? (
           <>
             Exporting selected rows...
-            <CircularProgress size={16} color="inherit" className="ml-2" />
+            <Spin size="small" className="ml-2" />
           </>
         ) : (
           `Export ${
@@ -92,74 +91,50 @@ export const DatabaseTableRowsExportForm = ({
               : rowSelectionModel?.length
           } ${rowSelectionModel?.length === 1 ? "row" : "rows"}`
         )}
-      </button>
+      </Button>
 
-      <Dialog
+      <Modal
         open={isExportRowsConfirmationOpen}
-        onClose={_handleCloseExportRowsConfirmation}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle className="flex justify-between items-center text-lg !p-4 !pb-0">
-          {CONSTANTS.STRINGS.ROW_EXPORT_CONFIRMATION_TITLE}
-        </DialogTitle>
-
-        <DialogContent className="!p-4">
-          <div className="space-y-4">
-            <label className="block text-sm font-medium text-gray-700">
-              {CONSTANTS.STRINGS.ROW_EXPORT_CONFIRMATION_BODY}
-            </label>
-
-            <div className="space-y-2">
-              {["json", "csv", "xlsx"].map((format) => (
-                <label
-                  key={format}
-                  className="flex items-center space-x-2 cursor-pointer"
-                >
-                  <input
-                    type="radio"
-                    name="export-format"
-                    value={format}
-                    checked={exportFormat === format}
-                    onChange={_handleFormatChange}
-                    className="sr-only"
-                  />
-                  <span
-                    className={`${
-                      exportFormat === format
-                        ? "bg-blue-600 border-transparent"
-                        : "bg-white border-gray-300"
-                    } border-2 rounded-full h-4 w-4 flex items-center justify-center`}
-                  >
-                    {exportFormat === format && (
-                      <span className="rounded-full bg-white h-2 w-2" />
-                    )}
-                  </span>
-                  <span className="text-sm text-gray-700">
-                    {format.toUpperCase()}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </div>
-        </DialogContent>
-
-        <DialogActions className="p-4">
-          <button
+        onCancel={_handleCloseExportRowsConfirmation}
+        title={CONSTANTS.STRINGS.ROW_EXPORT_CONFIRMATION_TITLE}
+        width={400}
+        destroyOnClose
+        footer={[
+          <Button
+            key="cancel"
             onClick={_handleCloseExportRowsConfirmation}
-            className="px-2.5 py-1.5 text-sm text-slate-600 bg-slate-200 hover:bg-slate-300 rounded"
+            variant="secondary"
+            size="sm"
           >
             {CONSTANTS.STRINGS.ROW_EXPORT_CONFIRMATION_CANCEL_BUTTON}
-          </button>
-
-          <button
+          </Button>,
+          <Button
+            key="export"
             onClick={_handleExportRows}
-            className="px-2.5 py-1.5 text-sm text-white bg-[#646cff] rounded"
+            size="sm"
           >
             {CONSTANTS.STRINGS.ROW_EXPORT_CONFIRMATION_BUTTON}
-          </button>
-        </DialogActions>
-      </Dialog>
+          </Button>,
+        ]}
+      >
+        <div className="space-y-4">
+          <label className="block text-sm font-medium text-gray-700">
+            {CONSTANTS.STRINGS.ROW_EXPORT_CONFIRMATION_BODY}
+          </label>
+
+          <div className="space-y-2">
+            <RadioGroup onChange={_handleFormatChange} value={exportFormat}>
+              <div className="flex flex-col space-y-2">
+                {["json", "csv", "xlsx"].map((format) => (
+                  <Radio key={format} value={format}>
+                    {format.toUpperCase()}
+                  </Radio>
+                ))}
+              </div>
+            </RadioGroup>
+          </div>
+        </div>
+      </Modal>
     </>
   );
 };

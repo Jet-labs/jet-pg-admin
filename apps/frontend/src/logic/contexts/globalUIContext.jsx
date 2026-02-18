@@ -1,13 +1,9 @@
 // GlobalUIContext.jsx
-import {
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-} from "@mui/material";
+import { Modal, Spin, Button, Typography } from "antd";
 import React, { createContext, useCallback, useContext, useState } from "react";
 import PropTypes from "prop-types";
+
+const { Text, Paragraph } = Typography;
 
 const GlobalUIContext = createContext();
 
@@ -85,45 +81,44 @@ export const GlobalUIProvider = ({ children }) => {
       {children}
 
       {/* Confirmation Dialog */}
-      <Dialog
+      <Modal
         open={dialogState.open && dialogState.type === "confirmation"}
-        onClose={handleReject}
-        fullWidth
-        maxWidth="xs"
-      >
-        <DialogTitle className="font-semibold text-slate-700 !text-lg !p-4 !pb-0">
-          {dialogState.title}
-        </DialogTitle>
-
-        <DialogContent className="!p-4">
-          <p className="text-slate-600 !text-sm">{dialogState.message}</p>
-        </DialogContent>
-
-        <DialogActions className="!p-4">
-          <button
+        onCancel={handleReject}
+        title={
+          <Text strong style={{ fontSize: 16 }}>
+            {dialogState.title}
+          </Text>
+        }
+        footer={[
+          <Button
+            key="cancel"
             onClick={handleReject}
             disabled={dialogState.isLoading}
-            className={`px-2.5 py-1.5 text-sm !text-slate-600 border-0 hover:border-0 !border-slate-300 bg-slate-200 hover:!bg-slate-300 rounded  hover:outline-none  outline-none ${dialogState.cancelButtonClass}`}
+            className={dialogState.cancelButtonClass}
+            size="small"
           >
             {dialogState.cancelText}
-          </button>
-
-          <button
+          </Button>,
+          <Button
+            key="confirm"
+            type="primary"
+            danger
             onClick={handleConfirm}
             disabled={dialogState.isLoading}
-            className={`px-2.5 py-1.5 text-white text-sm bg-red-500 rounded hover:bg-red-600 hover:outline-none hover:border-0 border-0 outline-none ${dialogState.confirmButtonClass}`}
+            loading={dialogState.isLoading}
+            className={dialogState.confirmButtonClass}
+            size="small"
           >
-            {dialogState.isLoading ? (
-              <CircularProgress
-                size={16}
-                className="!text-white !align-middle"
-              />
-            ) : (
-              dialogState.confirmText
-            )}
-          </button>
-        </DialogActions>
-      </Dialog>
+            {dialogState.confirmText}
+          </Button>,
+        ]}
+        width={400}
+        destroyOnClose
+      >
+        <Text type="secondary" style={{ fontSize: 13 }}>
+          {dialogState.message}
+        </Text>
+      </Modal>
     </GlobalUIContext.Provider>
   );
 };

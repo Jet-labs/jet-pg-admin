@@ -1,5 +1,6 @@
 
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
+import { Button } from "../ui/button";
 import { FaGear } from "react-icons/fa6";
 import { useNavigate } from "react-router-dom";
 import { CONSTANTS } from "../../../constants";
@@ -36,7 +37,7 @@ export const DatabaseTableStatistics = ({
     <div
       className={`w-full h-full !overflow-y-auto !overflow-x-auto flex justify-center items-center`}
     >
-      <CircularProgress size={16} className="text-[#646cff]" />
+      <Spinner size="small" className="text-primary" />
     </div>
   ) : (
     <div className=" flex flex-col justify-start items-start">
@@ -47,14 +48,13 @@ export const DatabaseTableStatistics = ({
       </div>
       <div className="!flex !flex-row justify-start items-center">
         <span className="!text-sm !font-normal !text-slate-500">{`Total records : ${databaseTableRowCount}`}</span>
-        <button
+          <Button
           onClick={_navigateToTableUpdate}
-          className="bg-transparent  rounded text-xs inline-flex items-center ml-2 p-1"
-        >
-          {/* <span className="text-xs text-slate-500">Settings</span> */}
-
+            variant="ghost"
+            size="icon"
+          >
           <FaGear className="text-xs text-slate-500" />
-        </button>
+          </Button>
       </div>
     </div>
   );

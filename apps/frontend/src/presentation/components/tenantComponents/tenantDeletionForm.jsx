@@ -1,4 +1,4 @@
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { CONSTANTS } from "../../../constants";
@@ -7,6 +7,7 @@ import { displayError, displaySuccess } from "../../../utils/notification";
 import PropTypes from "prop-types";
 import React from "react";
 import { deleteUserTenantByIDAPI } from "../../../data/apis/tenant";
+import { Button } from "../ui/button";
 
 export const TenantDeletionForm = ({ tenantID }) => {
   TenantDeletionForm.propTypes = {
@@ -44,19 +45,16 @@ export const TenantDeletionForm = ({ tenantID }) => {
 
   return (
     <>
-      <button
+      <Button
         onClick={_handleDeleteTenant}
         disabled={isDeletingTenant}
         type="button"
-        className="flex flex-row items-center justify-center rounded bg-red-50 ms-2 px-3 py-1.5 text-xs font-medium text-center text-red-400 hover:bg-red-100 focus:ring-2 focus:ring-red-400 outline-none focus:outline-none hover:border-red-400"
+        variant="danger-soft"
+        loading={isDeletingTenant}
+        className="ms-2"
       >
-        {isDeletingTenant ? (
-          <CircularProgress className="mr-2" size={16} color="white" />
-        ) : null}
-        {isDeletingTenant
-          ? "Deleting..."
-          : CONSTANTS.STRINGS.DELETE_TENANT_CONFIRM_BUTTON}
-      </button>
+        {CONSTANTS.STRINGS.DELETE_TENANT_CONFIRM_BUTTON}
+      </Button>
     </>
   );
 };

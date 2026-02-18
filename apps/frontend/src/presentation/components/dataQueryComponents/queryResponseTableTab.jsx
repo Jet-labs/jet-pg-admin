@@ -1,8 +1,7 @@
-import { Box } from "@mui/material";
-import React, { useMemo } from "react";
-import { DataGrid } from "@mui/x-data-grid";
+import React, { useMemo, useState } from "react";
 import jsonSchemaGenerator from "to-json-schema";
 import PropTypes from "prop-types";
+import { DataTable } from "../ui/dataTable";
 
 export const QueryResponseTableTab = ({
     data,
@@ -17,6 +16,12 @@ export const QueryResponseTableTab = ({
         width: PropTypes.string,
     };
 
+    // Manage local pagination state if not provided by parent (since this is just a display tab for query results)
+    const [pagination, setPagination] = useState({
+        pageIndex: 0,
+        pageSize: 50,
+    });
+
     const dataSchema =
         Array.isArray(data) && data.length > 0
             ? jsonSchemaGenerator(data[0])
@@ -26,94 +31,50 @@ export const QueryResponseTableTab = ({
         if (dataSchema && dataSchema.properties) {
             return Object.keys(dataSchema.properties).map((key) => {
                 return {
-                    key,
-                    name: key,
-                    field: key,
-                    display: "flex",
-                    headerName: String(key),
-                    width: 300,
+                    accessorKey: key,
+                    header: String(key),
+                    size: 300,
+                    cell: (info) => {
+                        const val = info.getValue();
+                        if (typeof val === 'object' && val !== null) {
+                            return JSON.stringify(val);
+                        }
+                        return String(val);
+                    }
                 };
             });
         } else {
-            return null;
+            return [];
         }
     }, [dataSchema]);
 
     return (
-        <Box
-            sx={{ width, height }}
-            className={`!flex !flex-col !justify-start !items-stretch ${className}`}
+        <div
+            style={{ width, height }}
+            className={`flex flex-col justify-start items-stretch ${className}`}
         >
             {!dataSchema ? (
-                <div className="!h-32 flex flex-col justify-center items-center w-full text-slate-500">
+                <div className="h-32 flex flex-col justify-center items-center w-full text-slate-500">
                     <span>Data schema not valid or no data available</span>
                 </div>
-            ) : !columns ? (
-                <div className="!h-32 flex !flex-col !justify-center !items-center w-full text-slate-500">
+            ) : columns.length === 0 ? (
+                <div className="h-32 flex flex-col justify-center items-center w-full text-slate-500">
                     <span>Columns cannot be extracted or mapped</span>
                 </div>
-            ) : data && Array.isArray(data) && data.length && columns ? (
-                <DataGrid
-                    rows={data.map((item, index) => {
-                        return { _g_uuid: `_index_${index}`, ...item };
-                    })}
-                    virtualizeColumnsWithAutoRowHeight={true}
+                ) : data && Array.isArray(data) && data.length ? (
+                    <DataTable
+                        data={data}
                     columns={columns}
-                    className={`!w-100 !border-0`}
-                    density="compact"
-                    showCellVerticalBorder
-                    getRowClassName={(params) =>
-                        params.indexRelativeToCurrentPage % 2 === 0
-                            ? "bg-[#646cff]/10"
-                            : "Mui-odd"
-                    }
-                    getRowHeight={() => "auto"}
-                    getRowId={(row) => row._g_uuid}
-                    defaultColumnOptions={{
-                        sortable: true,
-                        resizable: true,
-                    }}
-                    sx={{
-                        "--unstable_DataGrid-radius": "0",
-                        "& .MuiDataGrid-root": {
-                            borderRadius: 0,
-                        },
-                        "& .MuiIconButton-root": {
-                            outline: "none",
-                        },
-                        "& .MuiDataGrid-cell": {
-                            fontSize: "0.875rem !important",
-                            lineHeight: "1.25rem !important",
-                            fontWeight: "400 !important",
-                        },
-                        "& .MuiCheckbox-root": {
-                            padding: "4px",
-                        },
-                        "& .MuiDataGrid-columnHeaderCheckbox": {
-                            minWidth: "auto !important",
-                            width: "auto !important",
-                            flex: "0 0 auto !important",
-                            padding: "0.25rem !important",
-                            "& .MuiDataGrid-columnHeaderTitleContainer": {
-                                width: "auto",
-                                minWidth: "auto",
-                                flex: "none",
-                            },
-                        },
-                        "& .MuiDataGrid-cellCheckbox": {
-                            minWidth: "auto !important",
-                            width: "auto !important",
-                            flex: "0 0 auto !important",
-                            color: "#646cff !important",
-                            padding: "0.25rem !important",
-                        },
-                    }}
+                            pagination={pagination}
+                            onPaginationChange={setPagination}
+                            rowCount={data.length}
+                            className="flex-grow min-h-0"
                 />
             ) : (
                 <div className="!h-32 flex !flex-col !justify-center !items-center w-full text-slate-500">
                     <span>No data</span>
                 </div>
             )}
-        </Box>
+        </div>
     );
 };

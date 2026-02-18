@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { CONSTANTS } from "../../../../constants";
 import { useStoredProceduresState } from "../../../../logic/contexts/storedProceduresContext";
 import { NoEntityUI } from "../../ui/noEntityUI";
+import { Button } from "../../ui/button";
 import React from "react";
 
 export const StoredProcedureDrawerList = () => {
@@ -24,13 +25,14 @@ export const StoredProcedureDrawerList = () => {
 
   return (
     <div className="bg-white h-[calc(100vh-48px)] overflow-hidden p-2 w-full">
-      <button
+      <Button
         onClick={_navigateToAddProcedure}
-        className="flex mb-2 flex-row items-center justify-center rounded bg-[#646cff]/10 px-3 py-1.5 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50 w-full outline-none focus:outline-none"
+        variant="soft-primary"
+        className="w-full mb-2"
+        startIcon={<FaPlus />}
       >
-        <FaPlus className="!w-4 !h-4 !text-[#646cff] mr-1" />
         Add Procedure
-      </button>
+      </Button>
 
       {isLoadingStoredProcedures || isFetchingStoredProcedures ? (
         <div role="status" className="animate-pulse w-full">
@@ -57,13 +59,13 @@ export const StoredProcedureDrawerList = () => {
               >
                 <div
                   className={`flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-100 ${
-                    isActive ? "bg-[#eaebff]" : "bg-white text-gray-700"
+                    isActive ? "bg-primary/10" : "bg-white text-gray-700"
                   }`}
                 >
                   <div className="!w-[16px]">
                     <MdSettings
                       className={`w-[16px] h-[16px] ${
-                        isActive ? "text-[#646cff]" : "text-slate-600"
+                        isActive ? "text-primary" : "text-slate-600"
                       }`}
                     />
                   </div>

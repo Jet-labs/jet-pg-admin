@@ -1,13 +1,16 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../../components/ui/spinner";
 import { TbMathFunction } from "react-icons/tb";
 import { getFunctionByNameAPI, executeFunctionAPI } from "../../../data/apis/databaseFunction";
 import { extractError } from "../../../utils/error";
 import { MdPlayArrow } from "react-icons/md";
 import { useMutation } from "@tanstack/react-query";
 import { displaySuccess, displayError } from "../../../utils/notification";
+import Button from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
 
 const ViewFunctionDetailPage = () => {
   const { tenantID, databaseSchemaName, functionName } = useParams();
@@ -44,7 +47,7 @@ const ViewFunctionDetailPage = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <CircularProgress size={24} />
+        <Spinner size="small" />
       </div>
     );
   }
@@ -65,11 +68,11 @@ const ViewFunctionDetailPage = () => {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-[#eaebff] rounded">
-            <TbMathFunction size={24} className="text-[#646cff]" />
+          <div className="p-3 bg-primary/10 rounded">
+            <TbMathFunction size={24} className="text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-slate-700">{functionName}</h1>
+            <h1 className="text-xl font-bold text-slate-700">{functionName}</h1>
             <p className="text-sm text-slate-500">
               function • {funcDetails?.language} • → {funcDetails?.return_type}
             </p>
@@ -80,7 +83,7 @@ const ViewFunctionDetailPage = () => {
       {/* Properties Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-white p-4 rounded border border-slate-200">
-          <h3 className="font-medium text-slate-700 mb-3">Properties</h3>
+          <h3 className="text-lg font-medium text-slate-700 mb-3">Properties</h3>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-slate-500">Language:</span>
@@ -106,7 +109,7 @@ const ViewFunctionDetailPage = () => {
         </div>
 
         <div className="bg-white p-4 rounded border border-slate-200">
-          <h3 className="font-medium text-slate-700 mb-3">Parameters</h3>
+          <h3 className="text-lg font-medium text-slate-700 mb-3">Parameters</h3>
           {funcDetails?.parameters && funcDetails.parameters.length > 0 ? (
             <div className="space-y-1 max-h-48 overflow-auto">
               {funcDetails.parameters.map((param, i) => (
@@ -124,37 +127,36 @@ const ViewFunctionDetailPage = () => {
 
       {/* Execute Section */}
       <div className="bg-white p-4 rounded border border-slate-200 mb-6">
-        <h3 className="font-medium text-slate-700 mb-3">Execute</h3>
+        <h3 className="text-lg font-medium text-slate-700 mb-3">Execute</h3>
         {inputParams.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
             {inputParams.map((param, i) => (
               <div key={i}>
-                <label className="block text-sm font-medium text-slate-600 mb-1">
-                  {param.name} <span className="text-slate-400">({param.type})</span>
-                </label>
-                <input
-                  type="text"
+                <Label className="mb-1">
+                  {param.name} <span className="text-muted-foreground font-normal">({param.type})</span>
+                </Label>
+                <Input
                   value={args[i] || ""}
                   onChange={(e) => {
                     const newArgs = [...args];
                     newArgs[i] = e.target.value;
                     setArgs(newArgs);
                   }}
-                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded text-sm focus:outline-none focus:border-[#646cff]"
                   placeholder={`Enter ${param.name}`}
+                  className="bg-white"
                 />
               </div>
             ))}
           </div>
         )}
-        <button
+        <Button
           onClick={() => executeFunction()}
           disabled={isExecuting}
-          className="flex items-center gap-2 px-4 py-2 bg-[#646cff] text-white rounded hover:bg-[#5558dd] disabled:opacity-50"
+          loading={isExecuting}
         >
-          <MdPlayArrow size={20} />
-          {isExecuting ? "Executing..." : "Execute"}
-        </button>
+          {!isExecuting && <MdPlayArrow size={20} className="mr-2" />}
+          Execute
+        </Button>
 
         {result && (
           <div className="mt-4 overflow-auto max-h-64">
@@ -191,7 +193,7 @@ const ViewFunctionDetailPage = () => {
 
       {/* Source Code */}
       <div className="bg-white p-4 rounded border border-slate-200">
-        <h3 className="font-medium text-slate-700 mb-3">Source Code</h3>
+        <h3 className="text-lg font-medium text-slate-700 mb-3">Source Code</h3>
         <pre className="bg-slate-50 p-3 rounded text-sm font-mono text-slate-700 overflow-auto max-h-96">
           {funcDetails?.source_code}
         </pre>

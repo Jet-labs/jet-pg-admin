@@ -1,18 +1,19 @@
 import React from "react";
-import { MdOutlineErrorOutline } from "react-icons/md";
-import { extractError } from "../../../utils/error";
 import PropTypes from "prop-types";
+import { Alert } from "antd";
+import { extractError } from "../../../utils/error";
 
 export const ErrorDisplay = ({ error }) => {
-  ErrorDisplay.propTypes = {
-    error: PropTypes.object.isRequired,
-  };
   return (
-    <>
-      <MdOutlineErrorOutline className="text-red-500 h-6 w-6" />
-      <span className="text-red-500 text-xs">
-        {extractError(error || "Something went wrong")}
-      </span>
-    </>
+    <Alert
+      type="error"
+      showIcon
+      message={extractError(error || "Something went wrong")}
+      style={{ fontSize: 12 }}
+    />
   );
+};
+
+ErrorDisplay.propTypes = {
+  error: PropTypes.object.isRequired,
 };

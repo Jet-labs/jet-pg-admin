@@ -1,27 +1,11 @@
-import {
-  Checkbox,
-  ListItemText,
-  MenuItem,
-  OutlinedInput,
-  Select,
-} from "@mui/material";
+import Select from "../ui/select";
+import { Badge } from "../ui/badge";
 import { CONSTANTS } from "../../../constants";
 import React, { useCallback, useMemo } from "react";
 import { getAllTenantRolesAPI } from "../../../data/apis/tenantRole";
 import { useQuery } from "@tanstack/react-query";
 import PropTypes from "prop-types";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
-
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
-const MenuProps = {
-  PaperProps: {
-    style: {
-      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-      width: 250,
-    },
-  },
-};
 
 export const TenantRoleSelectionInput = ({
   label,
@@ -48,29 +32,24 @@ export const TenantRoleSelectionInput = ({
       return getAllTenantRolesAPI({ tenantID });
     },
   });
-  const tenantRoleIDToRoleNameMapping = useMemo(() => {
-    const map = {};
-    if (tenantRoles && tenantRoles.roles) {
-      tenantRoles.roles.forEach((role) => {
-        map[role.roleID] = role;
-      });
-    }
-    return map;
+
+  const options = useMemo(() => {
+    if (!tenantRoles?.roles) return [];
+    return tenantRoles.roles.map((role) => ({
+      label: role.roleTitle,
+      value: role.roleID,
+      description: role.roleDescription,
+    }));
   }, [tenantRoles]);
 
   const _handleOnTenantRoleSelectionChange = useCallback(
-    (event) => {
-      const {
-        target: { value },
-      } = event;
-      setSelectedTenantRoleIDs(
-        // On autofill we get a stringified value.
-        typeof value === "string" ? value.split(",") : value
-      );
+    (value) => {
+      setSelectedTenantRoleIDs(value);
     },
-    [selectedTenantRoleIDs, setSelectedTenantRoleIDs]
+    [setSelectedTenantRoleIDs]
   );
-  if (!tenantRoles || !tenantRoleIDToRoleNameMapping) return null;
+
+  if (!tenantRoles) return null;
   return (
     <ReactQueryLoadingErrorWrapper
       isLoading={isLoadingTenantRoles}
@@ -91,54 +70,30 @@ export const TenantRoleSelectionInput = ({
           <Select
             size="small"
             id="roleSelection"
-            multiple
+            mode="multiple"
             value={selectedTenantRoleIDs}
             onChange={_handleOnTenantRoleSelectionChange}
-            sx={{
-              width: "100%",
-              "& .MuiOutlinedInput-notchedOutline": {
-                borderColor: "#cbd5e1 !important", // Change border color here
-              },
-              "&:hover .MuiOutlinedInput-notchedOutline": {
-                borderColor: "#cbd5e1 !important", // Change hover border color
-              },
-              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                borderColor: "#334155 !important", // Change focused border color
-                borderWidth: 1,
-              },
-            }}
-            input={<OutlinedInput />}
-            renderValue={(selected) => (
-              <div className="flex flex-wrap gap-1">
-                {selected.map((id) => {
-                  const role = tenantRoleIDToRoleNameMapping[id];
-                  console.log({ role });
-                  return (
-                    <span
-                      key={role.roleID}
-                      className="px-2 py-1 bg-[#646cff]/10 text-[#646cff] rounded text-xs font-medium"
-                    >
-                      {role.roleTitle}
-                    </span>
-                  );
-                })}
+            options={options}
+            optionRender={(option) => (
+              <div className="flex flex-col">
+                <span className="font-medium text-sm">{option.label}</span>
+                {option.data.description && (
+                  <span className="text-xs text-slate-500">{option.data.description}</span>
+                )}
               </div>
             )}
-            MenuProps={MenuProps}
-            className="!w-full"
-          >
-            {tenantRoles.roles.map((tenantRole) => (
-              <MenuItem key={tenantRole.roleID} value={tenantRole.roleID}>
-                <Checkbox
-                  checked={selectedTenantRoleIDs.includes(tenantRole.roleID)}
-                />
-                <ListItemText
-                  primary={tenantRole.roleTitle}
-                  secondary={tenantRole.roleDescription}
-                />
-              </MenuItem>
-            ))}
-          </Select>
+            tagRender={({ label, closable, onClose }) => (
+              <Tag
+                closable={closable}
+                onClose={onClose}
+                className="bg-primary/10 text-primary border-0 text-xs font-medium"
+              >
+                {label}
+              </Tag>
+            )}
+            style={{ width: "100%" }}
+            placeholder="Select roles..."
+          />
         </div>
       </div>{" "}
     </ReactQueryLoadingErrorWrapper>

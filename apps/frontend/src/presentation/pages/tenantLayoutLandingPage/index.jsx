@@ -83,7 +83,7 @@ const TenantLayoutLandingPage = () => {
                 <FaStoreAlt className="w-12 h-12 text-slate-500" />
               )}
               <div className="ml-4">
-                <h1 className="text-2xl font-bold text-slate-700">
+                <h1 className="text-xl font-bold text-slate-700">
                   {tenant.tenantTitle}
                 </h1>
                 <p className="text-gray-500">
@@ -93,7 +93,7 @@ const TenantLayoutLandingPage = () => {
             </div>
 
             <div className=" pt-2 mt-2">
-              <h2 className="text-base font-semibold text-slate-700 mb-2">
+              <h2 className="text-lg font-medium text-slate-700 mb-2">
                 Database Connection
               </h2>
               {tenant.tenantDBURL ? (
@@ -113,7 +113,7 @@ const TenantLayoutLandingPage = () => {
             {tenantCards.map((card, index) => (
               <div
                 key={index}
-                className="bg-white rounded border border-gray-200 p-6 cursor-pointer hover:border-[#646cff]"
+                className="bg-white rounded border border-gray-200 p-6 cursor-pointer hover:border-primary"
                 onClick={card.action}
               >
                 <div className="flex justify-between items-center mb-4">
@@ -122,7 +122,7 @@ const TenantLayoutLandingPage = () => {
                     {card.count}
                   </span>
                 </div>
-                <h3 className="text-lg font-semibold text-slate-700 mb-2">
+                <h3 className="text-base font-medium text-slate-700 mb-2">
                   {card.title}
                 </h3>
                 <p className="text-gray-600">{card.description}</p>

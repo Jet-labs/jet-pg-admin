@@ -1,4 +1,5 @@
-import { CircularProgress, Tooltip } from "@mui/material";
+import { Spinner } from "../ui/spinner";
+import { Tooltip } from "../ui/tooltip";
 import { useMutation } from "@tanstack/react-query";
 import PropTypes from "prop-types";
 import React, { useState } from "react";
@@ -16,6 +17,7 @@ import {
   ResizablePanelGroup,
 } from "../ui/resizable";
 import { QueryResponseView } from "./queryResponseView";
+import { Button } from "../ui/button";
 
 export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
   PGSQLQueryExecutor.propTypes = {
@@ -90,7 +92,7 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
   return (
     <div className="flex flex-col h-full">
       <div className="p-3 border-b border-slate-200">
-        <h2 className="text-lg font-semibold text-slate-700">
+        <h2 className="text-lg font-bold text-slate-700">
           {CONSTANTS.STRINGS.RAW_QUERY_EXCECUTOR_TITLE}
         </h2>
         <p className="text-sm text-slate-500">
@@ -112,24 +114,35 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
               {/* Toolbar */}
               <div className="flex items-center gap-1 mb-2">
                 <Tooltip title="Format SQL" arrow>
-                  <button
-                    type="button"
-                    onClick={handleFormatSQL}
-                    disabled={!sqlQuery.trim()}
-                    className="p-1.5 bg-[#f5f5ff] rounded hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed text-slate-600 hover:text-slate-800 transition-colors"
-                  >
-                    <MdFormatAlignLeft size={14} />
-                  </button>
+                  <span>
+                    <Button
+                      onClick={handleFormatSQL}
+                      disabled={!sqlQuery.trim()}
+                      variant="ghost"
+                      size="icon"
+                      className="rounded p-1.5 text-slate-600 hover:text-slate-800 hover:bg-slate-100"
+                    >
+                      <MdFormatAlignLeft size={14} />
+                    </Button>
+                  </span>
                 </Tooltip>
-                <Tooltip title={wordWrap ? "Disable Word Wrap" : "Enable Word Wrap"} arrow>
-                  <button
-                    type="button"
-                    onClick={handleToggleWordWrap}
-                    className={`p-1.5 rounded bg-[#f5f5ff] hover:bg-slate-100 transition-colors ${wordWrap ? "text-[#646cff] bg-slate-100" : "text-slate-600 hover:text-slate-800"
+                <Tooltip
+                  title={wordWrap ? "Disable Word Wrap" : "Enable Word Wrap"}
+                  arrow
+                >
+                  <span>
+                    <Button
+                      onClick={handleToggleWordWrap}
+                      variant="ghost"
+                      size="icon"
+                      className={`rounded p-1.5 ${wordWrap
+                        ? "text-primary bg-slate-100 hover:bg-slate-200"
+                        : "text-slate-600 hover:text-slate-800 hover:bg-slate-100"
                       }`}
-                  >
-                    <MdWrapText size={14} />
-                  </button>
+                    >
+                      <MdWrapText size={14} />
+                    </Button>
+                  </span>
                 </Tooltip>
               </div>
               <div className="mb-2">
@@ -143,22 +156,15 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
               </div>
 
               <div className="flex justify-end">
-                <button
-                  type="button"
+                <Button
                   onClick={handleExecuteQuery}
                   disabled={isExecuting || !sqlQuery.trim()}
-                  className="flex flex-row justify-center items-center px-2.5 !cursor-pointer py-1.5 text-xs font-medium text-center text-white bg-[#646cff] rounded hover:bg-[#747bff] focus:ring-4 focus:outline-none"
+                  loading={isExecuting}
+                  startIcon={!isExecuting && <FaPlay size={12} />}
+                  size="sm"
                 >
-                  {isExecuting && (
-                    <CircularProgress
-                      className="!mr-3"
-                      size={16}
-                      color="inherit"
-                    />
-                  )}
-                  {!isExecuting && <FaPlay className="mr-2" size={12} />}
                   {isExecuting ? "Executing..." : "Execute Query"}
-                </button>
+                </Button>
               </div>
             </div>
           </ResizablePanel>
@@ -166,7 +172,7 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
           <ResizablePanel defaultSize={80}>
             {executeQueryError && (
               <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded m-3">
-                <h3 className="font-semibold mb-1">Error</h3>
+                <h3 className="text-base font-semibold text-red-800 mb-1">Error</h3>
                 <pre className="text-sm whitespace-pre-wrap">
                   {extractError(executeQueryError)}
                 </pre>

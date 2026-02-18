@@ -1,4 +1,4 @@
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import moment from "moment";
 import { useState } from "react";
@@ -17,6 +17,7 @@ import { TenantRoleSelectionDialog } from "../tenantRolesComponents/tenantRoleSe
 import PropTypes from "prop-types";
 import React from "react";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
+import { Button } from "../ui/button";
 
 export const TenantUserUpdationForm = ({ tenantID, tenantUserID }) => {
   TenantUserUpdationForm.propTypes = {
@@ -176,21 +177,17 @@ export const TenantUserUpdationForm = ({ tenantID, tenantUserID }) => {
                       .UPDATE_TENANT_USER_BY_ID_ASSIGNED_ROLES_TITLE
                   }
                 </span>
-                <button
+                <Button
                   onClick={_handleOpenTenantRoleSelectDialog}
                   disabled={isUpdatingTenantUserRoles}
-                  className="!outline-none !hover:outline-none  items-center text-nowrap w-fit inline-flex rounded bg-[#646cff]/10 px-3 py-1 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50"
+                  variant="soft"
+                  loading={isUpdatingTenantUserRoles}
+                  startIcon={<FaCog />}
+                  size="sm"
+                  className="!text-nowrap"
                 >
-                  {isUpdatingTenantUserRoles ? (
-                    <CircularProgress
-                      size={16}
-                      className="mr-2 !text-[#646cff]"
-                    />
-                  ) : (
-                    <FaCog className="mr-2 h-4 w-4 " />
-                  )}
                   {CONSTANTS.STRINGS.UPDATE_TENANT_USER_BY_ID_MANAGE_ROLES}
-                </button>
+                </Button>
               </div>
 
               {tenantUser.isTenantAdmin ? (
@@ -229,22 +226,19 @@ export const TenantUserUpdationForm = ({ tenantID, tenantUserID }) => {
                 />
               )}
               <div className="flex flex-row justify-end items-center mt-10">
-                <button
+                <Button
                   onClick={_handleRemoveUserFromTenant}
                   disabled={isRemovingTenantUserFromTenant}
-                  className="!outline-none !hover:outline-none  items-center text-nowrap w-fit inline-flex rounded bg-[#FFD3C7FF]/10 px-3 py-1 text-sm text-[#ff7664] hover:border-[#ff7664] hover:bg-[#FFD3C7FF]/20 focus:ring-2 focus:ring-[#ff7664]/50"
+                  variant="danger-soft"
+                  loading={isRemovingTenantUserFromTenant}
+                  size="sm"
+                  className="!text-nowrap"
                 >
-                  {isRemovingTenantUserFromTenant ? (
-                    <CircularProgress
-                      size={16}
-                      className="mr-2 !text-[#ff7664]"
-                    />
-                  ) : null}
                   {
                     CONSTANTS.STRINGS
                       .UPDATE_TENANT_USER_BY_ID_REMOVE_USER_FROM_TENANT
                   }
-                </button>
+                </Button>
               </div>
             </div>
           </>

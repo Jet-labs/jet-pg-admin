@@ -1,72 +1,59 @@
 import React, { useState } from "react";
-import { FaPlus } from "react-icons/fa";
-import { FaXmark } from "react-icons/fa6";
 import PropTypes from "prop-types";
+import { Input, Button, Tag, Space } from "antd";
+import { PlusOutlined, CloseOutlined } from "@ant-design/icons";
 
 const LocalEditableChip = ({ value, onChange, onDelete, type }) => {
-  LocalEditableChip.propTypes = {
-    value: PropTypes.string.isRequired,
-    onChange: PropTypes.func.isRequired,
-    onDelete: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-  };
   return (
-    <div className="w-fit">
-      <div className="flex items-center justify-between rounded px-2 h-8 border border-gray-300 bg-white">
-        <input
-          type={type}
-          placeholder="Add value here"
-          className="w-fit p-0 border-none bg-transparent focus:ring-0 outline-none hover:outline-none border-0 hover:border-0 text-slate-700 placeholder:text-slate-500 text-xs"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-        <button
-          onClick={onDelete}
-          type="button"
-          className="p-1 bg-transparent rounded-full outline-none hover:outline-none border-0 hover:border-0 ml-2 focus:outline-none focus:border-0"
-        >
-          <FaXmark className="text-sm text-slate-700" />
-        </button>
-      </div>
-    </div>
+    <Tag closable onClose={onDelete} style={{ display: "flex", alignItems: "center", gap: 4 }}>
+      <Input
+        type={type}
+        placeholder="Add value here"
+        size="small"
+        variant="borderless"
+        style={{ width: 80, padding: 0, fontSize: 11 }}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </Tag>
   );
+};
+
+LocalEditableChip.propTypes = {
+  value: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+  type: PropTypes.string.isRequired,
 };
 
 const LocalInput = ({ handleAddValue, type }) => {
-  LocalInput.propTypes = {
-    handleAddValue: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-  };
   const [newValue, setNewValue] = useState(type === "number" ? 0 : "");
 
   return (
-    <div className="w-fit">
-      <div className="flex items-center justify-between rounded px-2 h-8 border border-gray-300 bg-gray-100">
-        <input
-          type={type}
-          placeholder="Add value here"
-          className="w-fit p-0 border-none bg-transparent focus:ring-0 outline-none hover:outline-none border-0 hover:border-0 text-slate-700 placeholder:text-slate-500 text-xs"
-          value={newValue}
-          onChange={(e) => setNewValue(e.target.value)}
-        />
-        <button
-          onClick={() => handleAddValue(newValue)}
-          type="button"
-          className="p-1 bg-transparent rounded-full outline-none hover:outline-none border-0 hover:border-0 ml-2 focus:outline-none focus:border-0"
-        >
-          <FaPlus className="text-xs text-slate-700" />
-        </button>
-      </div>
-    </div>
+    <Space.Compact size="small">
+      <Input
+        type={type}
+        placeholder="Add value here"
+        size="small"
+        style={{ width: 100, fontSize: 11 }}
+        value={newValue}
+        onChange={(e) => setNewValue(e.target.value)}
+      />
+      <Button
+        size="small"
+        icon={<PlusOutlined />}
+        onClick={() => handleAddValue(newValue)}
+      />
+    </Space.Compact>
   );
 };
 
+LocalInput.propTypes = {
+  handleAddValue: PropTypes.func.isRequired,
+  type: PropTypes.string.isRequired,
+};
+
 export const ArrayInput = ({ value, onChange, type }) => {
-  ArrayInput.propTypes = {
-    value: PropTypes.array.isRequired,
-    onChange: PropTypes.func.isRequired,
-    type: PropTypes.string.isRequired,
-  };
   const handleDelete = (index) => {
     const newValues = [...value];
     newValues.splice(index, 1);
@@ -98,4 +85,10 @@ export const ArrayInput = ({ value, onChange, type }) => {
       <LocalInput type={type} handleAddValue={handleAddValue} />
     </div>
   );
+};
+
+ArrayInput.propTypes = {
+  value: PropTypes.array.isRequired,
+  onChange: PropTypes.func.isRequired,
+  type: PropTypes.string.isRequired,
 };

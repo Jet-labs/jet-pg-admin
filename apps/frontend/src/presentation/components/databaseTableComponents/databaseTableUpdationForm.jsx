@@ -1,4 +1,4 @@
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import React, { useEffect } from "react";
@@ -14,6 +14,7 @@ import { DatabaseTableDeletionForm } from "./databaseTableDeletionForm";
 import { DatabaseTableEditor } from "./databaseTableEditor";
 import PropTypes from "prop-types";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
+import { Button } from "../ui/button";
 
 export const DatabaseTableUpdationForm = ({
   tenantID,
@@ -234,16 +235,13 @@ export const DatabaseTableUpdationForm = ({
               databaseSchemaName={databaseSchemaName}
               databaseTableName={databaseTableName}
             />
-            <button
+            <Button
               type="submit"
+              loading={isAddingDatabaseTable}
               disabled={isAddingDatabaseTable}
-              className="flex flex-row justify-center items-center px-3 py-2 text-xs font-medium text-center text-white bg-[#646cff] rounded hover:bg-[#646cff] focus:ring-4 focus:outline-none "
             >
-              {isAddingDatabaseTable && (
-                <CircularProgress className="!mr-3" size={16} color="white" />
-              )}
               {CONSTANTS.STRINGS.UPDATE_TABLE_FORM_SUBMIT_BUTTON}
-            </button>
+            </Button>
           </div>
         </form>
       </ReactQueryLoadingErrorWrapper>

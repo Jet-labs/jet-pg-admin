@@ -1,8 +1,9 @@
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import { CONSTANTS } from "../../../constants";
 import { createNewTenantAPI } from "../../../data/apis/tenant";
+import { Button } from "../ui/button";
 import { displayError, displaySuccess } from "../../../utils/notification";
 
 import { useTenantActions } from "../../../logic/contexts/tenantContext";
@@ -57,16 +58,13 @@ export const TenantAdditionForm = () => {
           >
             <TenantEditor tenantEditorForm={addTenantForm} />
 
-            <button
+            <Button
               type="submit"
+              loading={isCreatingNewTenant}
               disabled={isCreatingNewTenant}
-              className="flex flex-row justify-center items-center px-3 py-1.5 text-xs font-medium text-center text-white bg-[#646cff] rounded hover:bg-[#646cff] focus:ring-4 focus:outline-none focus:ring-blue-300 "
             >
-              {isCreatingNewTenant && (
-                <CircularProgress className="!mr-3" size={16} color="white" />
-              )}
               {CONSTANTS.STRINGS.ADD_TENANT_FORM_SUBMIT_BUTTON}
-            </button>
+            </Button>
           </form>
         </div>
       </section>

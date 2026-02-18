@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-} from "@mui/material";
+import { Modal } from "../ui/modal";
+import { Text } from "../ui/typography";
 import { CodeEditorField } from "../ui/codeEditorField";
 import PropTypes from "prop-types";
 import { CONSTANTS } from "../../../constants";
+import { Button } from "../ui/button";
+
+
 
 export const DatabaseTableGridJSONEditor = ({
   title,
@@ -28,7 +27,7 @@ export const DatabaseTableGridJSONEditor = ({
   const [jsonValue, setJsonValue] = useState(value);
 
   const handleClose = (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
     if (onCancel) onCancel();
   };
 
@@ -47,50 +46,48 @@ export const DatabaseTableGridJSONEditor = ({
   }, [value]);
 
   return (
-    <Dialog
+    <Modal
       open={open}
-      onClose={handleClose}
-      fullWidth
-      maxWidth="md"
-      disableEscapeKeyDown={false}
-    >
-      <DialogTitle className="!p-4 !pb-0">
-        {title ? title : "Edit JSON"}
-      </DialogTitle>
-      <DialogContent className="!p-4 !pb-0">
-        <CodeEditorField
-          code={JSON.stringify(jsonValue, null, 2)}
-          setCode={(newValue) => {
-            try {
-              const parsedValue = JSON.parse(newValue);
-              setJsonValue(parsedValue);
-            } catch (error) {
-              console.error("Invalid JSON:", error);
-              // Continue editing even if JSON is invalid
-            }
-          }}
-          language="json"
-          height="400px"
-        />
-      </DialogContent>
-      <DialogActions className="!p-4">
-        <button
+      onCancel={handleClose}
+      title={title ? title : "Edit JSON"}
+      width={720}
+      destroyOnClose
+      footer={[
+        <Button
+          key="cancel"
           onClick={handleClose}
           type="button"
-          className="px-3 py-1 text-slate-700 border border-slate-300 rounded hover:bg-slate-100 text-xs bg-slate-100"
+          variant="secondary"
+          size="sm"
         >
           {CONSTANTS.STRINGS.DATAGRID_JSON_POPUP_CANCEL_BUTTON}
-        </button>
-        {!isViewMode && (
-          <button
+        </Button>,
+        !isViewMode && (
+          <Button
+            key="save"
             onClick={handleSave}
             type="button"
-            className="px-3 py-1 bg-[#646cff] text-white rounded hover:bg-[#535bf2] text-xs"
+            size="sm"
           >
             {CONSTANTS.STRINGS.DATAGRID_JSON_POPUP_SAVE_BUTTON}
-          </button>
-        )}
-      </DialogActions>
-    </Dialog>
+          </Button>
+        ),
+      ].filter(Boolean)}
+    >
+      <CodeEditorField
+        code={JSON.stringify(jsonValue, null, 2)}
+        setCode={(newValue) => {
+          try {
+            const parsedValue = JSON.parse(newValue);
+            setJsonValue(parsedValue);
+          } catch (error) {
+            console.error("Invalid JSON:", error);
+            // Continue editing even if JSON is invalid
+          }
+        }}
+        language="json"
+        height="400px"
+      />
+    </Modal>
   );
 };

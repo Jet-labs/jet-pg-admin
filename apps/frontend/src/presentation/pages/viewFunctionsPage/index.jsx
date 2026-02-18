@@ -1,7 +1,7 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "react-router-dom";
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../../components/ui/spinner";
 import { TbMathFunction } from "react-icons/tb";
 import { MdChevronRight } from "react-icons/md";
 import { getAllFunctionsAPI } from "../../../data/apis/databaseFunction";
@@ -24,7 +24,7 @@ const ViewFunctionsPage = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <CircularProgress size={24} />
+        <Spinner size="small" />
       </div>
     );
   }
@@ -42,7 +42,7 @@ const ViewFunctionsPage = () => {
     <div className="p-4 h-full overflow-auto">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-xl font-semibold text-slate-700">Functions</h1>
+          <h1 className="text-xl font-bold text-slate-700">Functions</h1>
           <p className="text-sm text-slate-500">
             {functions?.length || 0} functions in {databaseSchemaName} schema
           </p>
@@ -59,15 +59,15 @@ const ViewFunctionsPage = () => {
                 databaseSchemaName,
                 func.function_name
               )}
-              className="block p-4 bg-white border border-slate-200 rounded hover:border-[#646cff] hover:shadow-sm transition-all"
+              className="block p-4 bg-white border border-slate-200 rounded hover:border-primary hover:shadow-sm transition-all"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 bg-[#eaebff] rounded">
-                    <TbMathFunction size={20} className="text-[#646cff]" />
+                  <div className="p-2 bg-primary/10 rounded">
+                    <TbMathFunction size={20} className="text-primary" />
                   </div>
                   <div>
-                    <h3 className="font-medium text-slate-700">
+                    <h3 className="text-base font-semibold text-slate-700">
                       {func.function_name}
                       <span className="text-slate-400 font-normal">({func.arguments || ""})</span>
                     </h3>

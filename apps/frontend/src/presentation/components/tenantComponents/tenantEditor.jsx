@@ -6,9 +6,12 @@ import { TenantLogo } from "./tenantLogo";
 import { testTenantDatabaseConnectionAPI } from "../../../data/apis/tenant";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import PropTypes from "prop-types";
 import React from "react";
+
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 
 export const TenantEditor = ({ tenantEditorForm }) => {
   TenantEditor.propTypes = {
@@ -98,11 +101,10 @@ export const TenantEditor = ({ tenantEditorForm }) => {
         >
           {CONSTANTS.STRINGS.TENANT_EDITOR_FORM_NAME_FIELD_LABEL}
         </label>
-        <input
-          type="tenantTitle"
+        <Input
+          type="text"
           name="tenantTitle"
           id="tenantTitle"
-          className=" placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:outline-none focus:border-slate-400 block w-full px-1.5 py-1"
           placeholder={
             CONSTANTS.STRINGS.TENANT_EDITOR_FORM_NAME_FIELD_PLACEHOLDER
           }
@@ -144,22 +146,21 @@ export const TenantEditor = ({ tenantEditorForm }) => {
             )}
           </div>
 
-          <button
+          <Button
             onClick={testTenantDatabaseConnection}
             type="button"
-            className="p-0 m-0 text-xs text-[#646cff] inline-flex items-center bg-transparent focus:outline-none hover:outline-none border-none focus:border-none hover:border-none"
+            variant="ghost"
+            size="sm"
+            loading={isTestingTenantDatabaseConnection}
+            className="!text-primary !p-0 hover:bg-transparent"
           >
-            {isTestingTenantDatabaseConnection && (
-              <CircularProgress size={12} className="!text-[#646cff] mr-2" />
-            )}
             {CONSTANTS.STRINGS.TENANT_EDITOR_FORM_DB_URL_TEST}
-          </button>
+          </Button>
         </div>
-        <input
-          type="tenantDBURL"
+        <Input
+          type="text"
           name="tenantDBURL"
           id="tenantDBURL"
-          className=" placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:outline-none focus:border-slate-400 block w-full px-1.5 py-1"
           placeholder={
             CONSTANTS.STRINGS.TENANT_EDITOR_FORM_DB_FIELD_PLACEHOLDER
           }

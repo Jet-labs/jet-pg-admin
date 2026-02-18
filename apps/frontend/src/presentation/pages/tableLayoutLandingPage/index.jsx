@@ -15,43 +15,13 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllDatabaseTablesAPI } from "../../../data/apis/databaseTable";
 import { CONSTANTS } from "../../../constants";
-import { CircularProgress } from "@mui/material";
+import Button from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Spinner } from "../../components/ui/spinner";
 import { extractError } from "../../../utils/error";
 
-const StatCard = ({ title, count, icon, iconBgClass, subtext, onClick }) => (
-  <div
-    onClick={onClick}
-    className="bg-white rounded border border-slate-200 p-4 cursor-pointer hover:border-[#646cff] transition-colors"
-  >
-    <div className="flex justify-between items-center mb-3">
-      <div
-        className={`w-10 h-10 rounded flex items-center justify-center ${iconBgClass}`}
-      >
-        {icon}
-      </div>
-      <span className="text-2xl font-bold text-slate-700">{count}</span>
-    </div>
-    <div>
-      <h3 className="text-base font-semibold text-slate-700 mb-0.5">{title}</h3>
-      {subtext && <p className="text-gray-500 text-xs">{subtext}</p>}
-    </div>
-  </div>
-);
-
-const QuickActionCard = ({ title, description, icon, onClick, iconBgClass }) => (
-  <div
-    onClick={onClick}
-    className="bg-white rounded border border-slate-200 p-4 cursor-pointer hover:border-[#646cff] transition-colors flex flex-col items-center text-center"
-  >
-    <div
-      className={`w-12 h-12 rounded flex items-center justify-center mb-3 ${iconBgClass}`}
-    >
-      {icon}
-    </div>
-    <h3 className="text-sm font-semibold text-slate-700 mb-1">{title}</h3>
-    <p className="text-gray-500 text-xs">{description}</p>
-  </div>
-);
+import { QuickActionCard } from "../../components/ui/quickActionCard";
+import { StatCard } from "../../components/ui/statCard";
 
 const TableLayoutLandingPage = () => {
   const { tenantID, databaseSchemaName } = useParams();
@@ -72,7 +42,7 @@ const TableLayoutLandingPage = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-full">
-        <CircularProgress size={24} className="!text-[#646cff]" />
+        <Spinner size="small" />
       </div>
     );
   }
@@ -128,20 +98,21 @@ const TableLayoutLandingPage = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <Button
               onClick={() => navigate(CONSTANTS.ROUTES.ADD_DATABASE_TABLE.path(tenantID, databaseSchemaName))}
-              className="flex items-center gap-2 rounded bg-[#646cff] px-3 py-1.5 text-sm text-white hover:bg-[#5558dd] focus:ring-2 focus:ring-[#646cff]/50 outline-none focus:outline-none"
+              size="sm"
             >
-              <FaPlus size={12} />
+              <FaPlus size={12} className="mr-2" />
               New Table
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => navigate(CONSTANTS.ROUTES.RAW_SQL_QUERY.path(tenantID))}
-              className="flex items-center gap-2 rounded bg-[#646cff]/10 px-3 py-1.5 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50 outline-none focus:outline-none"
+              variant="soft"
+              size="sm"
             >
-              <FaTerminal size={12} />
+              <FaTerminal size={12} className="mr-2" />
               SQL Editor
-            </button>
+            </Button>
           </div>
         </div>
       </div>
@@ -187,8 +158,8 @@ const TableLayoutLandingPage = () => {
           <QuickActionCard
             title="New Table"
             description="Create a new table"
-            icon={<FaPlus size={20} className="text-[#646cff]" />}
-            iconBgClass="bg-[#646cff]/10"
+            icon={<FaPlus size={20} className="text-primary" />}
+            iconBgClass="bg-primary/10"
             onClick={() => navigate(CONSTANTS.ROUTES.ADD_DATABASE_TABLE.path(tenantID, databaseSchemaName))}
           />
           <QuickActionCard
@@ -225,13 +196,13 @@ const TableLayoutLandingPage = () => {
           </div>
           {/* Search Input */}
           <div className="relative">
-            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
-            <input
+            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs z-10" />
+            <Input
               type="text"
               placeholder="Search tables..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-sm bg-gray-50 border border-slate-200 rounded focus:outline-none focus:ring-2 focus:ring-[#646cff]/50 focus:border-[#646cff] transition-colors placeholder:text-gray-400"
+              className="pl-8 bg-gray-50"
             />
           </div>
         </div>
@@ -240,7 +211,8 @@ const TableLayoutLandingPage = () => {
             <ul className="divide-y divide-slate-100">
               {filteredTables.map((table, index) => (
                 <li key={index} className="bg-white">
-                  <button
+                  <Button
+                    variant="ghost"
                     onClick={() =>
                       navigate(
                         CONSTANTS.ROUTES.VIEW_DATABASE_TABLE_BY_NAME.path(
@@ -250,16 +222,16 @@ const TableLayoutLandingPage = () => {
                         )
                       )
                     }
-                    className="bg-white w-full text-left flex items-center p-3 hover:bg-[#646cff]/5 transition-colors group outline-none border-none"
+                    className="w-full justify-start text-left p-3 h-auto hover:bg-primary/5"
                   >
-                    <div className="w-10 h-10 rounded bg-slate-100 text-slate-400 group-hover:text-[#646cff] group-hover:bg-[#646cff]/10 transition-colors mr-3 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded bg-slate-100 text-slate-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors mr-3 flex items-center justify-center shrink-0">
                       <FaTable size={14} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-medium text-slate-700 truncate">
                         {table.databaseTableName}
                       </div>
-                      <div className="text-xs text-gray-400 flex items-center gap-3">
+                      <div className="text-xs text-muted-foreground flex items-center gap-3 font-normal">
                         <span className="flex items-center gap-1">
                           <FaColumns size={10} />
                           {table.databaseTableColumns?.length || 0} columns
@@ -279,7 +251,9 @@ const TableLayoutLandingPage = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={(e) => {
                           e.stopPropagation();
                           navigate(
@@ -290,13 +264,13 @@ const TableLayoutLandingPage = () => {
                             )
                           );
                         }}
-                        className="p-2 rounded hover:bg-slate-100 text-slate-400 hover:text-[#646cff]"
+                        className="h-8 w-8 text-slate-400 hover:text-primary"
                         title="Edit table"
                       >
                         <FaEdit size={14} />
-                      </button>
+                      </Button>
                     </div>
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -311,7 +285,8 @@ const TableLayoutLandingPage = () => {
                 <div>
                   <FaTable className="mx-auto mb-2 text-2xl text-gray-300" />
                   <p>No tables in this schema</p>
-                  <button
+                      <Button
+                        variant="link"
                     onClick={() =>
                       navigate(
                         CONSTANTS.ROUTES.ADD_DATABASE_TABLE.path(
@@ -320,10 +295,10 @@ const TableLayoutLandingPage = () => {
                         )
                       )
                     }
-                    className="mt-3 text-[#646cff] hover:underline text-sm"
+                        className="mt-3 text-sm h-auto p-0"
                   >
                     Create your first table
-                  </button>
+                      </Button>
                 </div>
               )}
             </div>

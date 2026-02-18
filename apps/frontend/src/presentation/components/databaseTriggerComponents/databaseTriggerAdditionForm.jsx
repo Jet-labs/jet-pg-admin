@@ -1,4 +1,4 @@
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import React from "react";
@@ -9,6 +9,11 @@ import { formValidations } from "../../../utils/formValidation";
 import { displayError, displaySuccess } from "../../../utils/notification";
 import PropTypes from "prop-types";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import Select from "../ui/select";
+import { Checkbox } from "../ui/checkbox";
+import { Textarea } from "../ui/textarea";
 
 export const DatabaseTriggerAdditionForm = ({
   tenantID,
@@ -109,12 +114,11 @@ export const DatabaseTriggerAdditionForm = ({
               <label className="block text-xs text-slate-500 mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_TRIGGER_NAME_LABEL}
               </label>
-              <input
+              <Input
                 name="databaseTriggerName"
                 placeholder={
                   CONSTANTS.STRINGS.ADD_TRIGGER_FORM_TRIGGER_NAME_PLACEHOLDER
                 }
-                className="placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
                 onBlur={triggerAdditionForm.handleBlur}
                 value={triggerAdditionForm.values.databaseTriggerName}
                 onChange={triggerAdditionForm.handleChange}
@@ -135,22 +139,19 @@ export const DatabaseTriggerAdditionForm = ({
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_TABLE_NAME_LABEL}
               </label>
               {databaseTables && (
-                <select
-                  name="databaseTableName"
-                  className="placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
-                  onBlur={triggerAdditionForm.handleBlur}
+                <Select
                   value={triggerAdditionForm.values.databaseTableName}
-                  onChange={triggerAdditionForm.handleChange}
-                >
-                  {databaseTables.map((table) => (
-                    <option
-                      key={table.databaseTableName}
-                      value={table.databaseTableName}
-                    >
-                      {table.databaseTableName}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(value) =>
+                    triggerAdditionForm.setFieldValue("databaseTableName", value)
+                  }
+                  onBlur={() =>
+                    triggerAdditionForm.setFieldTouched("databaseTableName", true)
+                  }
+                  options={databaseTables.map((table) => ({
+                    label: table.databaseTableName,
+                    value: table.databaseTableName,
+                  }))}
+                />
               )}
 
               {triggerAdditionForm.touched.databaseTableName &&
@@ -164,37 +165,37 @@ export const DatabaseTriggerAdditionForm = ({
               <label className="block text-xs text-slate-500 mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_TIMING_LABEL}
               </label>
-              <select
-                name="triggerTiming"
-                className="placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
-                onBlur={triggerAdditionForm.handleBlur}
+              <Select
                 value={triggerAdditionForm.values.triggerTiming}
-                onChange={triggerAdditionForm.handleChange}
-              >
-                {CONSTANTS.PG_TRIGGER_FORM_TIMING_OPTIONS.map((timing) => (
-                  <option key={timing} value={timing}>
-                    {timing}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) =>
+                  triggerAdditionForm.setFieldValue("triggerTiming", value)
+                }
+                onBlur={() =>
+                  triggerAdditionForm.setFieldTouched("triggerTiming", true)
+                }
+                options={CONSTANTS.PG_TRIGGER_FORM_TIMING_OPTIONS.map((timing) => ({
+                  label: timing,
+                  value: timing,
+                }))}
+              />
             </div>
             <div className="col-span-1">
               <label className="block text-xs text-slate-500 mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_FOR_EACH_LABEL}
               </label>
-              <select
-                name="forEach"
-                className="placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
-                onBlur={triggerAdditionForm.handleBlur}
+              <Select
                 value={triggerAdditionForm.values.forEach}
-                onChange={triggerAdditionForm.handleChange}
-              >
-                {CONSTANTS.PG_TRIGGER_FORM_FOR_EACH_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+                onChange={(value) =>
+                  triggerAdditionForm.setFieldValue("forEach", value)
+                }
+                onBlur={() =>
+                  triggerAdditionForm.setFieldTouched("forEach", true)
+                }
+                options={CONSTANTS.PG_TRIGGER_FORM_FOR_EACH_OPTIONS.map((option) => ({
+                  label: option,
+                  value: option,
+                }))}
+              />
             </div>
 
             <div className="col-span-3">
@@ -207,15 +208,14 @@ export const DatabaseTriggerAdditionForm = ({
                     key={event}
                     className="flex items-center text-sm font-medium text-slate-700 gap-1"
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={triggerAdditionForm.values.triggerEvents.includes(
                         event
                       )}
                       onChange={() => _toggleEvent(event)}
-                      className="mr-1 accent-[#646cff]"
-                    />
-                    {event}
+                    >
+                      {event}
+                    </Checkbox>
                   </label>
                 ))}
               </div>
@@ -232,9 +232,8 @@ export const DatabaseTriggerAdditionForm = ({
             <label className="block text-xs text-slate-500 mb-1">
               {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_FUNCTION_NAME_LABEL}
             </label>
-            <input
+            <Input
               name="triggerFunctionName"
-              className="placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
               onBlur={triggerAdditionForm.handleBlur}
               value={triggerAdditionForm.values.triggerFunctionName}
               onChange={triggerAdditionForm.handleChange}
@@ -253,9 +252,8 @@ export const DatabaseTriggerAdditionForm = ({
               <label className="block text-xs text-slate-500 mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_WHEN_CONDITION_LABEL}
               </label>
-              <textarea
+              <Textarea
                 name="whenCondition"
-                className="placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
                 onBlur={triggerAdditionForm.handleBlur}
                 value={triggerAdditionForm.values.whenCondition}
                 onChange={triggerAdditionForm.handleChange}
@@ -269,9 +267,8 @@ export const DatabaseTriggerAdditionForm = ({
                   <label className="block text-xs text-slate-500 mb-1">
                     {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_REF_OLD_LABEL}
                   </label>
-                  <input
+                  <Input
                     name="referencingOld"
-                    className="placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
                     onBlur={triggerAdditionForm.handleBlur}
                     value={triggerAdditionForm.values.referencingOld}
                     onChange={triggerAdditionForm.handleChange}
@@ -281,9 +278,8 @@ export const DatabaseTriggerAdditionForm = ({
                   <label className="block text-xs text-slate-500 mb-1">
                     {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_REF_NEW_LABEL}
                   </label>
-                  <input
+                  <Input
                     name="referencingNew"
-                    className="placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
                     onBlur={triggerAdditionForm.handleBlur}
                     value={triggerAdditionForm.values.referencingNew}
                     onChange={triggerAdditionForm.handleChange}
@@ -293,47 +289,41 @@ export const DatabaseTriggerAdditionForm = ({
             )}
 
             <div className="flex items-center space-x-4">
-              <label className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
+              <div className="flex items-center space-x-2">
+                <Checkbox
                   name="deferrable"
                   checked={triggerAdditionForm.values.deferrable}
                   onChange={triggerAdditionForm.handleChange}
-                  className="accent-[#646cff] w-4 h-4"
-                />
-                <span className="text-sm font-medium text-slate-700">
-                  {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_DEFERRABLE_LABEL}
-                </span>
-              </label>
+                >
+                  <span className="text-sm font-medium text-slate-700">
+                    {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_DEFERRABLE_LABEL}
+                  </span>
+                </Checkbox>
+              </div>
 
-              <label className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
+              <div className="flex items-center space-x-2">
+                <Checkbox
                   name="initiallyDeferred"
                   checked={triggerAdditionForm.values.initiallyDeferred}
                   onChange={triggerAdditionForm.handleChange}
                   disabled={!triggerAdditionForm.values.deferrable}
-                  className="accent-[#646cff] w-4 h-4 disabled:opacity-50"
-                />
-                <span className="text-sm font-medium text-slate-700">
-                  {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_INITIALLY_DEFERRED_LABEL}
-                </span>
-              </label>
+                >
+                  <span className="text-sm font-medium text-slate-700">
+                    {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_INITIALLY_DEFERRED_LABEL}
+                  </span>
+                </Checkbox>
+              </div>
             </div>
           </div>
 
           <div className="flex justify-end">
-            <button
+            <Button
               type="submit"
-              className="flex flex-row justify-center items-center px-3 py-2 text-xs font-medium text-center text-white bg-[#646cff] rounded hover:bg-[#646cff] focus:ring-4 focus:outline-none "
+              loading={isAddingDatabaseTrigger}
               disabled={isAddingDatabaseTrigger}
             >
-              {isAddingDatabaseTrigger ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : (
-                CONSTANTS.STRINGS.ADD_TRIGGER_FORM_SUBMIT
-              )}
-            </button>
+              {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_SUBMIT}
+            </Button>
           </div>
         </form>
       </ReactQueryLoadingErrorWrapper>

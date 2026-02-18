@@ -1,40 +1,38 @@
 import PropTypes from "prop-types";
-import React,{ useState, useCallback } from "react";
-import { Box } from "@mui/material";
+import React, { useState, useCallback } from "react";
+import { Typography, Flex } from "antd";
 import { DatabaseTableGridJSONEditor } from "../databaseTableComponents/databaseTableGridJSONEditor";
 
+const { Text } = Typography;
+
 export const JSONViewCell = ({ params }) => {
-  JSONViewCell.propTypes = {
-    params: PropTypes.object.isRequired,
-  };
-  const [isPopupOpen, setIsPopupOpen] = useState(true); // Start open when edit begins
-  // Callback when Cancel is clicked in the popup or dialog is closed
+  const [isPopupOpen, setIsPopupOpen] = useState(true);
+
   const handleCancel = useCallback(() => {
     params.api.stopCellEditMode({
       id: params.id,
       field: params.field,
       ignoreModifications: true,
-    }); // Stop editing, discard changes
-    setIsPopupOpen(false); // Close popup
+    });
+    setIsPopupOpen(false);
   }, [params.api, params.id, params.field]);
 
-  // Render the popup
   return (
     <>
-      {/* Optional: Render something minimal in the cell itself while popup is open */}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
+      <Flex
+        align="center"
+        style={{
           width: "100%",
           height: "100%",
-          pl: 1,
+          paddingLeft: 8,
           fontStyle: "italic",
           color: "grey",
         }}
       >
-        Viewing JSON...
-      </Box>
+        <Text type="secondary" italic style={{ fontSize: 12 }}>
+          Viewing JSON...
+        </Text>
+      </Flex>
       <DatabaseTableGridJSONEditor
         title={`View "${params.field}"`}
         isViewMode={true}
@@ -45,4 +43,8 @@ export const JSONViewCell = ({ params }) => {
       />
     </>
   );
+};
+
+JSONViewCell.propTypes = {
+  params: PropTypes.object.isRequired,
 };

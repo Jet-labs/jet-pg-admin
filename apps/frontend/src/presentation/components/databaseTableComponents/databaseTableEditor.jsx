@@ -1,11 +1,18 @@
-import React, { useState } from "react";
+import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FaPlus, FaTimes } from "react-icons/fa";
-import { Menu, MenuItem } from "@mui/material";
+import { Dropdown } from "../ui/dropdown";
+import { Checkbox } from "../ui/checkbox";
+import { Input } from "../ui/input";
+import Select from "../ui/select";
+import { Space } from "../ui/space";
 import { CONSTANTS } from "../../../constants";
 import { getDatabaseMetadataAPI } from "../../../data/apis/database";
 import PropTypes from "prop-types";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
+// Using Ant Design Button directly where possible or our wrapper if needed.
+// Since we are moving to Ant Design, let's use Ant Design components directly for consistency in this complex form.
+import { Button } from "../ui/button";
 
 const MultipleColumnSelectDropdownForForeignKeyConstraint = ({
   tableEditorForm,
@@ -15,22 +22,7 @@ const MultipleColumnSelectDropdownForForeignKeyConstraint = ({
     tableEditorForm: PropTypes.object.isRequired,
     fkIndex: PropTypes.number.isRequired,
   };
-  // State for dropdown visibility
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);
 
-  // Toggle dropdown visibility
-  const _handleDropdownOpen = (event) => {
-    setAnchorEl(event.currentTarget);
-    setIsDropdownOpen(true);
-  };
-
-  const _handleDropdownClose = () => {
-    setAnchorEl(null);
-    setIsDropdownOpen(false);
-  };
-
-  // Handle toggling column selection in foreign key constraint
   const toggleColumnInForeignKey = (fkIndex, databaseTableColumnName) => {
     const foreignKeys = [
       ...tableEditorForm.values.databaseTableConstraints.foreignKeys,
@@ -40,13 +32,11 @@ const MultipleColumnSelectDropdownForForeignKeyConstraint = ({
     );
 
     if (columnIndex === -1) {
-      // Add the column if it's not already present
       foreignKeys[fkIndex].databaseTableColumns = [
         ...foreignKeys[fkIndex].databaseTableColumns,
         databaseTableColumnName,
       ];
     } else {
-      // Remove the column if it's already present
       foreignKeys[fkIndex].databaseTableColumns = foreignKeys[
         fkIndex
       ].databaseTableColumns.filter((col) => col !== databaseTableColumnName);
@@ -58,20 +48,34 @@ const MultipleColumnSelectDropdownForForeignKeyConstraint = ({
     );
   };
 
+  const menuItems = tableEditorForm.values.databaseTableColumns.map((column) => ({
+    key: column.databaseTableColumnName,
+    label: (
+      <div onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          checked={tableEditorForm.values.databaseTableConstraints.foreignKeys[
+            fkIndex
+          ].databaseTableColumns.includes(column.databaseTableColumnName)}
+          onChange={() =>
+            toggleColumnInForeignKey(fkIndex, column.databaseTableColumnName)
+          }
+        >
+          {column.databaseTableColumnName}
+        </Checkbox>
+      </div>
+    ),
+  }));
+
   return (
     <div className="relative w-full flex flex-col justify-start items-stretch">
-      {/* Dropdown Trigger */}
-      <div className="flex flex-row flex-wrap justify-start items-start gap-2 w-full border p-2 rounded border-[#9a9fff] border-dashed bg-[#f5f5ff]">
-        <button
-          type="button"
-          onClick={_handleDropdownOpen}
-          className="inline-flex outline-none hover:outline-none flex-row justify-center items-center bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 px-2.5 py-1"
-        >
-          <FaPlus className="h-3 w-3 mr-1" />
-          {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_COLUMN_LABEL}
-        </button>
+      <div className="flex flex-row flex-wrap justify-start items-start gap-2 w-full border p-2 rounded border-primary/30 border-dashed bg-[#f5f5ff]">
+        <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+          <Button variant="outline" size="xs">
+            <FaPlus className="h-3 w-3 mr-1" />
+            {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_COLUMN_LABEL}
+          </Button>
+        </Dropdown>
 
-        {/* Display selected databaseTableColumns */}
         {tableEditorForm.values.databaseTableConstraints.foreignKeys[
           fkIndex
         ].databaseTableColumns?.map((column, index) => (
@@ -83,52 +87,6 @@ const MultipleColumnSelectDropdownForForeignKeyConstraint = ({
           </span>
         ))}
       </div>
-
-      {/* Dropdown Menu */}
-      <Menu
-        id="foreign-key-column-menu"
-        anchorEl={anchorEl}
-        open={isDropdownOpen}
-        onClose={_handleDropdownClose}
-        MenuListProps={{
-          "aria-labelledby": "foreign-key-column-button",
-        }}
-        sx={{
-          padding: "0px",
-          "& .MuiMenu-list": {
-            padding: "0px !important",
-          },
-        }}
-      >
-        {tableEditorForm.values.databaseTableColumns.map((column, index) => (
-          <MenuItem
-            key={column.databaseTableColumnName}
-            className="!flex !flex-row !justify-start !items-center !p-1.5 !w-full"
-          >
-            <input
-              type="checkbox"
-              id={`option-${index}`}
-              value={column.databaseTableColumnName}
-              checked={tableEditorForm.values.databaseTableConstraints.foreignKeys[
-                fkIndex
-              ].databaseTableColumns.includes(column.databaseTableColumnName)}
-              onChange={() =>
-                toggleColumnInForeignKey(
-                  fkIndex,
-                  column.databaseTableColumnName
-                )
-              }
-              className="h-4 w-4 text-indigo-600  border-gray-300 rounded"
-            />
-            <label
-              htmlFor={`option-${index}`}
-              className="ml-3 block text-sm text-gray-900"
-            >
-              {column.databaseTableColumnName}
-            </label>
-          </MenuItem>
-        ))}
-      </Menu>
     </div>
   );
 };
@@ -143,22 +101,7 @@ const MultipleRefColumnSelectDropdownForForeignKeyConstraint = ({
     fkIndex: PropTypes.number.isRequired,
     referencedTable: PropTypes.object.isRequired,
   };
-  // State for dropdown visibility
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);
 
-  // Toggle dropdown visibility
-  const _handleDropdownOpen = (event) => {
-    setAnchorEl(event.currentTarget);
-    setIsDropdownOpen(true);
-  };
-
-  const _handleDropdownClose = () => {
-    setAnchorEl(null);
-    setIsDropdownOpen(false);
-  };
-
-  // Handle toggling column selection in foreign key constraint
   const toggleRefColumnInForeignKey = (fkIndex, databaseTableColumnName) => {
     const foreignKeys = [
       ...tableEditorForm.values.databaseTableConstraints.foreignKeys,
@@ -168,13 +111,11 @@ const MultipleRefColumnSelectDropdownForForeignKeyConstraint = ({
     );
 
     if (columnIndex === -1) {
-      // Add the column if it's not already present
       foreignKeys[fkIndex].referencedColumns = [
         ...foreignKeys[fkIndex].referencedColumns,
         databaseTableColumnName,
       ];
     } else {
-      // Remove the column if it's already present
       foreignKeys[fkIndex].referencedColumns = foreignKeys[
         fkIndex
       ].referencedColumns.filter((col) => col !== databaseTableColumnName);
@@ -186,23 +127,34 @@ const MultipleRefColumnSelectDropdownForForeignKeyConstraint = ({
     );
   };
 
+  const menuItems = referencedTable.databaseTableColumns.map((column) => ({
+    key: column.databaseTableColumnName,
+    label: (
+      <div onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          checked={tableEditorForm.values.databaseTableConstraints.foreignKeys[
+            fkIndex
+          ].referencedColumns.includes(column.databaseTableColumnName)}
+          onChange={() =>
+            toggleRefColumnInForeignKey(fkIndex, column.databaseTableColumnName)
+          }
+        >
+          {column.databaseTableColumnName}
+        </Checkbox>
+      </div>
+    ),
+  }));
+
   return (
     <div className="relative w-full flex flex-col justify-start items-stretch">
-      {/* Dropdown Trigger */}
-      <div className="flex flex-row flex-wrap justify-start items-start gap-2 w-full border p-2 rounded border-[#9a9fff] border-dashed bg-[#f5f5ff]">
-        <button
-          type="button"
-          onClick={_handleDropdownOpen}
-          className="inline-flex outline-none hover:outline-none flex-row justify-center items-center bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 px-2.5 py-1"
-        >
-          <FaPlus className="h-3 w-3 mr-1" />
-          {
-            CONSTANTS.STRINGS
-              .TABLE_EDITOR_FORM_FOREIGN_KEY_REFERENCE_COLUMN_LABEL
-          }
-        </button>
+      <div className="flex flex-row flex-wrap justify-start items-start gap-2 w-full border p-2 rounded border-primary/30 border-dashed bg-[#f5f5ff]">
+        <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+          <Button variant="outline" size="xs">
+            <FaPlus className="h-3 w-3 mr-1" />
+            {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_REFERENCE_COLUMN_LABEL}
+          </Button>
+        </Dropdown>
 
-        {/* Display selected databaseTableColumns */}
         {tableEditorForm.values.databaseTableConstraints.foreignKeys[
           fkIndex
         ].referencedColumns?.map((column, index) => (
@@ -214,52 +166,6 @@ const MultipleRefColumnSelectDropdownForForeignKeyConstraint = ({
           </span>
         ))}
       </div>
-
-      {/* Dropdown Menu */}
-      <Menu
-        id="foreign-key-column-menu"
-        anchorEl={anchorEl}
-        open={isDropdownOpen}
-        onClose={_handleDropdownClose}
-        MenuListProps={{
-          "aria-labelledby": "foreign-key-column-button",
-        }}
-        sx={{
-          padding: "0px",
-          "& .MuiMenu-list": {
-            padding: "0px !important",
-          },
-        }}
-      >
-        {referencedTable.databaseTableColumns.map((column, index) => (
-          <MenuItem
-            key={column.databaseTableColumnName}
-            className="!flex !flex-row !justify-start !items-center !p-1.5 !w-full"
-          >
-            <input
-              type="checkbox"
-              id={`option-${index}`}
-              value={column.databaseTableColumnName}
-              checked={tableEditorForm.values.databaseTableConstraints.foreignKeys[
-                fkIndex
-              ].referencedColumns.includes(column.databaseTableColumnName)}
-              onChange={() =>
-                toggleRefColumnInForeignKey(
-                  fkIndex,
-                  column.databaseTableColumnName
-                )
-              }
-              className="h-4 w-4 text-indigo-600  border-gray-300 rounded"
-            />
-            <label
-              htmlFor={`option-${index}`}
-              className="ml-3 block text-sm text-gray-900"
-            >
-              {column.databaseTableColumnName}
-            </label>
-          </MenuItem>
-        ))}
-      </Menu>
     </div>
   );
 };
@@ -267,18 +173,6 @@ const MultipleRefColumnSelectDropdownForForeignKeyConstraint = ({
 const PrimaryKeyConstraintSelector = ({ tableEditorForm }) => {
   PrimaryKeyConstraintSelector.propTypes = {
     tableEditorForm: PropTypes.object.isRequired,
-  };
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [anchorEl, setAnchorEl] = useState(null);
-
-  const _handleDropdownOpen = (event) => {
-    setAnchorEl(event.currentTarget);
-    setIsDropdownOpen(true);
-  };
-
-  const _handleDropdownClose = () => {
-    setAnchorEl(null);
-    setIsDropdownOpen(false);
   };
 
   const toggleColumnInPrimaryKey = (columnName) => {
@@ -299,21 +193,35 @@ const PrimaryKeyConstraintSelector = ({ tableEditorForm }) => {
     );
   };
 
+  const menuItems = tableEditorForm.values.databaseTableColumns.map((column) => ({
+    key: column.databaseTableColumnName,
+    label: (
+      <div onClick={(e) => e.stopPropagation()}>
+        <Checkbox
+          checked={tableEditorForm.values.databaseTableConstraints.primaryKey.includes(
+            column.databaseTableColumnName
+          )}
+          onChange={() => toggleColumnInPrimaryKey(column.databaseTableColumnName)}
+        >
+          {column.databaseTableColumnName}
+        </Checkbox>
+      </div>
+    ),
+  }));
+
   return (
     <div className="mb-4">
       <span className="block mb-1 text-xs font-medium text-slate-500">
         {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_PRIMARY_KEY_TITLE}
       </span>
       <div className="relative w-full flex flex-col justify-start items-stretch">
-        <div className="flex flex-row flex-wrap justify-start items-start gap-2 w-full border p-2 rounded border-[#9a9fff] border-dashed bg-[#f5f5ff]">
-          <button
-            type="button"
-            onClick={_handleDropdownOpen}
-            className="inline-flex outline-none hover:outline-none flex-row justify-center items-center bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 px-2.5 py-1"
-          >
-            <FaPlus className="h-3 w-3 mr-1" />
-            {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_PRIMARY_KEY_COLUMN_LABEL}
-          </button>
+        <div className="flex flex-row flex-wrap justify-start items-start gap-2 w-full border p-2 rounded border-primary/30 border-dashed bg-[#f5f5ff]">
+          <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+            <Button variant="outline" size="xs">
+              <FaPlus className="h-3 w-3 mr-1" />
+              {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_PRIMARY_KEY_COLUMN_LABEL}
+            </Button>
+          </Dropdown>
 
           {tableEditorForm.values.databaseTableConstraints.primaryKey?.map(
             (column, index) => (
@@ -326,48 +234,6 @@ const PrimaryKeyConstraintSelector = ({ tableEditorForm }) => {
             )
           )}
         </div>
-
-        <Menu
-          id="primary-key-column-menu"
-          anchorEl={anchorEl}
-          open={isDropdownOpen}
-          onClose={_handleDropdownClose}
-          MenuListProps={{
-            "aria-labelledby": "primary-key-column-button",
-          }}
-          sx={{
-            padding: "0px",
-            "& .MuiMenu-list": {
-              padding: "0px !important",
-            },
-          }}
-        >
-          {tableEditorForm.values.databaseTableColumns.map((column, index) => (
-            <MenuItem
-              key={column.databaseTableColumnName}
-              className="!flex !flex-row !justify-start !items-center !p-1.5 !w-full"
-            >
-              <input
-                type="checkbox"
-                id={`pk-option-${index}`}
-                value={column.databaseTableColumnName}
-                checked={tableEditorForm.values.databaseTableConstraints.primaryKey.includes(
-                  column.databaseTableColumnName
-                )}
-                onChange={() =>
-                  toggleColumnInPrimaryKey(column.databaseTableColumnName)
-                }
-                className="h-4 w-4 text-indigo-600  border-gray-300 rounded"
-              />
-              <label
-                htmlFor={`pk-option-${index}`}
-                className="ml-3 block text-sm text-gray-900"
-              >
-                {column.databaseTableColumnName}
-              </label>
-            </MenuItem>
-          ))}
-        </Menu>
       </div>
     </div>
   );
@@ -376,22 +242,6 @@ const PrimaryKeyConstraintSelector = ({ tableEditorForm }) => {
 const UniqueConstraintSelector = ({ tableEditorForm }) => {
   UniqueConstraintSelector.propTypes = {
     tableEditorForm: PropTypes.object.isRequired,
-  };
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [activeConstraintIndex, setActiveConstraintIndex] = useState(null);
-  const [anchorEl, setAnchorEl] = useState(null);
-
-  const _handleDropdownOpen = (event, index) => {
-    console.log({ event, index });
-    setAnchorEl(event.currentTarget);
-    setIsDropdownOpen(true);
-    setActiveConstraintIndex(index);
-  };
-
-  const _handleDropdownClose = () => {
-    setAnchorEl(null);
-    setIsDropdownOpen(false);
-    setActiveConstraintIndex(null);
   };
 
   const _handleAddConstraint = () => {
@@ -444,97 +294,68 @@ const UniqueConstraintSelector = ({ tableEditorForm }) => {
       </div>
 
       {tableEditorForm.values.databaseTableConstraints.unique.map(
-        (constraint, index) => (
-          <div
-            key={index}
-            className={`rounded w-full ml-0 flex flex-row justify-start items-start ${
-              index === 0 ? "mt-1" : "mt-3"
-            }`}
-          >
-            <div className="flex w-full flex-wrap gap-2 p-2 rounded border border-[#9a9fff] border-dashed bg-[#f5f5ff] mr-2">
-              <button
-                type="button"
-                onClick={(event) => _handleDropdownOpen(event, index)}
-                className="inline-flex outline-none hover:outline-none flex-row justify-center items-center bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 px-2.5 py-1"
-              >
-                <FaPlus className="h-3 w-3 mr-1" />
-                {
-                  CONSTANTS.STRINGS
-                    .TABLE_EDITOR_FORM_ADD_UNIQUE_CONSTRAINT_COLUMN_LABEL
-                }
-              </button>
-
-              {constraint?.databaseTableColumns?.map((column, colIndex) => (
-                <span
-                  key={colIndex}
-                  className="text-xs text-slate-700 border bg-white px-2 py-1 border-slate-300 rounded"
+        (constraint, index) => {
+          const menuItems = tableEditorForm.values.databaseTableColumns.map((column) => ({
+            key: column.databaseTableColumnName,
+            label: (
+              <div onClick={(e) => e.stopPropagation()}>
+                <Checkbox
+                  checked={constraint.databaseTableColumns.includes(
+                    column.databaseTableColumnName
+                  )}
+                  onChange={() => toggleColumnInUniqueConstraint(index, column.databaseTableColumnName)}
                 >
-                  {column}
-                </span>
-              ))}
-            </div>
-            <div className="col-span-1 flex items-center flex-row justify-end">
-              <button
-                type="button"
-                onClick={() => _handleDeleteConstraint(index)}
-                className="hover:text-red-400  bg-white p-1 text-slate-700 border-0 hover:border-0"
-              >
-                <FaTimes className="text-sm" />
-              </button>
-            </div>
+                  {column.databaseTableColumnName}
+                </Checkbox>
+              </div>
+            ),
+          }));
 
-            <Menu
-              anchorEl={anchorEl}
-              open={isDropdownOpen && activeConstraintIndex === index}
-              onClose={_handleDropdownClose}
-              MenuListProps={{
-                "aria-labelledby": "primary-key-column-button",
-              }}
-              sx={{
-                padding: "0px",
-                "& .MuiMenu-list": {
-                  padding: "0px !important",
-                },
-              }}
+          return (
+            <div
+              key={index}
+              className={`rounded w-full ml-0 flex flex-row justify-start items-start ${index === 0 ? "mt-1" : "mt-3"
+                }`}
             >
-              {tableEditorForm.values.databaseTableColumns.map((column) => (
-                <MenuItem
-                  key={column.databaseTableColumnName}
-                  className="!flex !flex-row !justify-start !items-center !p-1.5 !w-full"
-                  disableRipple
+              <div className="flex w-full flex-wrap gap-2 p-2 rounded border border-primary/30 border-dashed bg-[#f5f5ff] mr-2">
+                <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+                  <Button variant="outline" size="xs">
+                    <FaPlus className="h-3 w-3 mr-1" />
+                    {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_ADD_UNIQUE_CONSTRAINT_COLUMN_LABEL}
+                  </Button>
+                </Dropdown>
+
+                {constraint?.databaseTableColumns?.map((column, colIndex) => (
+                  <span
+                    key={colIndex}
+                    className="text-xs text-slate-700 border bg-white px-2 py-1 border-slate-300 rounded"
+                  >
+                    {column}
+                  </span>
+                ))}
+              </div>
+              <div className="col-span-1 flex items-center flex-row justify-end">
+                <Button
+                  onClick={() => _handleDeleteConstraint(index)}
+                  variant="ghost"
+                  size="icon"
+                  className="hover:text-red-400 p-1 text-slate-700"
                 >
-                  <label className="flex items-center space-x-3 cursor-pointer w-full">
-                    <input
-                      type="checkbox"
-                      checked={constraint.databaseTableColumns.includes(
-                        column.databaseTableColumnName
-                      )}
-                      onChange={() =>
-                        toggleColumnInUniqueConstraint(
-                          index,
-                          column.databaseTableColumnName
-                        )
-                      }
-                      className="h-4 w-4 text-blue-600 rounded border-gray-300 "
-                    />
-                    <span className="text-sm text-gray-700">
-                      {column.databaseTableColumnName}
-                    </span>
-                  </label>
-                </MenuItem>
-              ))}
-            </Menu>
-          </div>
-        )
+                  <FaTimes className="text-sm" />
+                </Button>
+              </div>
+            </div>
+          );
+        }
       )}
       <div className=" w-full flex flex-row justify-end items-center mt-2">
-        <button
-          type="button"
+        <Button
           onClick={_handleAddConstraint}
-          className="flex flex-row justify-center items-center px-0 py-1  text-xs font-medium text-center bg-white text-[#646cff]  rounded   focus:outline-none border-0  "
+          variant="ghost"
+          size="xs"
         >
           {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_ADD_UNIQUE_CONSTRAINT_BUTTON}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -607,20 +428,15 @@ const ForeignKeyConstraintSelector = ({
               <div className="grid grid-cols-5 gap-2 p-2">
                 {/* Column Name */}
                 <div className="col-span-4">
-                  <input
+                  <Input
                     type="text"
                     id={`databaseTableConstraints.foreignKeys[${index}].constraintName`}
                     name={`databaseTableConstraints.foreignKeys[${index}].constraintName`}
-                    placeholder={
-                      CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_NAME_LABEL
-                    }
-                    value={
-                      tableEditorForm.values.databaseTableConstraints
-                        .foreignKeys[index].constraintName
-                    }
+                    placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_NAME_LABEL}
+                    value={tableEditorForm.values.databaseTableConstraints.foreignKeys[index].constraintName}
                     onChange={tableEditorForm.handleChange}
                     onBlur={tableEditorForm.handleBlur}
-                    className="placeholder:text-slate-400 text-xs bg-slate-50 border border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5  h-8"
+                    size="small"
                   />
                   {tableEditorForm.errors?.databaseTableConstraints
                     ?.foreignKeys?.[index]?.constraintName && (
@@ -633,13 +449,14 @@ const ForeignKeyConstraintSelector = ({
                   )}
                 </div>
                 <div className="col-span-1 flex items-center flex-row justify-end">
-                  <button
-                    type="button"
+                  <Button
                     onClick={() => _handleDeleteForeignKey(index)}
-                    className="hover:text-red-400  bg-white p-1 text-slate-700 border-0 hover:border-0"
+                    variant="ghost"
+                    size="icon"
+                    className="hover:text-red-400 p-1 text-slate-700"
                   >
                     <FaTimes className="text-sm" />
-                  </button>
+                  </Button>
                 </div>
 
                 <div className="col-span-5">
@@ -658,41 +475,18 @@ const ForeignKeyConstraintSelector = ({
                   )}
                 </div>
                 <div className="col-span-1">
-                  <select
-                    required
-                    id={`databaseTableConstraints.foreignKeys[${index}].constraintSchema`}
-                    name={`databaseTableConstraints.foreignKeys[${index}].constraintSchema`}
-                    value={
-                      tableEditorForm.values.databaseTableConstraints
-                        .foreignKeys[index].constraintSchema
-                    }
-                    onChange={tableEditorForm.handleChange}
-                    onBlur={tableEditorForm.handleBlur}
-                    className="bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 h-8"
-                  >
-                    <option
-                      key={
-                        CONSTANTS.STRINGS
-                          .TABLE_EDITOR_FORM_FOREIGN_KEY_SCHEMA_LABEL
-                      }
-                      // value={schema.databaseSchemaName}
-                      className="text-xs"
-                    >
-                      {
-                        CONSTANTS.STRINGS
-                          .TABLE_EDITOR_FORM_FOREIGN_KEY_SCHEMA_LABEL
-                      }
-                    </option>
-                    {databaseMetadata?.schemas?.map((schema) => (
-                      <option
-                        key={schema.databaseSchemaName}
-                        value={schema.databaseSchemaName}
-                        className="text-xs"
-                      >
-                        {schema.databaseSchemaName}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    style={{ width: '100%' }}
+                    size="small"
+                    placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_SCHEMA_LABEL}
+                    value={tableEditorForm.values.databaseTableConstraints.foreignKeys[index].constraintSchema || undefined}
+                    onChange={(value) => tableEditorForm.setFieldValue(`databaseTableConstraints.foreignKeys[${index}].constraintSchema`, value)}
+                    status={tableEditorForm.errors?.databaseTableConstraints?.foreignKeys?.[index]?.constraintSchema ? "error" : ""}
+                    options={databaseMetadata?.schemas?.map((schema) => ({
+                      value: schema.databaseSchemaName,
+                      label: schema.databaseSchemaName,
+                    }))}
+                  />
                   {tableEditorForm.errors?.databaseTableConstraints
                     ?.foreignKeys?.[index]?.constraintSchema && (
                     <span className="text-red-500 text-xs">
@@ -705,40 +499,18 @@ const ForeignKeyConstraintSelector = ({
                 </div>
                 {
                   <div className="col-span-4">
-                    <select
-                      required
-                      id={`databaseTableConstraints.foreignKeys[${index}].referencedTable`}
-                      name={`databaseTableConstraints.foreignKeys[${index}].referencedTable`}
-                      value={
-                        tableEditorForm.values.databaseTableConstraints
-                          .foreignKeys[index].referencedTable
-                      }
-                      onChange={tableEditorForm.handleChange}
-                      onBlur={tableEditorForm.handleBlur}
-                      className="bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 h-8"
-                    >
-                      <option
-                        key={
-                          CONSTANTS.STRINGS
-                            .TABLE_EDITOR_FORM_FOREIGN_KEY_REFERENCE_TABLE_PLACEHOLDER
-                        }
-                        className="text-xs"
-                      >
-                        {
-                          CONSTANTS.STRINGS
-                            .TABLE_EDITOR_FORM_FOREIGN_KEY_REFERENCE_TABLE_PLACEHOLDER
-                        }
-                      </option>
-                      {selectedSchema?.tables?.map((table) => (
-                        <option
-                          key={table.databaseTableName}
-                          value={table.databaseTableName}
-                          className="text-xs"
-                        >
-                          {table.databaseTableName}
-                        </option>
-                      ))}
-                    </select>
+                    <Select
+                      style={{ width: '100%' }}
+                      size="small"
+                      placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_REFERENCE_TABLE_PLACEHOLDER}
+                      value={tableEditorForm.values.databaseTableConstraints.foreignKeys[index].referencedTable || undefined}
+                      onChange={(value) => tableEditorForm.setFieldValue(`databaseTableConstraints.foreignKeys[${index}].referencedTable`, value)}
+                      status={tableEditorForm.errors?.databaseTableConstraints?.foreignKeys?.[index]?.referencedTable ? "error" : ""}
+                      options={selectedSchema?.tables?.map((table) => ({
+                        value: table.databaseTableName,
+                        label: table.databaseTableName,
+                      }))}
+                    />
                     {tableEditorForm.errors?.databaseTableConstraints
                       ?.foreignKeys?.[index]?.referencedTable && (
                       <span className="text-red-500 text-xs">
@@ -769,36 +541,17 @@ const ForeignKeyConstraintSelector = ({
                   </div>
                 )}
                 <div className="col-span-1">
-                  <select
-                    required
-                    id={`databaseTableConstraints.foreignKeys[${index}].onDelete`}
-                    name={`databaseTableConstraints.foreignKeys[${index}].onDelete`}
-                    value={
-                      tableEditorForm.values.databaseTableConstraints
-                        .foreignKeys[index].onDelete
-                    }
-                    onChange={tableEditorForm.handleChange}
-                    onBlur={tableEditorForm.handleBlur}
-                    className="bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 h-8"
-                  >
-                    <option
-                      key={
-                        CONSTANTS.STRINGS
-                          .TABLE_EDITOR_FORM_FOREIGN_KEY_ON_DELETE_LABEL
-                      }
-                      className="text-xs"
-                    >
-                      {
-                        CONSTANTS.STRINGS
-                          .TABLE_EDITOR_FORM_FOREIGN_KEY_ON_DELETE_LABEL
-                      }
-                    </option>
-                    {CONSTANTS.TABLE_FOREIGN_KEY_ACTIONS.map((action) => (
-                      <option key={action} value={action} className="text-xs">
-                        {action}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    style={{ width: '100%' }}
+                    size="small"
+                    placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_ON_DELETE_LABEL}
+                    value={tableEditorForm.values.databaseTableConstraints.foreignKeys[index].onDelete || undefined}
+                    onChange={(value) => tableEditorForm.setFieldValue(`databaseTableConstraints.foreignKeys[${index}].onDelete`, value)}
+                    options={CONSTANTS.TABLE_FOREIGN_KEY_ACTIONS.map((action) => ({
+                      value: action,
+                      label: action,
+                    }))}
+                  />
                   {tableEditorForm.errors?.databaseTableConstraints
                     ?.foreignKeys?.[index]?.onDelete && (
                     <span className="text-red-500 text-xs">
@@ -810,36 +563,17 @@ const ForeignKeyConstraintSelector = ({
                   )}
                 </div>
                 <div className="col-span-1">
-                  <select
-                    required
-                    id={`databaseTableConstraints.foreignKeys[${index}].onUpdate`}
-                    name={`databaseTableConstraints.foreignKeys[${index}].onUpdate`}
-                    value={
-                      tableEditorForm.values.databaseTableConstraints
-                        .foreignKeys[index].onUpdate
-                    }
-                    onChange={tableEditorForm.handleChange}
-                    onBlur={tableEditorForm.handleBlur}
-                    className="bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 h-8"
-                  >
-                    <option
-                      key={
-                        CONSTANTS.STRINGS
-                          .TABLE_EDITOR_FORM_FOREIGN_KEY_ON_UPDATE_LABEL
-                      }
-                      className="text-xs"
-                    >
-                      {
-                        CONSTANTS.STRINGS
-                          .TABLE_EDITOR_FORM_FOREIGN_KEY_ON_UPDATE_LABEL
-                      }
-                    </option>
-                    {CONSTANTS.TABLE_FOREIGN_KEY_ACTIONS.map((action) => (
-                      <option key={action} value={action} className="text-xs">
-                        {action}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    style={{ width: '100%' }}
+                    size="small"
+                    placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_FOREIGN_KEY_ON_UPDATE_LABEL}
+                    value={tableEditorForm.values.databaseTableConstraints.foreignKeys[index].onUpdate || undefined}
+                    onChange={(value) => tableEditorForm.setFieldValue(`databaseTableConstraints.foreignKeys[${index}].onUpdate`, value)}
+                    options={CONSTANTS.TABLE_FOREIGN_KEY_ACTIONS.map((action) => ({
+                      value: action,
+                      label: action,
+                    }))}
+                  />
                   {tableEditorForm.errors?.databaseTableConstraints
                     ?.foreignKeys?.[index]?.onUpdate && (
                     <span className="text-red-500 text-xs">
@@ -856,13 +590,13 @@ const ForeignKeyConstraintSelector = ({
         }
       )}
       <div className=" w-full flex flex-row justify-end items-center mt-2">
-        <button
-          type="button"
+        <Button
           onClick={_handleAddForeignKey}
-          className="flex flex-row justify-center items-center px-0 py-1  text-xs font-medium text-center bg-white text-[#646cff]  rounded   focus:outline-none border-0  "
+          variant="ghost"
+          size="xs"
         >
           {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_ADD_FOREIGN_KEY_BUTTON}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -878,7 +612,7 @@ const ExcludeConstraintSelector = ({ tableEditorForm }) => {
         {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_EXCLUDE_TITLE}
       </span>
       <div className="w-full">
-        <input
+        <Input
           type="text"
           id="databaseTableConstraints.exclude"
           name="databaseTableConstraints.exclude"
@@ -886,7 +620,7 @@ const ExcludeConstraintSelector = ({ tableEditorForm }) => {
           value={tableEditorForm.values.databaseTableConstraints.exclude}
           onChange={tableEditorForm.handleChange}
           onBlur={tableEditorForm.handleBlur}
-          className="placeholder:text-slate-400 text-xs bg-slate-50 border border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 py-1.5"
+          size="small"
         />
         {tableEditorForm.errors?.databaseTableConstraints?.exclude && (
           <span className="text-red-500 text-xs">
@@ -942,21 +676,16 @@ const ColumnSelector = ({ tableEditorForm }) => {
             <div className="grid grid-cols-5 gap-2 p-2">
               {/* Column Name */}
               <div className="col-span-1">
-                <input
+                <Input
                   required
                   type="text"
                   id={`databaseTableColumns[${index}].databaseTableColumnName`}
                   name={`databaseTableColumns[${index}].databaseTableColumnName`}
-                  placeholder={
-                    CONSTANTS.STRINGS.TABLE_EDITOR_FORM_COLUMN_NAME_LABEL
-                  }
-                  value={
-                    tableEditorForm.values.databaseTableColumns[index]
-                      .databaseTableColumnName
-                  }
+                  placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_COLUMN_NAME_LABEL}
+                  value={tableEditorForm.values.databaseTableColumns[index].databaseTableColumnName}
                   onChange={tableEditorForm.handleChange}
                   onBlur={tableEditorForm.handleBlur}
-                  className="placeholder:text-slate-400 text-xs bg-slate-50 border border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5  h-8"
+                  size="small"
                 />
                 {tableEditorForm.errors?.databaseTableColumns?.[index]
                   ?.databaseTableColumnName && (
@@ -970,28 +699,16 @@ const ColumnSelector = ({ tableEditorForm }) => {
               </div>
               {/* Data Type */}
               <div className="col-span-1">
-                <select
-                  required
-                  id={`databaseTableColumns[${index}].databaseTableColumnType`}
-                  name={`databaseTableColumns[${index}].databaseTableColumnType`}
-                  value={
-                    tableEditorForm.values.databaseTableColumns[index]
-                      .databaseTableColumnType
-                  }
-                  onChange={tableEditorForm.handleChange}
-                  onBlur={tableEditorForm.handleBlur}
-                  className="bg-slate-50 border text-xs border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 h-8"
-                >
-                  {Object.keys(CONSTANTS.POSTGRE_SQL_DATA_TYPES).map((type) => (
-                    <option
-                      key={type}
-                      value={CONSTANTS.POSTGRE_SQL_DATA_TYPES[type].name}
-                      className="text-xs"
-                    >
-                      {CONSTANTS.POSTGRE_SQL_DATA_TYPES[type].name}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  style={{ width: '100%' }}
+                  size="small"
+                  value={tableEditorForm.values.databaseTableColumns[index].databaseTableColumnType}
+                  onChange={(value) => tableEditorForm.setFieldValue(`databaseTableColumns[${index}].databaseTableColumnType`, value)}
+                  options={Object.keys(CONSTANTS.POSTGRE_SQL_DATA_TYPES).map((type) => ({
+                    value: CONSTANTS.POSTGRE_SQL_DATA_TYPES[type].name,
+                    label: CONSTANTS.POSTGRE_SQL_DATA_TYPES[type].name,
+                  }))}
+                />
                 {tableEditorForm.errors?.databaseTableColumns?.[index]
                   ?.databaseTableColumnType && (
                   <span className="text-red-500 text-xs">
@@ -1005,21 +722,15 @@ const ColumnSelector = ({ tableEditorForm }) => {
 
               {/* Default Value */}
               <div className="col-span-1">
-                <input
+                <Input
                   type="text"
                   id={`databaseTableColumns[${index}].defaultValue`}
                   name={`databaseTableColumns[${index}].defaultValue`}
-                  placeholder={
-                    CONSTANTS.STRINGS
-                      .TABLE_EDITOR_FORM_COLUMN_DEFAULT_PLACEHOLDER
-                  }
-                  value={
-                    tableEditorForm.values.databaseTableColumns[index]
-                      .defaultValue
-                  }
+                  placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_COLUMN_DEFAULT_PLACEHOLDER}
+                  value={tableEditorForm.values.databaseTableColumns[index].defaultValue}
                   onChange={tableEditorForm.handleChange}
                   onBlur={tableEditorForm.handleBlur}
-                  className="placeholder:text-slate-400 text-xs bg-slate-50 border border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 h-8"
+                  size="small"
                 />
                 {tableEditorForm.errors?.databaseTableColumns?.[index]
                   ?.defaultValue && (
@@ -1033,19 +744,15 @@ const ColumnSelector = ({ tableEditorForm }) => {
               </div>
               {/* Check Expression */}
               <div className="col-span-1">
-                <input
+                <Input
                   type="text"
                   id={`databaseTableColumns[${index}].check`}
                   name={`databaseTableColumns[${index}].check`}
-                  placeholder={
-                    CONSTANTS.STRINGS.TABLE_EDITOR_FORM_COLUMN_CHECK_PLACEHOLDER
-                  }
-                  value={
-                    tableEditorForm.values.databaseTableColumns[index].check
-                  }
+                  placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_COLUMN_CHECK_PLACEHOLDER}
+                  value={tableEditorForm.values.databaseTableColumns[index].check}
                   onChange={tableEditorForm.handleChange}
                   onBlur={tableEditorForm.handleBlur}
-                  className="placeholder:text-slate-400 bg-slate-50 text-xs border border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 h-8"
+                  size="small"
                 />
                 {tableEditorForm.errors?.databaseTableColumns?.[index]
                   ?.check && (
@@ -1055,108 +762,76 @@ const ColumnSelector = ({ tableEditorForm }) => {
                 )}
               </div>
               <div className="col-span-1 flex items-center flex-row justify-end">
-                <button
+                <Button
                   type="button"
                   onClick={() => _handleDeleteColumn(index)}
-                  className="hover:text-red-400  bg-white p-1 text-slate-700 border-0 hover:border-0"
+                  variant="ghost"
+                  size="icon"
+                  className="hover:text-red-400 p-1 text-slate-700"
                 >
                   <FaTimes className="text-sm" />
-                </button>
+                </Button>
               </div>
               {/* Unique Checkbox */}
               <div className="col-span-1 flex items-center">
-                <input
-                  type="checkbox"
-                  id={`databaseTableColumns[${index}].unique`}
-                  name={`databaseTableColumns[${index}].unique`}
-                  checked={
-                    tableEditorForm.values.databaseTableColumns[index].unique
-                  }
+                <Checkbox
+                  checked={tableEditorForm.values.databaseTableColumns[index].unique}
                   onChange={(e) =>
                     tableEditorForm.setFieldValue(
                       `databaseTableColumns[${index}].unique`,
                       e.target.checked
                     )
                   }
-                  className="mr-2 accent-[#646cff]"
-                />
-                <label
-                  htmlFor={`databaseTableColumns[${index}].unique`}
-                  className="text-xs text-slate-500"
                 >
-                  {
-                    CONSTANTS.STRINGS
-                      .TABLE_EDITOR_FORM_COLUMN_UNIQUE_CHECK_LABEL
-                  }
-                </label>
+                  <span className="text-xs text-slate-500">
+                    {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_COLUMN_UNIQUE_CHECK_LABEL}
+                  </span>
+                </Checkbox>
               </div>
               {/* Primary Key Checkbox */}
               <div className="col-span-1 flex items-center">
-                <input
-                  type="checkbox"
-                  id={`databaseTableColumns[${index}].primaryKey`}
-                  name={`databaseTableColumns[${index}].primaryKey`}
-                  checked={
-                    tableEditorForm.values.databaseTableColumns[index]
-                      .primaryKey
-                  }
+                <Checkbox
+                  checked={tableEditorForm.values.databaseTableColumns[index].primaryKey}
                   onChange={(e) =>
                     tableEditorForm.setFieldValue(
                       `databaseTableColumns[${index}].primaryKey`,
                       e.target.checked
                     )
                   }
-                  className="mr-2 accent-[#646cff]"
-                />
-                <label
-                  htmlFor={`databaseTableColumns[${index}].primaryKey`}
-                  className="text-xs text-slate-500"
                 >
-                  {
-                    CONSTANTS.STRINGS
-                      .TABLE_EDITOR_FORM_COLUMN_PRIMARY_CHECK_LABEL
-                  }
-                </label>
+                  <span className="text-xs text-slate-500">
+                    {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_COLUMN_PRIMARY_CHECK_LABEL}
+                  </span>
+                </Checkbox>
               </div>
               {/* Not NULL Checkbox */}
               <div className="col-span-1 flex items-center">
-                <input
-                  type="checkbox"
-                  id={`databaseTableColumns[${index}].notNull`}
-                  name={`databaseTableColumns[${index}].notNull`}
-                  checked={
-                    tableEditorForm.values.databaseTableColumns[index].notNull
-                  }
+                <Checkbox
+                  checked={tableEditorForm.values.databaseTableColumns[index].notNull}
                   onChange={(e) =>
                     tableEditorForm.setFieldValue(
                       `databaseTableColumns[${index}].notNull`,
                       e.target.checked
                     )
                   }
-                  className="mr-2  accent-[#646cff]"
-                />
-                <label
-                  htmlFor={`databaseTableColumns[${index}].notNull`}
-                  className="text-xs text-slate-500"
                 >
-                  {
-                    CONSTANTS.STRINGS
-                      .TABLE_EDITOR_FORM_COLUMN_NOT_NULL_CHECK_LABEL
-                  }
-                </label>
+                  <span className="text-xs text-slate-500">
+                    {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_COLUMN_NOT_NULL_CHECK_LABEL}
+                  </span>
+                </Checkbox>
               </div>
             </div>
           </div>
         );
       })}
       <div className=" w-full flex flex-row justify-end items-center mt-2">
-        <button
+        <Button
           onClick={_handleAddColumn}
-          type="button"
-          className="flex flex-row justify-center items-center px-0 py-1  text-xs font-medium text-center bg-white text-[#646cff]  rounded   focus:outline-none border-0  "
+          variant="ghost"
+          size="xs"
         >
           {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_ADD_COLUMN_BUTTON}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -1172,7 +847,7 @@ const CheckConstraintSelector = ({ tableEditorForm }) => {
         {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_CHECK_TITLE || "Check Constraint"}
       </span>
       <div className="w-full">
-        <input
+        <Input
           type="text"
           id="databaseTableConstraints.check"
           name="databaseTableConstraints.check"
@@ -1180,7 +855,7 @@ const CheckConstraintSelector = ({ tableEditorForm }) => {
           value={tableEditorForm.values.databaseTableConstraints.check}
           onChange={tableEditorForm.handleChange}
           onBlur={tableEditorForm.handleBlur}
-          className="placeholder:text-slate-400 text-xs bg-slate-50 border border-slate-300 text-slate-700 rounded focus:border-slate-700 block w-full px-2.5 py-1.5"
+          size="small"
         />
         {tableEditorForm.errors?.databaseTableConstraints?.check && (
           <span className="text-red-500 text-xs">
@@ -1219,36 +894,29 @@ export const DatabaseTableEditor = ({ tenantID, tableEditorForm }) => {
         >
           {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_NAME_FIELD_LABEL}
         </label>
-        <input
+        <Input
           type="databaseTableName"
           name="databaseTableName"
           id="databaseTableName"
-          className=" placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:border-slate-700 block w-full px-2.5 py-1.5 "
-          placeholder={
-            CONSTANTS.STRINGS.TABLE_EDITOR_FORM_NAME_FIELD_PLACEHOLDER
-          }
-          required={true}
+          placeholder={CONSTANTS.STRINGS.TABLE_EDITOR_FORM_NAME_FIELD_PLACEHOLDER}
+          value={tableEditorForm.values.databaseTableName}
           onChange={tableEditorForm.handleChange}
           onBlur={tableEditorForm.handleBlur}
-          value={tableEditorForm.values.databaseTableName}
+          size="small"
         />
       </div>
-      <div className="flex flex-row justify-start items-center">
-        <input
+      <div className="flex flex-row justify-start items-center mt-2">
+        <Checkbox
           id="ifNotExists"
-          type="checkbox"
           checked={tableEditorForm.values["ifNotExists"]}
           onChange={(e) => {
             tableEditorForm?.setFieldValue("ifNotExists", e.target.checked);
           }}
-          className="mr-2 w-4 h-4 text-white bg-transparent border-white rounded  accent-[#646cff]"
-        />
-        <label
-          htmlFor="ifNotExists"
-          className="text-xs font-medium text-slate-500 "
         >
-          {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_IF_NOT_EXIST_FIELD_LABEL}
-        </label>
+          <span className="text-xs font-medium text-slate-500 ">
+            {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_IF_NOT_EXIST_FIELD_LABEL}
+          </span>
+        </Checkbox>
       </div>
 
       <ColumnSelector tableEditorForm={tableEditorForm} />

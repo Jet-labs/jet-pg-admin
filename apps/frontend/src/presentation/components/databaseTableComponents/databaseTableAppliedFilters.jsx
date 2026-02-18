@@ -7,6 +7,7 @@ import {
     FaLayerGroup,
 } from "react-icons/fa";
 import PropTypes from "prop-types";
+import { Button } from "../ui/button";
 
 /**
  * Applied Filters Display Component
@@ -112,7 +113,7 @@ export const AppliedFilters = ({
             >
                 <span className="font-medium">{filter.field}</span>
                 <span className="text-blue-400">•</span>
-                <span className="text-[#646cff]">{formatOperator(filter.operator)}</span>
+                <span className="text-primary">{formatOperator(filter.operator)}</span>
                 {formattedValue && (
                     <>
                         <span className="text-blue-400">•</span>
@@ -121,13 +122,14 @@ export const AppliedFilters = ({
                         </span>
                     </>
                 )}
-                <button
+                <Button
                     onClick={() => onRemove(filter.index)}
-                    className="ml-1 p-0.5 rounded-full hover:bg-blue-200 transition-colors"
+                    variant="ghost"
+                    size="icon"
                     title="Remove filter"
                 >
                     <FaTimes className="h-3 w-3" />
-                </button>
+                </Button>
             </div>
         );
     };
@@ -138,7 +140,7 @@ export const AppliedFilters = ({
 
         return (
             <div
-                className={`inline-flex flex-wrap items-center gap-2 ${depth > 0 ? "px-3 py-2 bg-purple-50 border border-purple-200 rounded-lg" : ""
+                className={`inline-flex flex-wrap items-center gap-2 ${depth > 0 ? "px-3 py-2 bg-purple-50 border border-purple-200 rounded" : ""
                     }`}
             >
                 {depth > 0 && (
@@ -178,13 +180,14 @@ export const AppliedFilters = ({
                 <FaFilter className="h-3 w-3" />
                 <span className="font-medium">Search:</span>
                 <span className="font-semibold">{debouncedSearchTerm}</span>
-                <button
+                <Button
                     onClick={onClearSearch}
-                    className="ml-1 p-0.5 rounded-full hover:bg-green-200 transition-colors"
+                    variant="ghost"
+                    size="icon"
                     title="Clear search"
                 >
                     <FaTimes className="h-3 w-3" />
-                </button>
+                </Button>
             </div>
         );
     };
@@ -222,25 +225,25 @@ export const AppliedFilters = ({
                     {/* Action Buttons */}
                     <div className="ml-auto flex items-center gap-2">
                         {onEditFilters && (
-                            <button
+                            <Button
                                 onClick={onEditFilters}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[#646cff] hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-colors"
+                                variant="ghost"
+                                startIcon={<FaEdit className="h-3.5 w-3.5" />}
                                 title="Edit filters"
                             >
-                                <FaEdit className="h-3.5 w-3.5" />
-                                <span>Edit</span>
-                            </button>
+                                Edit
+                            </Button>
                         )}
 
                         {(hasFilters || hasSearch) && (
-                            <button
+                            <Button
                                 onClick={onClearAllFilters}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                                variant="danger-soft"
+                                startIcon={<FaTrash className="h-3.5 w-3.5" />}
                                 title="Clear all filters"
                             >
-                                <FaTrash className="h-3.5 w-3.5" />
-                                <span>Clear All</span>
-                            </button>
+                                Clear All
+                            </Button>
                         )}
                     </div>
                 </div>
@@ -299,19 +302,19 @@ export const AppliedFiltersCompact = ({
     if (!hasFilters && !hasSearch) return null;
 
     return (
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#646cff]/10  rounded text-sm border border-transparent">
-            <FaFilter className="h-4 w-4 text-[#646cff]" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10  rounded text-sm border border-transparent">
+            <FaFilter className="h-4 w-4 text-primary" />
             <div className="flex items-center gap-2">
                 {hasFilters && (
-                    <span className="font-medium text-[#646cff] text-sm">
+                    <span className="font-medium text-primary text-sm">
                         {filterCount} filter{filterCount !== 1 ? "s" : ""}
                     </span>
                 )}
                 {hasFilters && hasSearch && (
-                    <span className="text-[#646cff]">•</span>
+                    <span className="text-primary">•</span>
                 )}
                 {hasSearch && (
-                    <span className="font-medium text-[#646cff] text-sm">
+                    <span className="font-medium text-primary text-sm">
                         Search: "{debouncedSearchTerm.substring(0, 20)}
                         {debouncedSearchTerm.length > 20 ? "..." : ""}"
                     </span>
@@ -320,21 +323,23 @@ export const AppliedFiltersCompact = ({
 
             <div className="flex items-center gap-1 ml-2">
                 {onEditFilters && (
-                    <button
+                    <Button
                         onClick={onEditFilters}
-                        className="p-0 me-1 text-[#646cff] hover:bg-[#646cff]/10 rounded transition-colors bg-transparent outline-none hover:outline-none border-0 hover:border-0"
+                        variant="ghost"
+                        size="icon"
                         title="Edit filters"
                     >
                         <FaEdit className="h-3.5 w-3.5" />
-                    </button>
+                    </Button>
                 )}
-                <button
+                <Button
                     onClick={onClearAllFilters}
-                    className="p-0 text-red-400 hover:bg-red-100 rounded transition-colors outline-none hover:outline-none border-0 hover:border-0 bg-transparent "
+                    variant="ghost"
+                    size="icon"
                     title="Clear all"
                 >
                     <FaTimes className="h-3.5 w-3.5" />
-                </button>
+                </Button>
             </div>
         </div>
     );
@@ -368,16 +373,16 @@ export const AppliedFiltersBadge = ({
 
     return (
         <div className="relative">
-            <button
+            <Button
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#646cff] text-white rounded-full text-sm font-medium hover:bg-blue-700 transition-all shadow-md hover:shadow-lg"
+                variant="default"
+                startIcon={<FaFilter className="h-3.5 w-3.5" />}
             >
-                <FaFilter className="h-3.5 w-3.5" />
-                <span>{totalCount} Active</span>
-                <span className="px-1.5 py-0.5 bg-white/20 rounded-full text-xs">
+                {totalCount} Active
+                <span className="px-1.5 py-0.5 bg-white/20 rounded-full text-xs ml-1">
                     {isExpanded ? "−" : "+"}
                 </span>
-            </button>
+            </Button>
 
             {isExpanded && (
                 <>
@@ -385,22 +390,23 @@ export const AppliedFiltersBadge = ({
                         className="fixed inset-0 z-10"
                         onClick={() => setIsExpanded(false)}
                     />
-                    <div className="absolute top-full mt-2 right-0 z-20 w-96 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden">
+                    <div className="absolute top-full mt-2 right-0 z-20 w-96 bg-white rounded shadow-xl border border-gray-200 overflow-hidden">
                         <div className="p-4 border-b border-gray-200 bg-gray-50">
                             <div className="flex items-center justify-between">
-                                <h3 className="font-semibold text-gray-800">Active Filters</h3>
-                                <button
+                                <h3 className="text-sm font-semibold text-slate-700">Active Filters</h3>
+                                <Button
                                     onClick={() => setIsExpanded(false)}
-                                    className="p-1 hover:bg-gray-200 rounded"
+                                    variant="ghost"
+                                    size="icon"
                                 >
-                                    <FaTimes className="h-4 w-4 text-gray-600" />
-                                </button>
+                                    <FaTimes className="h-4 w-4" />
+                                </Button>
                             </div>
                         </div>
 
                         <div className="max-h-96 overflow-y-auto p-4 space-y-3">
                             {hasSearch && (
-                                <div className="p-3 bg-green-50 border border-green-200 rounded-lg">
+                                <div className="p-3 bg-green-50 border border-green-200 rounded">
                                     <div className="flex items-center justify-between">
                                         <div>
                                             <div className="text-xs text-green-600 font-medium mb-1">
@@ -419,11 +425,11 @@ export const AppliedFiltersBadge = ({
                                 .map((filter, index) => (
                                     <div
                                         key={index}
-                                        className="p-3 bg-blue-50 border border-blue-200 rounded-lg"
+                                        className="p-3 bg-blue-50 border border-blue-200 rounded"
                                     >
                                         <div className="flex items-start justify-between gap-2">
                                             <div className="flex-1 min-w-0">
-                                                <div className="text-xs text-[#646cff] font-medium mb-1">
+                                                <div className="text-xs text-primary font-medium mb-1">
                                                     {filter.field}
                                                 </div>
                                                 <div className="text-sm text-gray-800">
@@ -444,25 +450,27 @@ export const AppliedFiltersBadge = ({
 
                         <div className="p-3 border-t border-gray-200 bg-gray-50 flex gap-2">
                             {onEditFilters && (
-                                <button
+                                <Button
                                     onClick={() => {
                                         onEditFilters();
                                         setIsExpanded(false);
                                     }}
-                                    className="flex-1 px-3 py-2 text-sm font-medium text-[#646cff] bg-white border border-blue-300 hover:bg-blue-50 rounded-lg transition-colors"
+                                    variant="outline"
+                                    className="flex-1"
                                 >
                                     Edit Filters
-                                </button>
+                                </Button>
                             )}
-                            <button
+                            <Button
                                 onClick={() => {
                                     onClearAllFilters();
                                     setIsExpanded(false);
                                 }}
-                                className="flex-1 px-3 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+                                variant="destructive"
+                                className="flex-1"
                             >
                                 Clear All
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </>

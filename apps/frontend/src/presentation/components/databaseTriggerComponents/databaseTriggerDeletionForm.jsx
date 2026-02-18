@@ -1,7 +1,8 @@
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import PropTypes from "prop-types";
 import React from "react";
+import { Button } from "../ui/button";
 import { MdDeleteOutline } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { CONSTANTS } from "../../../constants";
@@ -64,18 +65,17 @@ export const DatabaseTriggerDeletionForm = ({
 
   return (
     <>
-      <button
+      <Button
         onClick={_handleDeleteDashboard}
         disabled={isDeletingDatabaseTrigger}
         type="button"
-        className="flex flex-row items-center justify-center rounded bg-red-50 ms-2 px-1 py-1 text-xs text-red-400 hover:bg-red-100 focus:ring-2 focus:ring-red-400 outline-none focus:outline-none hover:border-red-400"
+        variant="danger-soft"
+        loading={isDeletingDatabaseTrigger}
+        className="ms-2"
+        size="sm"
       >
-        {isDeletingDatabaseTrigger ? (
-          <CircularProgress size={16} color="white" />
-        ) : (
-          <MdDeleteOutline className="text-xl text-red-400 hover:text-red-500" />
-        )}
-      </button>
+        <MdDeleteOutline className="text-xl text-red-600 hover:text-red-700" />
+      </Button>
     </>
   );
 };

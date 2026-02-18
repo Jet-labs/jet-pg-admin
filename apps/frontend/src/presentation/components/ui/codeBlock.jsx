@@ -4,6 +4,9 @@ import { FiCopy, FiCheck, FiMaximize, FiMinimize } from "react-icons/fi";
 import hljs from "highlight.js";
 import "highlight.js/styles/atom-one-light.css";
 import PropTypes from "prop-types";
+import { Button, Typography, Card, Space } from "antd";
+
+const { Text } = Typography;
 
 export const CodeBlock = ({
   code,
@@ -28,7 +31,6 @@ export const CodeBlock = ({
 
     let processedCode = code;
 
-    // Format JSON if the language is JSON
     if (language === "json") {
       try {
         const parsed = JSON.parse(code);
@@ -40,13 +42,12 @@ export const CodeBlock = ({
 
     setDisplayedCode(processedCode);
 
-    // Syntax highlight the processed code
     try {
       if (language === "plaintext") {
         const escaped = processedCode
           .replace(/&/g, "&amp;")
-          .replace(/</g, "<")
-          .replace(/>/g, ">");
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
         setHighlightedCode(escaped);
       } else {
         const highlighted = hljs.highlight(processedCode, { language }).value;
@@ -72,34 +73,31 @@ export const CodeBlock = ({
     setExpanded(!expanded);
   };
 
-  useEffect(() => {
-    console.log("CodeBlock: code changed", code);
-  }, [code]);
-
   const renderCodeWithLineNumbers = () => {
     const lines = (displayedCode || "").split("\n");
 
     return lines.map((line, index) => (
       <div key={index} className="flex">
         {showLineNumbers && (
-          <div
-            className={`text-xs w-8 text-right pr-2 select-none ${
-              theme === "dark" ? "text-gray-500" : "text-gray-400"
-            }`}
+          <Text
+            type="secondary"
+            style={{
+              width: 32,
+              textAlign: "right",
+              paddingRight: 8,
+              userSelect: "none",
+              fontSize: 11,
+            }}
           >
             {index + 1}
-          </div>
+          </Text>
         )}
         <div className="flex-1">
           {highlightedCode ? (
             language === "plaintext" ? (
-              <pre
-                className={`${
-                  theme === "dark" ? "text-gray-200" : "text-gray-800"
-                }`}
-              >
+              <Text code style={{ fontSize: 12, background: "transparent", border: "none" }}>
                 {line || " "}
-              </pre>
+              </Text>
             ) : (
               <div
                 dangerouslySetInnerHTML={{
@@ -108,13 +106,9 @@ export const CodeBlock = ({
               />
             )
           ) : (
-            <pre
-              className={`${
-                theme === "dark" ? "text-gray-200" : "text-gray-800"
-              }`}
-            >
+              <Text code style={{ fontSize: 12, background: "transparent", border: "none" }}>
               {line || " "}
-            </pre>
+              </Text>
           )}
         </div>
       </div>
@@ -154,64 +148,55 @@ export const CodeBlock = ({
   };
 
   return (
-    <div
-      className={`rounded-md overflow-y-auto border ${
-        theme === "dark"
-          ? "border-gray-700 bg-gray-800"
-          : "border-gray-200 bg-white"
-      }`}
+    <Card
+      size="small"
       style={{
         maxHeight: expanded ? "none" : maxHeight,
+        overflow: "auto",
       }}
-    >
-      <div
-        className={`flex items-center justify-between px-4 py-2 border-b ${
-          theme === "dark"
-            ? "bg-gray-700 border-gray-600"
-            : "bg-gray-50 border-gray-200"
-        }`}
-      >
-        <div className="flex items-center space-x-2">
+      styles={{
+        body: { padding: 0 },
+        header: { padding: "4px 12px", minHeight: "auto" },
+      }}
+      title={
+        <Space size="small">
           <IoCodeOutline
             className={theme === "dark" ? "text-gray-300" : "text-gray-500"}
           />
-          <span
-            className={`text-xs font-medium ml-2 ${
-              theme === "dark" ? "text-gray-300" : "text-gray-500"
-            }`}
-          >
+          <Text type="secondary" style={{ fontSize: 11 }}>
             {getLanguageDisplay()}
-          </span>
-        </div>
-        <div className="flex space-x-2">
-          <button
+          </Text>
+        </Space>
+      }
+      extra={
+        <Space size={4}>
+          <Button
+            type="text"
+            size="small"
             onClick={toggleExpand}
-            className={`text-xs py-1 px-2 rounded flex items-center space-x-1 ${
-              theme === "dark"
-                ? "bg-gray-600 hover:bg-gray-500 text-gray-200"
-                : "bg-gray-100 hover:bg-gray-200 text-gray-600"
-            } transition-colors`}
+            icon={expanded ? <FiMinimize size={12} /> : <FiMaximize size={12} />}
+            style={{ fontSize: 11 }}
           >
-            {expanded ? <FiMinimize size={14} /> : <FiMaximize size={14} />}
-            <span>{expanded ? "Collapse" : "Expand"}</span>
-          </button>
-          <button
+            {expanded ? "Collapse" : "Expand"}
+          </Button>
+          <Button
+            type="text"
+            size="small"
             onClick={copyToClipboard}
-            className={`text-xs py-1 px-2 rounded flex items-center space-x-1 ${
-              theme === "dark"
-                ? "bg-gray-600 hover:bg-gray-500 text-gray-200"
-                : "bg-gray-100 hover:bg-gray-200 text-gray-600"
-            } transition-colors`}
+            icon={
+              copied ? (
+                <FiCheck size={12} className="text-green-500" />
+              ) : (
+                <FiCopy size={12} />
+              )
+            }
+            style={{ fontSize: 11 }}
           >
-            {copied ? (
-              <FiCheck size={14} className="text-green-500" />
-            ) : (
-              <FiCopy size={14} />
-            )}
-            <span>{copied ? "Copied!" : "Copy"}</span>
-          </button>
-        </div>
-      </div>
+            {copied ? "Copied!" : "Copy"}
+          </Button>
+        </Space>
+      }
+    >
       <div
         ref={codeRef}
         className={`p-4 font-mono text-sm overflow-y-auto h-full ${
@@ -222,7 +207,7 @@ export const CodeBlock = ({
       >
         {renderCodeWithLineNumbers()}
       </div>
-    </div>
+    </Card>
   );
 };
 

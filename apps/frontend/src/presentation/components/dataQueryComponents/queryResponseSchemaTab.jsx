@@ -2,7 +2,6 @@ import { loadLanguage } from "@uiw/codemirror-extensions-langs";
 import { githubLight } from "@uiw/codemirror-theme-github";
 import CodeMirror from "@uiw/react-codemirror";
 import React from "react";
-import "react-data-grid/lib/styles.css";
 import jsonSchemaGenerator from "to-json-schema";
 import PropTypes from "prop-types";
 

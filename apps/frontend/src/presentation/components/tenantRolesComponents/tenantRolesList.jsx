@@ -1,63 +1,54 @@
-import { DataGrid, gridClasses, useGridApiRef } from "@mui/x-data-grid";
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { CONSTANTS } from "../../../constants";
 import { useRoleManagementState } from "../../../logic/contexts/roleManagementContext";
 import { NoEntityUI } from "../ui/noEntityUI";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
+import { DataTable } from "../ui/dataTable";
 
 export const TenantRolesList = () => {
   const { tenantRoles, isLoadingTenantRoles, isFetchingTenantRoles } =
     useRoleManagementState();
-  const apiRef = useGridApiRef();
   const navigate = useNavigate();
   const { tenantID } = useParams();
+  const [pagination, setPagination] = useState({
+    pageIndex: 0,
+    pageSize: 20,
+  });
+  const [sorting, setSorting] = useState([]);
 
-  const columns = [
+  const columns = useMemo(() => [
     {
-      field: "roleTitle",
-      display: "flex",
-      // width: 300,
-      headerClassName: "bg-white text-slate-700 font-semibold",
-      flex: 1,
-      headerName: "Role Name",
+      accessorKey: "roleTitle",
+      header: "Role Name",
+      size: 200,
     },
     {
-      field: "roleDescription",
-      display: "flex",
-      // width: 300,
-      headerClassName: "bg-white text-slate-700 font-semibold",
-      flex: 1,
-      headerName: "Role Description",
+      accessorKey: "roleDescription",
+      header: "Role Description",
+      size: 300,
     },
     {
-      field: "tenantID",
-      display: "flex",
-      // width: 300,
-      headerClassName: "bg-white text-slate-700 font-semibold",
-      flex: 1,
-      headerName: "Role type",
-      renderCell: (params) => {
-        return params.value ? (
+      accessorKey: "tenantID",
+      header: "Role type",
+      size: 150,
+      cell: (info) => {
+        return info.getValue() ? (
           <span className="p-1 border-orange-300 border bg-orange-100 rounded text-orange-700 text-xs font-semibold">
             Custom role
           </span>
         ) : (
-          <span className="p-1 border-[#646cffaf] border bg-[#f8f8ff] rounded text-[#646cffaf] text-xs font-semibold">
+            <span className="p-1 border-primary/70 border bg-primary/5 rounded text-primary/70 text-xs font-semibold">
             Global role
           </span>
         );
       },
     },
-  ];
+  ], []);
 
-  const _getRowID = (row) => {
-    return row.roleID;
-  };
-
-  const _handleRowClick = (tenantRoleID) => {
+  const _handleRowClick = (role) => {
     navigate(
-      CONSTANTS.ROUTES.UPDATE_TENANT_ROLE_BY_ID.path(tenantID, tenantRoleID)
+      CONSTANTS.ROUTES.UPDATE_TENANT_ROLE_BY_ID.path(tenantID, role.roleID)
     );
   };
 
@@ -67,89 +58,18 @@ export const TenantRolesList = () => {
       isFetching={isFetchingTenantRoles}
     >
       {tenantRoles?.roles ? (
-        <div className="w-2/3 sm:w-full md:w-full lg:w-2/3 flex flex-col border border-slate-200 mt-4 rounded flex-grow h-full overflow-y-auto justify-between items-stretch text-sm font-medium text-slate-700">
-          <DataGrid
-            apiRef={apiRef}
-            rows={tenantRoles.roles}
+        <div className="w-2/3 sm:w-full md:w-full lg:w-2/3 flex flex-col border border-slate-200 mt-4 rounded flex-grow min-h-0 overflow-hidden justify-between items-stretch text-sm font-medium text-slate-700">
+          <DataTable
+            data={tenantRoles.roles || []}
             columns={columns}
-            density="standard"
-            loading={isLoadingTenantRoles}
-            getRowId={(row) => _getRowID(row)}
-            sx={{
-              [`& .${gridClasses.cell}:focus, & .${gridClasses.cell}:focus-within`]:
-                {
-                  outline: "none",
-                },
-              [`& .${gridClasses.columnHeader}:focus, & .${gridClasses.columnHeader}:focus-within`]:
-                {
-                  outline: "none",
-                },
-              "& .MuiDataGrid-columnHeader": {},
-              "& .MuiDataGrid-row": {
-                "&:hover": {
-                  cursor: "pointer",
-                },
-              },
-              "& .MuiDataGrid-columnHeaderTitle": {
-                color: "#334155 !important",
-                fontWeight: "700 !important",
-              },
-              // "& .MuiDataGrid-columnSeparator": {
-              //   color: "#64748b !important",
-              // },
-              "--unstable_DataGrid-radius": "0",
-              "& .MuiDataGrid-root": {
-                borderRadius: 0,
-              },
-              "& .MuiIconButton-root": {
-                outline: "none",
-              },
-              "& .MuiDataGrid-cell": {
-                fontSize: "0.875rem",
-                lineHeight: "1.25rem",
-                fontWeight: "400",
-              },
-              "& .MuiCheckbox-root": {
-                padding: "4px",
-              },
-              "& .MuiDataGrid-columnHeaderCheckbox": {
-                minWidth: "auto !important",
-                width: "auto !important",
-                flex: "0 0 auto !important",
-                padding: "0.25rem !important",
-                "& .MuiDataGrid-columnHeaderTitleContainer": {
-                  width: "auto",
-                  minWidth: "auto",
-                  flex: "none",
-                },
-              },
-              "& .MuiDataGrid-cellCheckbox": {
-                minWidth: "auto !important",
-                width: "auto !important",
-                flex: "0 0 auto !important",
-                color: "#646cff !important",
-                padding: "0.25rem !important",
-              },
-            }}
-            // showCellVerticalBorder
-            className="!border-0"
-            onRowClick={(params) => {
-              _handleRowClick(params.id);
-            }}
-            // paginationMode="server"
-            //   rowCount={
-            //     databaseTableStatistics
-            //       ? parseInt(databaseTableStatistics.databaseTableRowCount)
-            //       : 0
-            //   }
-            // pageSizeOptions={[20, 50, 100]}
-            // paginationModel={{ page: page - 1, pageSize }}
-            // onPaginationModelChange={({ page: newPage, pageSize: newPageSize }) => {
-            //   setPage(newPage + 1); // Convert to 1-based for API
-            //   setPageSize(newPageSize);
-            // }}
-            hideFooterPagination
-            hideFooterSelectedRowCount
+            isLoading={isLoadingTenantRoles}
+            pagination={pagination}
+            onPaginationChange={setPagination}
+            rowCount={tenantRoles.roles?.length || 0}
+            sorting={sorting}
+            onSortingChange={setSorting}
+            onRowClick={_handleRowClick}
+            className="flex-grow min-h-0 border-0"
           />
         </div>
       ) : (
@@ -160,3 +80,4 @@ export const TenantRolesList = () => {
     </ReactQueryLoadingErrorWrapper>
   );
 };
+

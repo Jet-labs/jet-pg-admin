@@ -1,10 +1,7 @@
 // DrawerLinkItem.jsx
-import { capitalize } from "@mui/material";
 import { Link, useLocation } from "react-router-dom";
-// MainDrawerList.jsx (Updated)
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import SettingsIcon from "@mui/icons-material/Settings";
+import { IoChevronDown, IoChevronUp, IoSettingsOutline } from "react-icons/io5";
+
 import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 import { BsServer } from "react-icons/bs";
@@ -25,7 +22,9 @@ import { useTenantState } from "../../../../logic/contexts/tenantContext";
 import { useComponentSize } from "../../../../logic/hooks/useComponentSize";
 import { TenantSelectionDropdown } from "../../tenantComponents/tenantSelectionDropdown";
 import { NoEntityUI } from "../../ui/noEntityUI";
+import Button from "../../ui/button";
 import PropTypes from "prop-types";
+import { StringUtils } from "../../../../utils/string";
 
 // eslint-disable-next-line no-unused-vars
 const DrawerLinkItem = ({ item, tenantID }) => {
@@ -40,20 +39,20 @@ const DrawerLinkItem = ({ item, tenantID }) => {
     <Link
       to={item.path}
       className={`flex items-center ${
-        isActive ? "bg-[#eaebff]" : "bg-slate-100"
+        isActive ? "bg-primary/10" : "bg-slate-100"
       } rounded w-full p-2 text-slate-700 transition duration-75 group bg-slate-200  hover:bg-slate-100  flex-row !justify-start`}
     >
       <item.icon
         className={`!w-5 !h-5 ${
-          isActive ? "!text-[#646cff]" : "!text-slate-700"
+          isActive ? "!text-primary" : "!text-slate-700"
         }`}
       />
       <span
         className={`font-semibold text-sm ml-2 ${
-          isActive ? "!text-[#646cff]" : "!text-slate-700"
+          isActive ? "!text-primary" : "!text-slate-700"
         }`}
       >
-        {capitalize(item.title)}
+        {StringUtils.capitalize(item.title)}
       </span>
     </Link>
   );
@@ -71,19 +70,19 @@ const DrawerSubMenuItem = ({ subItem, tenantID }) => {
     <Link
       to={subItem.path}
       className={`flex items-center ${
-        isActive ? "bg-[#eaebff]" : "bg-slate-100"
-      } rounded mb-2 w-full p-2 text-slate-700 transition duration-75 group hover:bg-[#eaebff]  flex-row justify-start `}
+        isActive ? "bg-primary/10" : "bg-slate-100"
+        } rounded mb-2 w-full p-2 text-slate-700 transition duration-75 group hover:bg-primary/10  flex-row justify-start `}
     >
       <subItem.icon
         fontSize="small"
-        className={`${isActive ? "!text-[#646cff]" : "!text-slate-700"}`}
+        className={`${isActive ? "!text-primary" : "!text-slate-700"}`}
       />
       <span
         className={` font-semisolid text-sm ml-1 ${
-          isActive ? "!text-[#646cff]" : "!text-slate-700"
+          isActive ? "!text-primary" : "!text-slate-700"
         }`}
       >
-        {capitalize(subItem.name)}
+        {StringUtils.capitalize(subItem.name)}
       </span>
     </Link>
   );
@@ -107,8 +106,8 @@ const DrawerCollapsibleItem = ({
   };
   return (
     <div>
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         className="w-full hover:border-none border-none text-slate-900 bg-slate-200 justify-between hover:bg-slate-100 focus:outline-none  font-medium rounded text-sm px-1 py-2 text-center inline-flex items-center"
         onClick={() => setExpanded()}
       >
@@ -117,11 +116,11 @@ const DrawerCollapsibleItem = ({
           {item.title}
         </span>
         {isExpanded ? (
-          <KeyboardArrowUpIcon fontSize="small" />
+          <IoChevronUp size={16} />
         ) : (
-          <KeyboardArrowDownIcon fontSize="small" />
+            <IoChevronDown size={16} />
         )}
-      </button>
+      </Button>
       {isExpanded && (
         <ul className=" space-y-2 rounded mt-2">
           <li>
@@ -142,13 +141,14 @@ const DrawerCollapsibleItem = ({
               ))
             )}
             {item.addButton && (
-              <button
+              <Button
                 onClick={item.addButton.onClick}
-                className="flex mt-2 flex-row items-center justify-center rounded bg-[#646cff]/10 px-3 py-1.5 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50 w-full outline-none focus:outline-none"
+                variant="soft"
+                className="flex mt-2 flex-row items-center justify-center rounded bg-primary/10 px-3 py-1.5 text-sm text-primary hover:bg-primary/20 focus:ring-2 focus:ring-primary/50 w-full outline-none focus:outline-none"
               >
-                <item.addButton.icon className="!w-4 !h-4 !text-[#646cff] mr-1" />
+                <item.addButton.icon className="!w-4 !h-4 !text-primary mr-1" />
                 {item.addButton.text}
-              </button>
+              </Button>
             )}
           </li>
         </ul>
@@ -202,7 +202,7 @@ export const MainDrawerList = () => {
       expandedStateKey: "databaseSchema",
       subItems:
         databaseMetadata?.schemas?.map((schema) => ({
-          name: capitalize(schema.databaseSchemaName),
+          name: StringUtils.capitalize(schema.databaseSchemaName),
           path: CONSTANTS.ROUTES.VIEW_SCHEMA.path(
             tenantID,
             schema.databaseSchemaName
@@ -223,7 +223,7 @@ export const MainDrawerList = () => {
     },
     {
       type: "link",
-      title: "Data Explorer",
+      title: CONSTANTS.STRINGS.MAIN_DRAWER_DATABASE_CHAT_TITLE,
       icon: IoChatbubblesOutline,
       path: CONSTANTS.ROUTES.DATABASE_CHAT.path(tenantID),
     },
@@ -271,23 +271,25 @@ export const MainDrawerList = () => {
           <div className="flex flex-row justify-around items-center w-full">
             <TenantSelectionDropdown />
             {
-              <button
+                <Button
                 onClick={_handleNavigateToEditTenantPage}
+                  variant="outline"
                 className="ml-2 text-slate-900 bg-white justify-between hover:bg-slate-100 border border-slate-300 focus:ring-4 focus:outline-none focus:ring-slate-100 font-medium rounded text-sm p-2 text-center inline-flex items-center"
               >
-                <SettingsIcon className="!w-6 !h-6 !text-slate-600" />
-              </button>
+                  <IoSettingsOutline className="w-5 h-5 text-slate-600" />
+                </Button>
             }
           </div>
         ) : (
           <>
-            <button
+                <Button
               onClick={_handleNavigateToAddTenantPage}
-              className="w-full py-1 px-2 mt-1 mb-2 text-sm item-center flex flex-row items-center justify-center font-medium text-white focus:outline-none bg-[#646cff] rounded border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 "
+                  variant="default"
+                  className="w-full py-1 px-2 mt-1 mb-2 text-sm item-center flex flex-row items-center justify-center font-medium text-white focus:outline-none bg-primary rounded border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 "
             >
               {CONSTANTS.STRINGS.ADD_TENANT_FORM_TITLE}
               <FaPlus className="!w-4 !h-4 !text-white ml-1" />
-            </button>
+                </Button>
             <NoEntityUI
               message={CONSTANTS.STRINGS.NO_TENANT_CREATED_TILL_NOW}
             />

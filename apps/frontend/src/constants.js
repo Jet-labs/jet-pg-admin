@@ -96,6 +96,7 @@ export const CONSTANTS = {
     MAIN_DRAWER_QUERIES_TITLE: "Queries",
     MAIN_DRAWER_ADD_DATABASE_SCHEMA_BUTTON: "Add schema",
     MAIN_DRAWER_USER_MANAGEMENT_TITLE: "User management",
+    MAIN_DRAWER_DATABASE_CHAT_TITLE: "Database chat",
     MAIN_DRAWER_AUDIT_LOGS_TITLE: "Audit logs",
     NO_TENANT_CREATED_TILL_NOW: "Please create a tenant",
     NO_PERMISSION_TO_VIEW_TENANT_TITLE: "Permission denied!",

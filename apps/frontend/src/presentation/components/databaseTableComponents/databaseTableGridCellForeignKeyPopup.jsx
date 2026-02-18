@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Popover } from "@mui/material";
+import { Popover } from "../ui/popover";
+import { Button } from "../ui/button";
 import { CONSTANTS } from "../../../constants";
 import { PostgreSQLUtils } from "../../../utils/postgre";
 import { Link } from "react-router-dom";
 import { BiLink } from "react-icons/bi";
-import { AiOutlineEye } from "react-icons/ai"; // Eye icon
+import { AiOutlineEye } from "react-icons/ai";
 import { DatabaseTableGrid } from "./databaseTableGrid";
 
 export const DatabaseTableGridCellForeignKeyPopup = ({
@@ -15,18 +16,16 @@ export const DatabaseTableGridCellForeignKeyPopup = ({
     type,
 }) => {
     const uniqueKey = `databaseTableGridCellForeignKeyPopup_${tenantID}_${databaseSchemaName}_${foreignKeyReference?.[0]?.referencedTable}`;
-    const [anchorEl, setAnchorEl] = useState(null);
+    const [isPopupOpen, setIsPopupOpen] = useState(false);
 
     const _handleOpenPopup = (event) => {
         event.stopPropagation();
-        setAnchorEl(event.currentTarget);
+        setIsPopupOpen(true);
     };
 
     const _handleClosePopup = () => {
-        setAnchorEl(null);
+        setIsPopupOpen(false);
     };
-
-    const isPopupOpen = Boolean(anchorEl);
 
     const foreignKeyReferenceLink = () => {
         return `${CONSTANTS.ROUTES.VIEW_DATABASE_TABLE_BY_NAME.path(
@@ -48,6 +47,31 @@ export const DatabaseTableGridCellForeignKeyPopup = ({
         )}`;
     };
 
+    const popoverContent = (
+        <div className="p-2 w-96">
+            <DatabaseTableGrid
+                tenantID={tenantID}
+                databaseSchemaName={databaseSchemaName}
+                databaseTableName={foreignKeyReference?.[0]?.referencedTable}
+                initialFilterQuery={[
+                    {
+                        field: foreignKeyReference?.[0]?.referencedColumns[0],
+                        operator: "=",
+                        value: PostgreSQLUtils.processFilterValueAccordingToFieldType({
+                            type: CONSTANTS.POSTGRE_SQL_DATA_TYPES[type].js_type,
+                            value: cellValue,
+                        }),
+                        fieldType: type,
+                    },
+                ]}
+                showStats={false}
+                containerClass="!max-h-96 !overflow-y-auto"
+                visiblyShowPagination={false}
+                visiblyShowFilters={false}
+            />
+        </div>
+    );
+
     return (
         <div className="flex flex-row justify-between items-center w-full gap-2">
             <Link
@@ -60,52 +84,23 @@ export const DatabaseTableGridCellForeignKeyPopup = ({
                 <BiLink size={14} />
             </Link>
 
-            <button
-                onClick={_handleOpenPopup}
-                className="bg-slate-100 p-1.5 me-2 rounded cursor-pointer hover:bg-slate-200"
-                aria-haspopup="true"
-                aria-expanded={isPopupOpen}
-            >
-                <AiOutlineEye size={14} />
-            </button>
-
             <Popover
-                id={`popover-${uniqueKey}`}
+                content={popoverContent}
+                trigger="click"
                 open={isPopupOpen}
-                anchorEl={anchorEl}
-                anchorOrigin={{
-                    vertical: "bottom",
-                    horizontal: "right",
-                }}
-                transformOrigin={{
-                    vertical: "top",
-                    horizontal: "right",
-                }}
-                onClose={_handleClosePopup}
-                disableRestoreFocus
+                onOpenChange={(visible) => setIsPopupOpen(visible)}
+                placement="bottomRight"
+                overlayStyle={{ maxWidth: 420 }}
             >
-                <div className="p-2 w-96">
-                    <DatabaseTableGrid
-                        tenantID={tenantID}
-                        databaseSchemaName={databaseSchemaName}
-                        databaseTableName={foreignKeyReference?.[0]?.referencedTable}
-                        initialFilterQuery={[
-                            {
-                                field: foreignKeyReference?.[0]?.referencedColumns[0],
-                                operator: "=",
-                                value: PostgreSQLUtils.processFilterValueAccordingToFieldType({
-                                    type: CONSTANTS.POSTGRE_SQL_DATA_TYPES[type].js_type,
-                                    value: cellValue,
-                                }),
-                                fieldType: type,
-                            },
-                        ]}
-                        showStats={false}
-                        containerClass="!max-h-96 !overflow-y-auto"
-                        visiblyShowPagination={false}
-                        visiblyShowFilters={false}
-                    />
-                </div>
+                <Button
+                    onClick={_handleOpenPopup}
+                    variant="ghost"
+                    size="icon"
+                    aria-haspopup="true"
+                    aria-expanded={isPopupOpen}
+                >
+                    <AiOutlineEye size={14} />
+                </Button>
             </Popover>
         </div>
     );

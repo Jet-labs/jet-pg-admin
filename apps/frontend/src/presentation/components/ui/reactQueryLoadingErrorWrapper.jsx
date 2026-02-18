@@ -1,6 +1,6 @@
-import { CircularProgress } from "@mui/material";
-import PropTypes from "prop-types";
 import React from "react";
+import PropTypes from "prop-types";
+import { Spinner } from "./spinner";
 import { ErrorDisplay } from "./errorDisplay";
 
 export const ReactQueryLoadingErrorWrapper = ({
@@ -9,18 +9,11 @@ export const ReactQueryLoadingErrorWrapper = ({
   loadingContainerClass,
   children,
 }) => {
-  ReactQueryLoadingErrorWrapper.propTypes = {
-    isLoading: PropTypes.bool.isRequired,
-    error: PropTypes.object,
-    children: PropTypes.node.isRequired,
-    loadingContainerClass: PropTypes.string,
-  };
-
   return isLoading ? (
     <div
-      className={`h-full w-full flex justify-center items-center ${loadingContainerClass}`}
+      className={`h-full w-full flex justify-center items-center ${loadingContainerClass || ""}`}
     >
-      <CircularProgress className="!text-[#646cff]" size={16} />
+      <Spinner size="small" />
     </div>
   ) : error ? (
     <div className="h-full w-full flex flex-col justify-center items-center">
@@ -29,4 +22,11 @@ export const ReactQueryLoadingErrorWrapper = ({
   ) : (
     children
   );
+};
+
+ReactQueryLoadingErrorWrapper.propTypes = {
+  isLoading: PropTypes.bool.isRequired,
+  error: PropTypes.object,
+  children: PropTypes.node.isRequired,
+  loadingContainerClass: PropTypes.string,
 };

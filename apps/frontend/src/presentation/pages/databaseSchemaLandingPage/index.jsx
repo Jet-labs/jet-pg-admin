@@ -13,43 +13,13 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { getDatabaseMetadataBySchemaAPI } from "../../../data/apis/database";
 import { extractError } from "../../../utils/error";
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../../components/ui/spinner";
 import { CONSTANTS } from "../../../constants";
+import Button from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
 
-const StatCard = ({ title, count, icon, iconBgClass, subtext, onClick }) => (
-  <div
-    onClick={onClick}
-    className="bg-white rounded border border-slate-200 p-4 cursor-pointer hover:border-[#646cff] transition-colors"
-  >
-    <div className="flex justify-between items-center mb-3">
-      <div
-        className={`w-10 h-10 rounded flex items-center justify-center ${iconBgClass}`}
-      >
-        {icon}
-      </div>
-      <span className="text-2xl font-bold text-slate-700">{count}</span>
-    </div>
-    <div>
-      <h3 className="text-base font-semibold text-slate-700 mb-0.5">{title}</h3>
-      {subtext && <p className="text-gray-500 text-xs">{subtext}</p>}
-    </div>
-  </div>
-);
-
-const QuickActionCard = ({ title, description, icon, onClick, iconBgClass }) => (
-  <div
-    onClick={onClick}
-    className="bg-white rounded border border-slate-200 p-4 cursor-pointer hover:border-[#646cff] transition-colors flex flex-col items-center text-center"
-  >
-    <div
-      className={`w-12 h-12 rounded flex items-center justify-center mb-3 ${iconBgClass}`}
-    >
-      {icon}
-    </div>
-    <h3 className="text-sm font-semibold text-slate-700 mb-1">{title}</h3>
-    <p className="text-gray-500 text-xs">{description}</p>
-  </div>
-);
+import { QuickActionCard } from "../../components/ui/quickActionCard";
+import { StatCard } from "../../components/ui/statCard";
 
 const DatabaseSchemaLandingPage = () => {
   const { tenantID, databaseSchemaName } = useParams();
@@ -70,7 +40,7 @@ const DatabaseSchemaLandingPage = () => {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-full">
-        <CircularProgress size={24} className="!text-[#646cff]" />
+        <Spinner size="small" />
       </div>
     );
   }
@@ -114,13 +84,14 @@ const DatabaseSchemaLandingPage = () => {
               <p className="text-gray-500 text-sm">Schema Overview</p>
             </div>
           </div>
-          <button
+          <Button
             onClick={() => navigate(CONSTANTS.ROUTES.RAW_SQL_QUERY.path(tenantID))}
-            className="flex items-center gap-2 rounded bg-[#646cff]/10 px-3 py-1.5 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50 outline-none focus:outline-none"
+            variant="soft"
+            size="sm"
           >
-            <FaTerminal size={12} />
+            <FaTerminal size={12} className="mr-2" />
             Run SQL Query
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -172,15 +143,15 @@ const DatabaseSchemaLandingPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Quick Actions */}
         <div className="lg:col-span-2 bg-white rounded border border-slate-200 p-4">
-          <h2 className="text-base font-semibold text-slate-700 mb-3">
+          <h2 className="text-lg font-medium text-slate-700 mb-3">
             Quick Actions
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <QuickActionCard
               title="New Table"
               description="Create a table visually"
-              icon={<FaPlus size={20} className="text-[#646cff]" />}
-              iconBgClass="bg-[#646cff]/10"
+              icon={<FaPlus size={20} className="text-primary" />}
+              iconBgClass="bg-primary/10"
               onClick={() => navigate(CONSTANTS.ROUTES.ADD_DATABASE_TABLE.path(tenantID, databaseSchemaName))}
             />
             <QuickActionCard
@@ -204,27 +175,28 @@ const DatabaseSchemaLandingPage = () => {
         <div className="bg-white rounded border border-slate-200 flex flex-col">
           <div className="p-4 border-b border-slate-200">
             <div className="flex justify-between items-center mb-3">
-              <h2 className="text-base font-semibold text-slate-700">
+              <h2 className="text-lg font-medium text-slate-700">
                 Tables
               </h2>
-              <button
-                className="text-xs bg-[#646cff]/10 rounded px-3 py-1.5 text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50 outline-none focus:outline-none font-medium"
+              <Button
+                variant="soft"
+                size="xs"
                 onClick={() => {
                   navigate(CONSTANTS.ROUTES.VIEW_DATABASE_TABLES.path(tenantID, databaseSchemaName));
                 }}
               >
                 View All
-              </button>
+              </Button>
             </div>
             {/* Search Input */}
             <div className="relative">
-              <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
-              <input
+              <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-xs z-10" />
+              <Input
                 type="text"
                 placeholder="Search tables..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-sm bg-gray-50 border border-slate-200 rounded focus:outline-none focus:ring-2 focus:ring-[#646cff]/50 focus:border-[#646cff] transition-colors placeholder:text-gray-400"
+                className="pl-8 bg-gray-50"
               />
             </div>
           </div>
@@ -233,22 +205,23 @@ const DatabaseSchemaLandingPage = () => {
               <ul className="space-y-1">
                 {filteredTables.map((table, index) => (
                   <li key={index} className="bg-white">
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => navigate(`tables/${table.databaseTableName}`)}
-                      className="bg-white w-full text-left flex items-center p-2 rounded hover:bg-[#646cff]/10 transition-colors group outline-none border-none "
+                      className="w-full justify-start p-2 h-auto hover:bg-primary/10"
                     >
-                      <div className="w-8 h-8 rounded bg-slate-100 text-slate-400 group-hover:text-[#646cff] group-hover:bg-[#646cff]/10 transition-colors mr-2 flex items-center justify-center">
+                      <div className="w-8 h-8 rounded bg-slate-100 text-slate-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors mr-2 flex items-center justify-center shrink-0">
                         <FaTable size={12} />
                       </div>
-                      <div className="flex-1 min-w-0">
+                      <div className="flex-1 min-w-0 text-left">
                         <div className="text-sm font-medium text-slate-700 truncate">
                           {table.databaseTableName}
                         </div>
-                        <div className="text-xs text-gray-400">
+                        <div className="text-xs text-muted-foreground font-normal">
                           {table.databaseTableColumns?.length || 0} columns
                         </div>
                       </div>
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>

@@ -245,6 +245,9 @@ export class PostgreSQLUtils {
         convertedValue = value ? JSON.parse(JSON.stringify(value)) : null;
         break;
       }
+      case CONSTANTS.JS_DATA_TYPES.BIGINT:
+        convertedValue = `${value}`;
+        break;
 
       default:
         convertedValue = `'${value}'`;

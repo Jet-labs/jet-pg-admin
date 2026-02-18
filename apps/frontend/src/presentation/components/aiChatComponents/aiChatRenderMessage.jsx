@@ -7,6 +7,7 @@ import PropTypes from "prop-types";
 import { StringUtils } from "../../../utils/string";
 import { DataQueryTestingPanel } from "../dataQueryComponents/dataQueryTestingPanel";
 import { AIChatMarkdownRenderer } from "./aiChatMarkdownRenderer";
+import { Button } from "../ui/button";
 // eslint-disable-next-line no-unused-vars
 import {ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, PieChart, Pie, Cell, LineChart, Line, ScatterChart, Scatter, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, AreaChart, Area, ComposedChart} from 'recharts'
 
@@ -102,15 +103,15 @@ export const AIChatRenderMessage = React.memo(({ message, sendApproval }) => {
 
                     {/* Action buttons */}
                     <div className="flex gap-2 flex-wrap">
-                        <button onClick={_handleApprovePrompt} className="px-4 py-2 text-xs font-medium bg-emerald-500 hover:bg-emerald-600 text-white transition-colors" style={{ borderRadius: '8px' }}>
+                        <Button onClick={_handleApprovePrompt} variant="success" size="sm">
                             Approve
-                        </button>
-                        <button className="px-4 py-2 text-xs font-medium bg-rose-500 hover:bg-rose-600 text-white transition-colors" style={{ borderRadius: '8px' }}>
+                        </Button>
+                        <Button variant="destructive" size="sm">
                             Reject
-                        </button>
-                        <button onClick={_handleSelectQueryForTesting} className="px-4 py-2 text-xs font-medium bg-amber-500 hover:bg-amber-600 text-white transition-colors" style={{ borderRadius: '8px' }}>
+                        </Button>
+                        <Button onClick={_handleSelectQueryForTesting} variant="warning" size="sm">
                             Test Query
-                        </button>
+                        </Button>
                         {selectedQueryForTesting && <DataQueryTestingPanel selectedQueryForTesting={selectedQueryForTesting} setSelectedQueryForTesting={_handleDeselectQueryForTesting} />}
                         
                     </div>

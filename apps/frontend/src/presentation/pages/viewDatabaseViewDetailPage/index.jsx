@@ -1,13 +1,14 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "react-router-dom";
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../../components/ui/spinner";
 import { getDatabaseViewByNameAPI, queryDatabaseViewAPI } from "../../../data/apis/databaseView";
 import { extractError } from "../../../utils/error";
 import { MdTableView, MdDelete } from "react-icons/md";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDatabaseViewsActions } from "../../../logic/contexts/databaseViewsContext";
 import { displaySuccess, displayError } from "../../../utils/notification";
+import Button from "../../components/ui/button";
 
 const ViewDatabaseViewDetailPage = () => {
   const { tenantID, databaseSchemaName, databaseViewName } = useParams();
@@ -39,7 +40,7 @@ const ViewDatabaseViewDetailPage = () => {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
-        <CircularProgress size={24} />
+        <Spinner size="small" />
       </div>
     );
   }
@@ -58,11 +59,11 @@ const ViewDatabaseViewDetailPage = () => {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <div className="p-3 bg-[#eaebff] rounded-lg">
-            <MdTableView size={24} className="text-[#646cff]" />
+          <div className="p-3 bg-primary/10 rounded">
+            <MdTableView size={24} className="text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-semibold text-slate-700">{databaseViewName}</h1>
+            <h1 className="text-xl font-bold text-slate-700">{databaseViewName}</h1>
             <p className="text-sm text-slate-500">
               {viewDetails?.is_updatable === "YES" ? "Updatable view" : "Read-only view"}
             </p>
@@ -72,8 +73,8 @@ const ViewDatabaseViewDetailPage = () => {
 
       {/* Details Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-white p-4 rounded-lg border border-slate-200">
-          <h3 className="font-medium text-slate-700 mb-3">View Properties</h3>
+        <div className="bg-white p-4 rounded border border-slate-200">
+          <h3 className="text-lg font-medium text-slate-700 mb-3">View Properties</h3>
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-slate-500">Updatable:</span>
@@ -92,8 +93,8 @@ const ViewDatabaseViewDetailPage = () => {
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-lg border border-slate-200">
-          <h3 className="font-medium text-slate-700 mb-3">Columns ({viewDetails?.columns?.length || 0})</h3>
+        <div className="bg-white p-4 rounded border border-slate-200">
+          <h3 className="text-lg font-medium text-slate-700 mb-3">Columns ({viewDetails?.columns?.length || 0})</h3>
           <div className="space-y-1 max-h-48 overflow-auto">
             {viewDetails?.columns?.map((col) => (
               <div key={col.column_name} className="flex justify-between text-sm py-1 border-b border-slate-100 last:border-0">
@@ -106,23 +107,24 @@ const ViewDatabaseViewDetailPage = () => {
       </div>
 
       {/* View Definition */}
-      <div className="bg-white p-4 rounded-lg border border-slate-200 mb-6">
-        <h3 className="font-medium text-slate-700 mb-3">View Definition</h3>
+      <div className="bg-white p-4 rounded border border-slate-200 mb-6">
+        <h3 className="text-lg font-medium text-slate-700 mb-3">View Definition</h3>
         <pre className="bg-slate-50 p-3 rounded text-sm font-mono text-slate-700 overflow-auto max-h-64">
           {viewDetails?.view_definition}
         </pre>
       </div>
 
       {/* Preview Data */}
-      <div className="bg-white p-4 rounded-lg border border-slate-200">
+      <div className="bg-white p-4 rounded border border-slate-200">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="font-medium text-slate-700">Data Preview</h3>
-          <button
+          <h3 className="text-lg font-medium text-slate-700">Data Preview</h3>
+          <Button
             onClick={() => { setShowData(true); fetchData(); }}
-            className="text-sm px-3 py-1 bg-[#646cff] text-white rounded hover:bg-[#5558dd]"
+            size="sm"
+            loading={isLoadingData}
           >
             {isLoadingData ? "Loading..." : "Load Data"}
-          </button>
+          </Button>
         </div>
         
         {viewData && viewData.rows && (

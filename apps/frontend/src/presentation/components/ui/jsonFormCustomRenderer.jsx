@@ -19,6 +19,11 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MdDeleteOutline } from "react-icons/md";
 import Editor from "@monaco-editor/react";
 import GithubTheme from "monaco-themes/themes/GitHub Light.json";
+import { Input } from "../ui/input";
+import { Textarea } from "../ui/textarea";
+import Select from "../ui/select";
+import { Checkbox } from "../ui/checkbox";
+import { Label } from "../ui/label";
 
 // (Your CustomNumberInput, CustomTextInput, CustomSelectInput, CustomGroupLayout remain the same)
 // ... (paste them here from your provided code) ...
@@ -63,26 +68,26 @@ const CustomNumberInput = (props) => {
 
   return (
     <div className="">
-      <label
+      <Label
         htmlFor={path}
         className={`block mb-1 text-xs font-medium ${
-          errors && errors.length > 0 ? "text-red-500" : "text-slate-500"
+          errors && errors.length > 0 ? "text-destructive" : "text-slate-500"
         }`}
       >
         {label || description} {errors && errors.length > 0 && errors}
-      </label>
+      </Label>
       {errors && errors.length > 0 && (
-        <span className="text-red-500 text-xs">{errors}</span>
+        <span className="text-destructive text-xs">{errors}</span>
       )}
-      <input
+      <Input
         type="number"
         id={path}
         name={path}
-        className={`placeholder:text-slate-400 text-sm bg-slate-50 border  focus:border-slate-700 ${
+        className={`placeholder:text-slate-400 text-sm bg-slate-50 border focus:border-slate-700 ${
           errors && errors.length > 0
-            ? "border-red-500 focus:border-red-500"
+          ? "border-destructive focus:border-destructive"
             : "border-slate-200"
-        } text-slate-700 rounded  block w-full px-2.5 py-1.5`}
+          } text-slate-700 rounded block w-full px-2.5 py-1.5`}
         placeholder={
           errors && errors.length > 0
             ? errors
@@ -105,23 +110,23 @@ const CustomTextInput = (props) => {
 
   return (
     <div className="">
-      <label
+      <Label
         htmlFor={path}
         className={`block mb-1 text-xs font-medium ${
-          errors && errors.length > 0 ? "text-red-500" : "text-slate-500"
+          errors && errors.length > 0 ? "text-destructive" : "text-slate-500"
         }`}
       >
         {label || description} {errors && errors.length > 0 && errors}
-      </label>
+      </Label>
       {isMulti ? (
-        <textarea
+        <Textarea
           id={path}
           name={path}
-          className={`placeholder:text-slate-400 text-sm bg-slate-50 border  focus:border-slate-700 ${
+          className={`placeholder:text-slate-400 text-sm bg-slate-50 border focus:border-slate-700 ${
             errors && errors.length > 0
-              ? "border-red-500 focus:border-red-500"
+            ? "border-destructive focus:border-destructive"
               : "border-slate-200"
-          } text-slate-700 rounded  block w-full px-2.5 py-1.5`}
+            } text-slate-700 rounded block w-full px-2.5 py-1.5`}
           placeholder={
             errors && errors.length > 0
               ? errors
@@ -132,15 +137,15 @@ const CustomTextInput = (props) => {
           rows={uischema?.options?.rows || 3}
         />
       ) : (
-        <input
+          <Input
           type={uischema?.options?.format === "password" ? "password" : "text"}
           id={path}
           name={path}
-          className={`placeholder:text-slate-400 text-sm bg-slate-50 border  focus:border-slate-700 ${
+            className={`placeholder:text-slate-400 text-sm bg-slate-50 border focus:border-slate-700 ${
             errors && errors.length > 0
-              ? "border-red-500 focus:border-red-500"
+              ? "border-destructive focus:border-destructive"
               : "border-slate-200"
-          } text-slate-700 rounded  block w-full px-2.5 py-1.5`}
+              } text-slate-700 rounded block w-full px-2.5 py-1.5`}
           placeholder={
             errors && errors.length > 0
               ? errors
@@ -181,40 +186,31 @@ const CustomSelectInput = (props) => {
     return optionValue;
   };
 
+  const selectOptions = useMemo(() => {
+    return (options || []).map((optionValue) => ({
+      label: getDisplayName(optionValue),
+      value: optionValue,
+    }));
+  }, [options, uischema]);
+
   return (
     <div className="">
-      <label
+      <Label
         htmlFor={path}
         className={`block mb-1 text-xs font-medium ${
-          errors && errors.length > 0 ? "text-red-500" : "text-slate-500"
+          errors && errors.length > 0 ? "text-destructive" : "text-slate-500"
         }`}
       >
         {label || description} {errors && errors.length > 0 && errors}
-      </label>
-      <select
+      </Label>
+      <Select
         id={path}
-        name={path}
-        className={`placeholder:text-slate-400 text-sm bg-slate-50 border focus:border-slate-700 ${
-          errors && errors.length > 0
-            ? "border-red-500 focus:border-red-500"
-            : "border-slate-200"
-        } text-slate-700 rounded  block w-full px-2.5 py-1.5`}
-        onChange={(ev) => handleChange(path, ev.target.value)}
         value={data || ""}
-      >
-        {/* Optional: Add a default empty option if not required */}
-        {schema.required && !schema.required.includes(path) && (
-          <option value="">Select an option</option>
-        )}
-        {/* Or always add an empty option if a default is not set and user can choose not to pick */}
-        {!data && <option value="">Select an option</option>}
-
-        {options.map((optionValue) => (
-          <option key={optionValue} value={optionValue}>
-            {getDisplayName(optionValue)}
-          </option>
-        ))}
-      </select>
+        onChange={(value) => handleChange(path, value)}
+        options={selectOptions}
+        placeholder="Select an option"
+        className={`w-full ${errors && errors.length > 0 ? "border-destructive" : ""}`}
+      />
     </div>
   );
 };
@@ -479,24 +475,28 @@ const CustomKeyValueArrayRenderer = ({
                 renderers={renderers}
               />
             </div>
-            <button
+            <Button
               type="button"
               onClick={() => handleRemoveItem(index)}
-              className="mt-5 p-2 rounded bg-red-100 text-red-400 focus:outline-none hover:border-red-400"
+              variant="ghost"
+              size="icon"
+              className="mt-5"
             >
               <MdDeleteOutline />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={handleAddItem}
-        className="mt-3 px-2 py-1 bg-white text-[#646cff] text-xs rounded hover:border-[#646cff] focus:outline-none border-slate-200"
+        variant="soft-primary"
+        size="sm"
+        className="mt-3"
       >
         Add Item
-      </button>
+      </Button>
     </div>
   );
 };
@@ -589,24 +589,28 @@ const CustomKeyValueTypeArrayRenderer = ({
                 renderers={renderers}
               />
             </div>
-            <button
+            <Button
               type="button"
               onClick={() => handleRemoveItem(index)}
-              className="mt-5 p-2 rounded bg-red-100 text-red-400 focus:outline-none hover:border-red-400"
+              variant="ghost"
+              size="icon"
+              className="mt-5"
             >
               <MdDeleteOutline />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={handleAddItem}
-        className="mt-3 px-2 py-1 bg-white text-[#646cff] text-xs rounded hover:border-[#646cff] focus:outline-none border-slate-200"
+        variant="soft-primary"
+        size="sm"
+        className="mt-3"
       >
         Add Item
-      </button>
+      </Button>
     </div>
   );
 };
@@ -685,24 +689,28 @@ const CustomKeyTypeArrayRenderer = ({
               />
             </div>
 
-            <button
+            <Button
               type="button"
               onClick={() => handleRemoveItem(index)}
-              className="mt-5 p-2 rounded bg-red-100 text-red-400 focus:outline-none hover:border-red-400"
+              variant="ghost"
+              size="icon"
+              className="mt-5"
             >
               <MdDeleteOutline />
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
+      <Button
         type="button"
         onClick={handleAddItem}
-        className="mt-3 px-2 py-1 bg-white text-[#646cff] text-xs rounded hover:border-[#646cff] focus:outline-none border-slate-200"
+        variant="soft-primary"
+        size="sm"
+        className="mt-3"
       >
         Add Item
-      </button>
+      </Button>
     </div>
   );
 };
@@ -719,26 +727,25 @@ const CustomCheckboxInput = (props) => {
     uischema,
   } = props;
 
-  const onToggle = (ev) => {
-    handleChange(path, ev.target.checked);
+  const onToggle = (e) => {
+    // Antd/Custom checkbox event check
+    handleChange(path, e.target.checked);
   };
 
   return (
     <div className="flex items-center">
-      <input
-        type="checkbox"
+      <Checkbox
         id={path}
-        name={path}
         checked={!!data}
         disabled={!enabled}
         onChange={onToggle}
-        className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
-      />
-      <label htmlFor={path} className="ml-2 text-sm font-medium text-slate-700">
-        {label || description || uischema.label}
-      </label>
+      >
+        <span className="ml-2 text-sm font-medium text-slate-700">
+          {label || description || uischema.label}
+        </span>
+      </Checkbox>
       {errors && errors.length > 0 && (
-        <p className="text-red-500 text-xs mt-1">{errors}</p>
+        <p className="text-destructive text-xs mt-1 ml-2">{errors}</p>
       )}
     </div>
   );
@@ -761,18 +768,16 @@ const CustomTabRenderer = (props) => {
       {/* Tab Headers */}
       <div className="flex border-slate-300">
         {categories.map((category, index) => (
-          <button
+          <Button
             key={category.label || `tab-${index}`}
-            className={`px-4 mr-2 py-2 text-sm font-medium rounded  ${
-              index === activeTab
-                ? "text-[#646cff] border-slate-200"
-                : "text-slate-700"
-            } focus:outline-none bg-white`}
             onClick={() => setActiveTab(index)}
             type="button"
+            variant={index === activeTab ? "soft-primary" : "ghost"}
+            size="sm"
+            className="mr-2"
           >
             {category.label}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -1193,36 +1198,34 @@ const CustomSuggestionInput = (props) => {
       >
         <span>{label || description} {errors && errors.length > 0 && errors}</span>
         {suggestions && suggestions.length > 0 && (
-          <button
+          <Button
             type="button"
             onClick={() => setIsOpen(!isOpen)}
             disabled={!enabled}
-            className="text-[10px] bg-slate-100 text-purple-600 px-1.5 py-0.5 rounded border border-transparent hover:border-purple-200"
+            variant="ghost"
+            size="sm"
           >
             Map +
-          </button>
+          </Button>
         )}
       </label>
 
-      <input
-        type="text"
+      <Input
         id={path}
         name={path}
         disabled={!enabled}
-        className={`placeholder:text-slate-400 text-sm bg-slate-50 border focus:border-slate-700 ${errors && errors.length > 0
-          ? "border-red-500 focus:border-red-500"
-          : "border-slate-200"
-          } text-slate-700 rounded block w-full px-2.5 py-1.5`}
+        className="w-full"
         placeholder={errors || placeholder || ""}
         onChange={(ev) => handleChange(path, ev.target.value)}
         value={data || ""}
+        error={errors && errors.length > 0}
       />
 
       {isOpen && suggestions && (
         <div className="absolute right-0 top-6 w-48 bg-white border border-slate-200 shadow-xl rounded z-[50] max-h-40 overflow-y-auto">
           <div className="p-2 border-b border-slate-100 flex justify-between items-center bg-slate-50">
             <span className="text-[10px] font-semibold text-slate-500">Pick a node</span>
-            <button type="button" onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-slate-600">×</button>
+            <Button type="button" onClick={() => setIsOpen(false)} variant="ghost" size="icon">×</Button>
           </div>
           {suggestions.length === 0 ? (
             <div className="px-2 py-1 text-[10px] text-slate-400 italic">No suggestions</div>

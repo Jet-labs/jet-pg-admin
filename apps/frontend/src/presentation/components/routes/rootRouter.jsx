@@ -11,6 +11,7 @@ import { StoredProcedureLayout } from "../layouts/storedProcedureLayout";
 import { DatabaseFunctionLayout } from "../layouts/databaseFunctionLayout";
 import { UserManagementLayout } from "../layouts/userManagementLayout";
 import { RoleManagementLayout } from "../layouts/roleManagementLayout";
+const DesignSystemShowcase = lazy(() => import("../../pages/DesignSystemShowcase"));
 const SignInPage = lazy(() => import("../../pages/signInPage"));
 const SignUpPage = lazy(() => import("../../pages/signUpPage"));
 const HomePage = lazy(() => import("../../pages/homePage"));
@@ -99,6 +100,7 @@ const router = createBrowserRouter([
             path: CONSTANTS.ROUTES.ACCOUNT.code,
             element: <AccountPage />,
           },
+          { path: "/design-system", element: <DesignSystemShowcase /> },
           {
             path: CONSTANTS.ROUTES.VIEW_TENANT.code,
             element: <TenantLayoutLandingPage />,

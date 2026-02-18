@@ -1,4 +1,6 @@
-import { Avatar, CircularProgress, Divider } from "@mui/material";
+import { Avatar } from "antd";
+import { Divider } from "../ui/divider";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import React, { useEffect, useState } from "react";
@@ -8,7 +10,7 @@ import {
   updateTenantAPI,
 } from "../../../data/apis/tenant";
 
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import { FiUserPlus } from "react-icons/fi";
 import moment from "moment";
 import { useTenantActions } from "../../../logic/contexts/tenantContext";
 import { formValidations } from "../../../utils/formValidation";
@@ -20,6 +22,7 @@ import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapp
 import { TenantDeletionForm } from "./tenantDeletionForm";
 import { Link } from "react-router-dom";
 import { MdOutlineLockPerson } from "react-icons/md";
+import { Button } from "../ui/button";
 
 export const TenantUpdationForm = ({ tenantID }) => {
   TenantUpdationForm.propTypes = {
@@ -163,20 +166,13 @@ export const TenantUpdationForm = ({ tenantID }) => {
               >
                 <TenantEditor tenantEditorForm={updateTenantForm} />
                 <div className="flex flex-row justify-start items-center w-full">
-                  <button
+                  <Button
                     type="submit"
+                    loading={isUpdatingTenant}
                     disabled={isUpdatingTenant}
-                    className="flex flex-row justify-center items-center px-3 py-1.5 text-xs font-medium text-center text-white bg-[#646cff] rounded hover:bg-[#646cff] focus:ring-4 focus:outline-none focus:ring-blue-300 "
                   >
-                    {isUpdatingTenant && (
-                      <CircularProgress
-                        className="!mr-3"
-                        size={16}
-                        color="white"
-                      />
-                    )}
                     {CONSTANTS.STRINGS.UPDATE_TENANT_FORM_SUBMIT_BUTTON}
-                  </button>
+                  </Button>
                   <TenantDeletionForm tenantID={tenantID} />
                 </div>
 
@@ -194,8 +190,8 @@ export const TenantUpdationForm = ({ tenantID }) => {
                           <Avatar
                             alt={relationship.tblUsers.email}
                             src="/broken-image.jpg"
-                            sx={{ width: 32, height: 32 }}
-                          ></Avatar>
+                            size={32}
+                          />
                           <div className="flex flex-col justify-start items-start ml-2">
                             <span className="!text-slate-600 font-semibold text-sm">
                               {relationship.tblUsers.email}
@@ -214,19 +210,20 @@ export const TenantUpdationForm = ({ tenantID }) => {
                         </div>
                       </div>
                       {tenant.relationships.length - 1 > index && (
-                        <Divider className="!w-full !mb-2" />
+                        <Divider className="w-full mb-2" />
                       )}
                     </>
                   );
                 })}
-                <button
+                <Button
                   type="button"
                   onClick={_handleOpenAddTenantUserDialog}
-                  className="w-fit py-1 px-2 mt-8 text-sm flex flex-row items-center font-medium text-slate-600 focus:outline-none bg-white rounded border border-gray-200 hover:bg-gray-100 hover:text-[#646cff]"
+                  variant="outline"
+                  startIcon={<FiUserPlus className="text-base" />}
+                  className="w-fit mt-8 text-slate-600"
                 >
-                  <PersonAddIcon className="!text-base !me-2" />
                   {CONSTANTS.STRINGS.UPDATE_TENANT_ADD_MEMBERS_BUTTON}
-                </button>
+                </Button>
               </div>
             </div>
           </section>

@@ -1,41 +1,40 @@
-import { Checkbox, CircularProgress } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDebounce } from "@uidotdev/usehooks";
-import React, {
+import PropTypes from "prop-types";
+import {
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import "react-data-grid/lib/styles.css";
-import { v4 as uuidv4 } from "uuid";
-import { CONSTANTS } from "../../../constants";
-
-import { capitalize, lowerCase } from "lodash";
-import PropTypes from "prop-types";
-import { FaPlus, FaTimes } from "react-icons/fa";
+import { FaPlus } from "react-icons/fa";
 import {
   MdOutlineDensityLarge,
   MdOutlineDensityMedium,
   MdOutlineDensitySmall,
   MdOutlineRefresh,
 } from "react-icons/md";
+import { v4 as uuidv4 } from "uuid";
+import { CONSTANTS } from "../../../constants";
 import { useDatabaseTable } from "../../../logic/hooks/useDatabaseTable";
 import { useDatabaseTableMutations } from "../../../logic/hooks/useDatabaseTableMutations";
 import { useDatabaseTableRows } from "../../../logic/hooks/useDatabaseTableRows";
 import { useDatabaseTableStatistics } from "../../../logic/hooks/useDatabaseTableStatistics";
 import { displayError } from "../../../utils/notification";
-import { PostgreSQLUtils } from "../../../utils/postgre";
+import { StringUtils } from "../../../utils/string";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
+import { DataTable } from "../ui/dataTable"; // Import the new DataTable component
 import { NoEntityUI } from "../ui/noEntityUI";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
+import { AppliedFiltersCompact } from "./databaseTableAppliedFilters";
 import { DatabaseTableColumnFilter } from "./databaseTableColumnFilter";
 import { getFormattedTableColumns } from "./databaseTableGridFormatter";
 import { DatabaseTableRowsDeletionForm } from "./databaseTableRowsDeletionForm";
 import { DatabaseTableRowsExportForm } from "./databaseTableRowsExportForm";
 import { DatabaseTableStatistics } from "./databaseTableStatistics";
-import { AppliedFilters, AppliedFiltersBadge, AppliedFiltersCompact } from "./databaseTableAppliedFilters";
+import startCase from "lodash/startCase";
 
 export const DatabaseTableGrid = ({
   tenantID,
@@ -65,8 +64,7 @@ export const DatabaseTableGrid = ({
   // eslint-disable-next-line no-unused-vars
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
-  const [databaseTableColumnSortModel, setDatabaseTableColumnSortModel] =
-    useState(null);
+  const [sorting, setSorting] = useState([]); // TanStack Table sorting state
   const [multipleSelectedQuery, setMultipleSelectedQuery] = useState(null);
   const [pageSize, setPageSize] = useState(20);
   const [isSelectAllRowCheckBoxEnabled, setIsSelectAllRowCheckBoxEnabled] =
@@ -83,11 +81,8 @@ export const DatabaseTableGrid = ({
   ] = useState({});
 
   const [databaseTableNewRows, setDatabaseTableNewRows] = useState([]);
-  const [_rowSelectionModel, _setRowSelectionModel] = useState();
-  const [databaseTableGridDensity, setDatabaseTableGridDensity] =
-    useState("compact");
-  const datagridRef = useRef();
-  const datagridAPIRef = useRef();
+  const [rowSelection, setRowSelection] = useState({}); // TanStack Table row selection
+
 
   const databaseTableRowChangeCount = Object.values(
     databaseTableRowChangesForUITracking
@@ -121,7 +116,10 @@ export const DatabaseTableGrid = ({
     pageSize,
     databaseTablePrimaryKey,
     filterQuery,
-    databaseTableColumnSortModel,
+    databaseTableColumnSortModel:
+      sorting.length > 0
+        ? { field: sorting[0].id, order: sorting[0].desc ? "desc" : "asc" }
+        : null,
   });
 
   const { databaseTableRowCount, isLoading: isLoadingDatabaseTableStatistics } =
@@ -343,6 +341,43 @@ export const DatabaseTableGrid = ({
 
   console.log({ "filterQuery": filterQuery, "searchTerm": searchTerm, "databaseTableColumnFilters": databaseTableColumnFilters });
 
+  const _handleDataGridRowUpdate = (rowIndex, columnId, value, originalRow) => {
+    if (!originalRow.__is__new__row && databaseTableNewRows?.length > 0) {
+      displayError(CONSTANTS.ERROR_CODES.CANNOT_EDIT_ROW_WHILE_ADDING);
+      return;
+    }
+
+    if (originalRow.__is__new__row) {
+      // Update new row state
+      const updatedNewRows = [...databaseTableNewRows];
+      updatedNewRows[rowIndex] = {
+        ...updatedNewRows[rowIndex],
+        [columnId]: value
+      }
+      setDatabaseTableNewRows(updatedNewRows);
+    } else {
+      const rowUID = originalRow.__row__uid;
+
+      // Track changes for UI highlighting/saving
+      setDatabaseTableRowChangesForUITracking(prev => ({
+        ...prev,
+        [rowUID]: {
+          ...prev[rowUID],
+          [columnId]: value // Track the specific field changed
+        }
+      }));
+
+      setDatabaseTableRowChanges(prev => ({
+        ...prev,
+        [rowUID]: {
+          ...prev[rowUID],
+          [columnId]: value
+        }
+      }))
+    }
+  };
+
+
   const formattedDatabaseTableColumns = useMemo(() => {
     if (databaseTableColumns && databaseTableName) {
       const c = getFormattedTableColumns({
@@ -352,26 +387,28 @@ export const DatabaseTableGrid = ({
         databaseTableName,
         databaseTableColumnForeignKeyMap,
       });
-      return c;
+
+      // Add meta to all columns to pass updateData function
+      return c.map(col => ({
+        ...col,
+        meta: {
+          ...col.meta,
+          updateData: _handleDataGridRowUpdate,
+          dirtyChanges: databaseTableRowChangesForUITracking
+        }
+      }));
+
     } else {
-      return null;
+      return [];
     }
   }, [
     databaseTableName,
     databaseTableColumnForeignKeyMap,
     databaseTableColumns,
+    _handleDataGridRowUpdate,
+    databaseTableRowChangesForUITracking
   ]);
 
-  const _getRowID = useCallback(
-    (row) => {
-      if (row.__is__new__row) {
-        return row.__new__row__uuid;
-      } else {
-        return row.__row__uid;
-      }
-    },
-    [databaseTablePrimaryKey]
-  );
 
   const _handleToggleAllRowSelectCheckbox = useCallback(
     (v) => {
@@ -380,40 +417,6 @@ export const DatabaseTableGrid = ({
     [setIsAllRowSelectChecked]
   );
 
-  const _handleToggleDatabaseTableGridDensity = useCallback(() => {
-    setDatabaseTableGridDensity((prev) => {
-      // Toggle between 'compact', 'comfortable', and 'spacious'
-      if (prev === "compact") {
-        return "comfortable";
-      } else if (prev === "comfortable") {
-        return "standard";
-      } else {
-        return "compact"; // Default back to 'compact' after 'spacious'
-      }
-    });
-  }, [setDatabaseTableGridDensity]);
-
-  const _handleMultipleSelectedRowsQueryBuilder = useCallback(
-    (rowSelectionModel) => {
-      if (rowSelectionModel.length == 0) {
-        setMultipleSelectedQuery(null);
-        setIsSelectAllRowCheckBoxEnabled(false);
-        _handleToggleAllRowSelectCheckbox(false);
-      } else {
-        _setRowSelectionModel(rowSelectionModel);
-        setMultipleSelectedQuery(rowSelectionModel.join(" OR "));
-        setIsSelectAllRowCheckBoxEnabled(true);
-      }
-    },
-    [
-      setIsAllRowSelectChecked,
-      _setRowSelectionModel,
-      setMultipleSelectedQuery,
-      setIsSelectAllRowCheckBoxEnabled,
-      _handleToggleAllRowSelectCheckbox,
-      databaseTableRowCount,
-    ]
-  );
 
   const _handleOpenDatabaseTableColumnFilterMenu = () => {
     setIsDatabaseTableColumnFilterMenuOpen(true);
@@ -436,7 +439,7 @@ export const DatabaseTableGrid = ({
     setDatabaseTableRowChangesForUITracking({});
     invalidateDatabaseTableRows();
     reloadDatabaseTableRows();
-  }, [queryClient, page, pageSize, filterQuery, databaseTableColumnSortModel]);
+  }, [queryClient, page, pageSize, filterQuery, sorting]);
 
   const _handleCommitDatabaseTableRowChanges = () => {
     bulkUpdateDatabaseTableRows({
@@ -446,55 +449,6 @@ export const DatabaseTableGrid = ({
         return { query: key, data };
       }),
     });
-  };
-
-  const _handleDataGridRowUpdate = (updatedRow, originalRow) => {
-    if (!originalRow.__is__new__row && databaseTableNewRows?.length > 0) {
-      displayError(CONSTANTS.ERROR_CODES.CANNOT_EDIT_ROW_WHILE_ADDING);
-      return originalRow;
-    }
-    if (originalRow.__is__new__row) {
-      try {
-        const _i = databaseTableNewRows.findIndex(
-          (_r) => _r.__new__row__uuid == originalRow.__new__row__uuid
-        );
-        const _dtnr = structuredClone(databaseTableNewRows);
-        _dtnr[_i] = structuredClone(updatedRow);
-        setDatabaseTableNewRows([..._dtnr]);
-      } catch (error) {
-        console.error(error);
-      }
-      return updatedRow;
-    } else {
-      const changedFields = Object.keys(updatedRow).reduce((acc, key) => {
-        if (!Object.is(updatedRow[key], originalRow[key])) {
-          acc[key] = updatedRow[key];
-        }
-        return acc;
-      }, {});
-      const rowUID = originalRow.__row__uid;
-
-      if (Object.keys(changedFields).length > 0) {
-        setDatabaseTableRowChangesForUITracking((prev) => ({
-          ...prev,
-          [rowUID]: {
-            ...prev[rowUID],
-            ...changedFields,
-          },
-        }));
-      }
-      // Update our databaseTableRowChanges state
-
-      setDatabaseTableRowChanges((prev) => {
-        const existingChanges = prev[rowUID] || {};
-        return {
-          ...prev,
-          [rowUID]: { ...existingChanges, ...updatedRow },
-        };
-      });
-
-      return updatedRow;
-    }
   };
 
   const _handleAddDatabaseTableBlankRow = useCallback(() => {
@@ -557,6 +511,7 @@ export const DatabaseTableGrid = ({
     onBulkUpdateSuccess: _handleClearDatabaseTableRowChanges,
   });
 
+
   return (
     <ReactQueryLoadingErrorWrapper
       isLoading={isLoadingDatabaseTable || isLoadingDatabaseTableRows}
@@ -583,26 +538,8 @@ export const DatabaseTableGrid = ({
           )}
           {(databaseTableRowChangeCount > 0 ||
             isSelectAllRowCheckBoxEnabled) ? null : visiblyShowFilters ? (
-            <div className="px-2 py-2 border-b border-slate-200 flex flex-row justify-between items-start gap-2 w-full">
-              {databaseTableColumnFilters &&
-              databaseTableColumnFilters.length > 0 ? null : (
-                <div className="flex flex-row justify-start items-center gap-2">
-                  <button
-                    onClick={_handleToggleDatabaseTableGridDensity}
-                    className="!outline-none !hover:outline-none flex items-center rounded bg-[#646cff]/10 px-3 py-1 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50"
-                  >
-                    {databaseTableGridDensity === "compact" ? (
-                      <MdOutlineDensitySmall className="mr-2 h-4 w-4" />
-                    ) : databaseTableGridDensity === "standard" ? (
-                      <MdOutlineDensityMedium className="mr-2 h-4 w-4" />
-                    ) : (
-                      <MdOutlineDensityLarge className="mr-2 h-4 w-4" />
-                    )}
+              <div className="px-2 py-2 border-b border-slate-200 flex flex-row justify-between items-start gap-2 w-full">
 
-                    {`${capitalize(databaseTableGridDensity)} view`}
-                  </button>
-                </div>
-              )}
                 <div className="flex flex-row justify-end items-center gap-2">
                   <AppliedFiltersCompact
                     databaseTableColumnFilters={databaseTableColumnFilters}
@@ -612,104 +549,84 @@ export const DatabaseTableGrid = ({
                   />
                 {databaseTableColumnFilters &&
                 databaseTableColumnFilters.length > 0 ? null : (
-                  <button
+                      <Button
                     onClick={_handleAddDatabaseTableBlankRow}
-                    className="!outline-none !hover:outline-none flex items-center rounded bg-[#646cff]/10 px-3 py-1 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50"
+                        variant="soft"
+                        size="sm"
                   >
                     <FaPlus className="mr-2 h-4 w-4" />
 
                     {CONSTANTS.STRINGS.DATABASE_TABLE_VIEW_ADD_ROW}
-                  </button>
+                      </Button>
                 )}
 
-                <button
+                  <Button
                   onClick={_handleOpenDatabaseTableColumnFilterMenu}
-                  className="!outline-none !hover:outline-none flex items-center rounded bg-[#646cff]/10 px-3 py-1 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50"
+                    variant="soft"
+                    size="sm"
                 >
                   <FaPlus className="mr-2 h-4 w-4" />
                   {CONSTANTS.STRINGS.DATABASE_TABLE_VIEW_ADD_FILTER}
-                </button>
-                <button
+                  </Button>
+                  <Button
                   onClick={() => {
                     invalidateDatabaseTableRows();
                     reloadDatabaseTableRows();
                   }}
-                  className="!outline-none !hover:outline-none flex items-center rounded bg-[#646cff]/10 px-1 py-1 text-sm text-[#646cff] hover:bg-[#646cff]/20 focus:ring-2 focus:ring-[#646cff]/50"
+                    variant="soft"
+                    size="sm"
+                    className="px-1"
                 >
                   <MdOutlineRefresh
                     className={`h-5 w-5 ${
                       isFetchingDatabaseTableRows ? "animate-spin" : ""
                     }`}
                   />
-                </button>
+                  </Button>
               </div>
             </div>
           ) : null}
           {databaseTableRowChangeCount > 0 && (
             <div className="w-full flex flex-row bg-[#ffe7a4] justify-start items-center gap-2 p-2 border-b border-slate-200">
-              <button
+              <Button
                 onClick={_handleCommitDatabaseTableRowChanges}
-                disabled={isBulkUpdatingDatabaseTableRows} // Disable button during loading
-                className={`!outline-none !hover:outline-none flex items-center rounded px-2 py-0.5 text-xs ${
-                  isBulkUpdatingDatabaseTableRows
-                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-white text-[#646cff] border-[#646cff] hover:border-[#646cff] hover:bg-[#ebecff]"
-                }`}
+                disabled={isBulkUpdatingDatabaseTableRows}
+                variant="outline-primary"
+                loading={isBulkUpdatingDatabaseTableRows}
+                size="xs"
               >
-                {isBulkUpdatingDatabaseTableRows ? (
-                  <>
-                    Saving your changes...
-                    <CircularProgress
-                      size={16}
-                      color="inherit"
-                      className="!ml-2"
-                    />
-                  </>
-                ) : (
-                  `Save ${databaseTableRowChangeCount} row changes`
-                )}
-              </button>
+                {`Save ${databaseTableRowChangeCount} row changes`}
+              </Button>
               {!isBulkUpdatingDatabaseTableRows && (
-                <button
+                <Button
                   onClick={_handleClearDatabaseTableRowChanges}
-                  className="!outline-none !hover:outline-none flex items-center rounded bg-white px-2 py-0.5 text-xs text-[#ff6e64] border border-[#ff6e64] hover:bg-[#ffebe9] hover:border-[#ff6e64]"
+                  variant="danger-soft"
+                  size="xs"
                 >
                   Discard changes
-                </button>
+                </Button>
               )}
             </div>
           )}
           {databaseTableNewRows && databaseTableNewRows.length > 0 && (
             <div className="w-full flex flex-row bg-[#ffe7a4] justify-start items-center gap-2 p-2 border-b border-slate-200">
-              <button
+              <Button
                 onClick={_handleCommitAddDatabaseTableRow}
-                disabled={isBulkAddingDatabaseTableRows} // Disable button during loading
-                className={`!outline-none !hover:outline-none flex items-center rounded px-2 py-0.5 text-xs ${
-                  isBulkAddingDatabaseTableRows
-                    ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                    : "bg-white text-[#646cff] border-[#646cff] hover:border-[#646cff] hover:bg-[#ebecff]"
-                }`}
+                disabled={isBulkAddingDatabaseTableRows}
+                variant="outline-primary"
+                loading={isBulkAddingDatabaseTableRows}
+                size="xs"
               >
-                {isBulkAddingDatabaseTableRows ? (
-                  <>
-                    Saving your changes...
-                    <CircularProgress
-                      size={16}
-                      color="inherit"
-                      className="!ml-2"
-                    />
-                  </>
-                ) : (
-                  `Save ${databaseTableNewRows.length} new row`
-                )}
-              </button>
+                {`Save ${databaseTableNewRows.length} new row`}
+              </Button>
               {!isBulkAddingDatabaseTableRows && (
-                <button
+                <Button
                   onClick={_handleClearAddDatabaseTableRow}
-                  className="!outline-none !hover:outline-none flex items-center rounded bg-white px-2 py-0.5 text-xs text-[#ff6e64] border border-[#ff6e64] hover:bg-[#ffebe9] hover:border-[#ff6e64]"
+                  variant="danger-soft"
+                  size="xs"
                 >
                   Discard changes
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -718,10 +635,10 @@ export const DatabaseTableGrid = ({
               <div>
                 <Checkbox
                   checked={isAllRowSelectChecked}
-                  onChange={(_, checked) => {
-                    _handleToggleAllRowSelectCheckbox(checked);
+                  onChange={(e) => {
+                    _handleToggleAllRowSelectCheckbox(e.target.checked);
                   }}
-                  className="!p-0 text-[#646cff] hover:bg-[#646cff]/10 focus:outline-none focus:ring-2 focus:ring-[#646cff]/50"
+                  className="!p-0 text-primary hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/50"
                 />
                 <span className="text-sm font-medium mr-2 text-slate-700">
                   Select all {databaseTableRowCount} rows
@@ -735,7 +652,7 @@ export const DatabaseTableGrid = ({
                   filterQuery={filterQuery}
                   isAllRowSelectChecked={isAllRowSelectChecked}
                   databaseTableRowCount={databaseTableRowCount}
-                  rowSelectionModel={_rowSelectionModel}
+                  rowSelectionModel={Object.keys(rowSelection)}
                   multipleSelectedQuery={multipleSelectedQuery}
                 />
                 <DatabaseTableRowsDeletionForm
@@ -745,7 +662,7 @@ export const DatabaseTableGrid = ({
                   filterQuery={filterQuery}
                   isAllRowSelectChecked={isAllRowSelectChecked}
                   databaseTableRowCount={databaseTableRowCount}
-                  rowSelectionModel={_rowSelectionModel}
+                  rowSelectionModel={Object.keys(rowSelection)}
                   multipleSelectedQuery={multipleSelectedQuery}
                   reloadDatabaseTableRows={() => {
                     invalidateDatabaseTableRows();
@@ -768,109 +685,31 @@ export const DatabaseTableGrid = ({
             databaseTableName={databaseTableName}
           />
         </div>
-        {databaseTableRows && formattedDatabaseTableColumns ? (
-          <div className="flex flex-col w-full flex-grow h-full overflow-y-auto justify-between items-stretch text-sm font-medium">
-            <DataGrid
-              ref={datagridRef}
-              apiRef={datagridAPIRef}
-              rows={
-                databaseTableNewRows && databaseTableNewRows.length > 0
-                  ? [...databaseTableNewRows, ...databaseTableRows]
-                  : databaseTableRows
-              }
-              columns={formattedDatabaseTableColumns}
-              loading={isLoadingDatabaseTableRows}
-              processRowUpdate={_handleDataGridRowUpdate}
-              experimentalFeatures={{ newEditingApi: true }}
-              getRowId={(row) => _getRowID(row)} // Custom row ID getter
-              // className="fill-grid border-t border-slate-200"
-              getCellClassName={(params) => {
-                const rowId = _getRowID(params.row);
-                const isChanged =
-                  databaseTableRowChangesForUITracking[rowId]?.[
-                    params.field
-                  ] !== undefined;
-                const isNewRow = params.row.__is__new__row;
-                return isChanged || isNewRow ? "changed-cell" : "";
-              }}
-              sx={{
-                "--unstable_DataGrid-radius": "0",
-                "& .MuiDataGrid-root": {
-                  borderRadius: 0,
-                },
-                "& .MuiIconButton-root": {
-                  outline: "none",
-                },
-                "& .MuiDataGrid-cell": {
-                  fontSize: "0.875rem",
-                  lineHeight: "1.25rem",
-                  fontWeight: "400",
-                },
-                "& .MuiCheckbox-root": {
-                  padding: "4px",
-                },
-                "& .MuiDataGrid-columnHeaderCheckbox": {
-                  minWidth: "auto !important",
-                  width: "auto !important",
-                  flex: "0 0 auto !important",
-                  padding: "0.25rem !important",
-                  "& .MuiDataGrid-columnHeaderTitleContainer": {
-                    width: "auto",
-                    minWidth: "auto",
-                    flex: "none",
-                  },
-                },
-                "& .MuiDataGrid-cellCheckbox": {
-                  minWidth: "auto !important",
-                  width: "auto !important",
-                  flex: "0 0 auto !important",
-                  color: "#646cff !important",
-                  padding: "0.25rem !important",
-                },
-              }}
-              onRowSelectionModelChange={
-                _handleMultipleSelectedRowsQueryBuilder
-              }
-              density={databaseTableGridDensity}
-              showCellVerticalBorder
-              className="!border-0"
-              // checkboxSelection={!isAllRowSelectChecked}
-              checkboxSelection
-              disableRowSelectionOnClick
-              disableColumnFilter
-              hideFooterPagination={!visiblyShowPagination}
-              onSortModelChange={(model) => {
-                if (model.length > 0) {
-                  const { field, sort } = model[0];
-                  setDatabaseTableColumnSortModel({
-                    field: field,
-                    order: lowerCase(sort),
-                  });
-                }
-              }}
-              paginationMode="server"
-              rowCount={
-                !isNaN(databaseTableRowCount)
-                  ? parseInt(databaseTableRowCount)
-                  : 0
-              }
-              pageSizeOptions={[20, 50, 100]}
-              paginationModel={{ page: page - 1, pageSize }}
-              onPaginationModelChange={({
-                page: newPage,
-                pageSize: newPageSize,
-              }) => {
-                setPage(newPage + 1); // Convert to 1-based for API
-                setPageSize(newPageSize);
-              }}
-              hideFooterSelectedRowCount
-            />
-          </div>
-        ) : (
-          <div className="!w-full !p-2">
-            <NoEntityUI message={CONSTANTS.ERROR_CODES.SERVER_ERROR.message} />
-          </div>
-        )}
+
+        {/* Render DataTable using TanStack */}
+        <div className="w-full flex flex-col flex-grow min-h-0 overflow-hidden justify-between items-stretch text-sm font-medium text-slate-700">
+          <DataTable
+            data={databaseTableRows || []}
+            columns={formattedDatabaseTableColumns}
+            isLoading={isLoadingDatabaseTableRows}
+            pagination={{
+              pageIndex: page - 1,
+              pageSize: pageSize,
+            }}
+            onPaginationChange={({ pageIndex, pageSize }) => {
+              setPage(pageIndex + 1);
+              setPageSize(pageSize);
+            }}
+            rowCount={
+              databaseTableRowCount ? parseInt(databaseTableRowCount) : 0
+            }
+            sorting={sorting}
+            onSortingChange={setSorting}
+            rowSelection={rowSelection}
+            onRowSelectionChange={setRowSelection}
+            className="flex-grow min-h-0 border-0"
+          />
+        </div>
       </div>
     </ReactQueryLoadingErrorWrapper>
   );

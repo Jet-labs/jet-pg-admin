@@ -8,7 +8,10 @@ import {
 import { useFormik } from "formik";
 import logo from "../../../assets/logo.png";
 import { formValidations } from "../../../utils/formValidation";
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../../components/ui/spinner";
+import Button from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
 const SignInPage = () => {
   const { firebaseUserState, signUpState } = useAuthState();
   const { emailSignUp,googleSignIn } = useAuthActions();
@@ -38,13 +41,13 @@ const SignInPage = () => {
         <div className="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
           <div className="flex flex-row justify-center items-center mb-6">
             <img className=" w-8 h-8 mr-2  " src={logo} alt="logo" />
-            <span className=" self-center text-xl !font-extrabold whitespace-nowrap text-[#00203e] aldrich-logo">
+            <span className="self-center text-2xl font-bold whitespace-nowrap text-slate-700 aldrich-logo">
               {CONSTANTS.APP_NAME}
             </span>
           </div>
           <div className="w-full bg-white rounded shadow  md:mt-0 sm:max-w-md xl:p-0">
             <div className="p-5">
-              <h1 className="text-lg font-bold leading-tight tracking-tight text-slate-900 md:text-lg mb-3">
+              <h1 className="text-xl font-semibold text-slate-700 mb-3">
                 {CONSTANTS.STRINGS.SIGN_UP_FORM_TITLE}
               </h1>
               <form
@@ -52,17 +55,14 @@ const SignInPage = () => {
                 onSubmit={emailSignUpForm.handleSubmit}
               >
                 <div>
-                  <label
-                    htmlFor="email"
-                    className="block mb-1 text-sm font-medium text-slate-500 "
-                  >
+                  <Label htmlFor="email" className="mb-1 text-slate-500">
                     {CONSTANTS.STRINGS.SIGN_UP_FORM_EMAIL_FIELD_LABEL}
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="email"
                     name="email"
                     id="email"
-                    className=" placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:outline-none focus:border-slate-400 block w-full px-1.5 py-1.5"
+                    className="bg-slate-50 border-slate-300 text-slate-700 focus-visible:ring-slate-400"
                     placeholder={
                       CONSTANTS.STRINGS.SIGN_UP_FORM_EMAIL_FIELD_PLACEHOLDER
                     }
@@ -73,19 +73,15 @@ const SignInPage = () => {
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="password"
-                    className="block mb-1 text-sm font-medium text-slate-500 "
-                  >
+                  <Label htmlFor="password" className="mb-1 text-slate-500">
                     {CONSTANTS.STRINGS.SIGN_UP_FORM_PASSWORD_FIELD_LABEL}
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="password"
                     name="password"
                     id="password"
-                    className={`${
-                      emailSignUpForm.errors.password ? "!border-red-400" : ""
-                    } placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:outline-none focus:border-slate-400 block w-full px-1.5 py-1.5`}
+                    className={`bg-slate-50 border-slate-300 text-slate-700 focus-visible:ring-slate-400 ${emailSignUpForm.errors.password ? "!border-destructive ring-destructive" : ""
+                      }`}
                     placeholder=""
                     required={true}
                     onChange={emailSignUpForm.handleChange}
@@ -94,24 +90,21 @@ const SignInPage = () => {
                   />
                 </div>
                 <div>
-                  <label
-                    htmlFor="confirmPassword"
-                    className="block mb-1 text-sm font-medium text-slate-500 "
-                  >
+                  <Label htmlFor="confirmPassword" className="mb-1 text-slate-500">
                     {
                       CONSTANTS.STRINGS
                         .SIGN_UP_FORM_CONFIRM_PASSWORD_FIELD_LABEL
                     }
-                  </label>
-                  <input
+                  </Label>
+                  <Input
                     type="password"
                     name="confirmPassword"
                     id="confirmPassword"
-                    className={`${
+                    className={`bg-slate-50 border-slate-300 text-slate-700 focus-visible:ring-slate-400 ${
                       emailSignUpForm.errors.confirmPassword
-                        ? "!border-red-400"
+                      ? "!border-destructive ring-destructive"
                         : ""
-                    } placeholder:text-slate-400 text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded  focus:outline-none focus:border-slate-400 block w-full px-1.5 py-1.5`}
+                      }`}
                     placeholder=""
                     required={true}
                     onChange={emailSignUpForm.handleChange}
@@ -121,24 +114,26 @@ const SignInPage = () => {
                 </div>
                 {signUpState && signUpState.isLoading ? (
                   <div className="w-full flex flex-row justify-center items-center mt-3">
-                    <CircularProgress className="!text-[#646cff]" size={16} />
+                    <Spinner size="small" />
                   </div>
                 ) : (
-                  <button
+                    <Button
                     type="submit"
-                    className="px-3 py-2 w-full text-xs font-medium text-center text-white bg-blue-700 rounded hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 "
+                      className="w-full"
+                      size="sm"
                   >
                     {CONSTANTS.STRINGS.SIGN_UP_FORM_SUBMIT_BUTTON}
-                  </button>
+                    </Button>
                 )}
 
                 <div className="py-3 flex items-center text-sm text-slate-400 before:flex-1 before:border-t before:border-gray-200 before:me-6 after:flex-1 after:border-t after:border-gray-200 after:ms-6">
                   Or
                 </div>
-                <button
+                <Button
                   type="button"
                   onClick={googleSignIn}
-                  className="text-white bg-[#4285F4] hover:bg-[#4285F4]/90 focus:ring-4 focus:outline-none focus:ring-[#4285F4]/50 font-medium rounded text-sm px-5 py-1.5 text-center inline-flex justify-center items-center  me-2 mb-2 w-full"
+                  className="w-full bg-[#4285F4] hover:bg-[#4285F4]/90 text-white"
+                  variant="default" // Using default but overriding color
                 >
                   <svg
                     className="w-4 h-4 me-2"
@@ -154,7 +149,7 @@ const SignInPage = () => {
                     />
                   </svg>
                   {CONSTANTS.STRINGS.SIGN_IN_FORM_GOOGLE_SIGN_IN_LABEL}
-                </button>
+                </Button>
 
                 {signUpState && signUpState.error && (
                   <div
@@ -170,7 +165,7 @@ const SignInPage = () => {
                   {CONSTANTS.STRINGS.SIGN_UP_FORM_TO_SIGN_IN_MESSAGE}
                   <Link
                     to={CONSTANTS.ROUTES.SIGN_IN.path()}
-                    className="font-medium text-primary-600 hover:underline ml-2"
+                    className="font-medium text-primary hover:underline ml-2"
                   >
                     {CONSTANTS.STRINGS.SIGN_IN_FORM_SUBMIT_BUTTON}
                   </Link>

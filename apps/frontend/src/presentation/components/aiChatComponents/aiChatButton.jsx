@@ -1,21 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { FaMagic, FaSpinner, FaRobot, FaCode, FaImage } from "react-icons/fa";
-import {
-    AppBar,
-    Avatar,
-    Box,
-    Dialog,
-    DialogContent,
-    FormControl,
-    IconButton,
-    ListItemIcon,
-    ListItemText,
-    MenuItem,
-    Select,
-    Slide,
-    Toolbar,
-    Typography,
-} from "@mui/material";
+import { FaMagic, FaUser, FaRobot, FaCode, FaImage } from "react-icons/fa";
+import { Drawer } from "../ui/drawer";
+import { Button } from "../ui/button";
+import Select from "../ui/select";
+import { Input } from "../ui/input";
+import { UserAvatar } from "../ui/userAvatar";
+import { Text } from "../ui/typography";
+import { Space } from "../ui/space";
+import { Badge } from "../ui/badge";
+import { Spinner } from "../ui/spinner";
 import { useMutation } from "@tanstack/react-query";
 import { IoClose, IoSend, } from "react-icons/io5";
 import { useParams } from "react-router-dom";
@@ -25,9 +18,8 @@ import { sendUserMessageToAIAPI } from "../../../data/apis/ai";
 import { displayError } from "../../../utils/notification";
 import { AIChatMessageBubble } from "./aiChatMessageBubble";
 
-const Transition = React.forwardRef(function Transition(props, ref) {
-    return <Slide direction="up" ref={ref} {...props} />;
-});
+const { Text, Title, Paragraph } = Typography;
+const { TextArea } = Input;
 
 export const AIChatButton = () => {
     const { tenantID } = useParams();
@@ -75,9 +67,11 @@ export const AIChatButton = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isTyping]);
 
+    // Ant Design Drawer handles focus management automatically, but we can ensure input focus when verified open
     useEffect(() => {
         if (isAIChatOpen && inputRef.current) {
-            inputRef.current.focus();
+            // setTimeout to allow drawer animation to clear or just ensure DOM is ready
+            setTimeout(() => inputRef.current.focus(), 100);
         }
     }, [isAIChatOpen]);
 
@@ -90,10 +84,9 @@ export const AIChatButton = () => {
         setIsTyping(false);
     };
 
-
-
-    const handleModeSelect = (mode) => {
-        setSelectedMode(mode.id);
+    const handleModeSelect = (modeId) => {
+        const mode = modes.find(m => m.id === modeId);
+        setSelectedMode(modeId);
 
         // Add system message about mode change
         const modeChangeMessage = {
@@ -104,7 +97,6 @@ export const AIChatButton = () => {
         };
         setMessages((prev) => [...prev, modeChangeMessage]);
     };
-
 
     const _handleSendUserMessage = useCallback(() => {
         setMessages((prev) => [...prev, { type: 'user', text: input.trim(), timestamp: new Date(), mode: selectedMode }]);
@@ -118,80 +110,42 @@ export const AIChatButton = () => {
         }
     }, [_handleSendUserMessage]);
 
-
     const isInputDisabled = isSendingUserMessage || isTyping;
     const selectedModeData = modes.find(mode => mode.id === selectedMode);
 
     return (
         <>
-            <Dialog
-                fullScreen
-                open={isAIChatOpen}
+            <Drawer
+                title={
+                    <div className="flex items-center gap-3">
+                        <Space align="center" size="small">
+                            <Avatar size="small" src={logo} />
+                            <Title level={5} style={{ margin: 0 }}>{`${CONSTANTS.APP_NAME} AI Assistant`}</Title>
+                            <div className="flex items-center gap-2 ml-3">
+                                <selectedModeData.icon className={`text-sm ${selectedModeData.color}`} />
+                                <Tag color="default" style={{ borderRadius: '8px' }}>
+                                    {selectedModeData.label}
+                                </Tag>
+                            </div>
+                            {isTyping && (
+                                <Tag color="success" icon={<Spin size="small" />} className="ml-2">
+                                    Active
+                                </Tag>
+                            )}
+                        </Space>
+                    </div>
+                }
+                placement="right"
                 onClose={_handleCloseAIChat}
-                slots={{ transition: Transition }}
-                PaperProps={{
-                    sx: {
-                        bgcolor: '#ffffff',
-                    }
+                open={isAIChatOpen}
+                width={800} // Set a reasonable width or "100%" if preferred full screen
+                maskClosable={true}
+                destroyOnClose
+                styles={{
+                    body: { padding: 0, display: 'flex', flexDirection: 'column', height: '100%' }
                 }}
             >
-                <AppBar
-                    sx={{
-                        position: 'relative',
-                        bgcolor: '#ffffff',
-                        color: '#1f2937',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-                        borderBottom: '1px solid #e5e7eb'
-                    }}
-                >
-                    <Toolbar sx={{ justifyContent: 'space-between' }}>
-                        <div className="flex items-center gap-3">
-                            <div className="flex items-center gap-2">
-                                <Avatar
-                                    sx={{
-                                        width: 28,
-                                        height: 28,
-                                        fontSize: '12px'
-                                    }}
-                                    src={logo}
-                                />
-                                <Typography variant="h6" component="div" sx={{ fontWeight: 600, fontSize: '1.1rem' }}>
-                                    {`${CONSTANTS.APP_NAME} AI Assistant`}
-                                </Typography>
-                                <div className="flex items-center gap-2 ml-3">
-                                    <selectedModeData.icon className={`text-sm ${selectedModeData.color}`} />
-                                    <span className="text-xs bg-gray-100 px-2.5 py-1 font-medium text-gray-700" style={{ borderRadius: '8px' }}>
-                                        {selectedModeData.label}
-                                    </span>
-                                </div>
-                                {isTyping && (
-                                    <div className="flex items-center gap-1.5 ml-2">
-                                        <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                                        <span className="text-xs text-green-600 font-medium">Active</span>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                        <IconButton
-                            edge="start"
-                            onClick={_handleCloseAIChat}
-                            aria-label="close"
-                            sx={{ color: '#6b7280' }}
-                        >
-                            <IoClose size={20} />
-                        </IconButton>
-                    </Toolbar>
-                </AppBar>
-
-                <DialogContent
-                    className="!p-0 flex flex-col h-full"
-                    sx={{
-                        bgcolor: '#fafafa',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        height: '100%'
-                    }}
-                >
+                <div className="flex flex-col h-full bg-[#fafafa]">
                     {/* Messages Area */}
                     <div className="flex-1 overflow-y-auto px-4 py-6">
                         <div className="max-w-4xl mx-auto">
@@ -224,87 +178,30 @@ export const AIChatButton = () => {
                     </div>
 
                     {/* Enhanced Input Area */}
-                    <Box sx={{ p: 2, bgcolor: '#ffffff', borderTop: '1px solid #e5e7eb' }}>
+                    <div className="p-4 bg-white border-t border-gray-200">
                         <div className="max-w-4xl mx-auto">
                             {/* Mode Selection and Settings Bar */}
-
                             <div className="mb-3 flex items-center justify-end gap-3">
-                                <FormControl size="small" disabled={isInputDisabled}>
-                                    <Select
-                                        value={selectedMode}
-                                        onChange={(e) => handleModeSelect(modes.find(m => m.id === e.target.value))}
-                                        displayEmpty
-                                        sx={{
-                                            minWidth: 180,
-                                            '& .MuiSelect-select': {
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: 1,
-                                                py: 1
-                                            },
-                                            '& .MuiOutlinedInput-notchedOutline': {
-                                                borderColor: '#e5e7eb',
-                                                borderRadius: '8px'
-                                            },
-                                            '&:hover .MuiOutlinedInput-notchedOutline': {
-                                                borderColor: '#9ca3af'
-                                            },
-                                            '&:focus .MuiOutlinedInput-notchedOutline': {
-                                                borderColor: '#9ca3af'
-                                            }
-                                        }}
-                                        renderValue={(value) => {
-                                            const mode = modes.find(m => m.id === value);
-                                            if (!mode) return null;
-
-                                            return (
-                                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                                    <mode.icon style={{ color: mode.color, fontSize: '14px' }} />
-                                                    <Typography variant="body2" sx={{ color: '#374151' }}>
-                                                        {mode.label}
-                                                    </Typography>
-                                                </Box>
-                                            );
-                                        }}
-                                    >
-                                        {modes.map((mode) => (
-                                            <MenuItem key={mode.id} value={mode.id}>
-                                                <ListItemIcon sx={{ minWidth: '28px !important' }}>
-                                                    <mode.icon style={{ color: mode.color, fontSize: '14px' }} />
-                                                </ListItemIcon>
-                                                <ListItemText
-                                                    primary={mode.label}
-                                                    sx={{
-                                                        '& .MuiTypography-root': {
-                                                            fontSize: '0.875rem',
-                                                            color: '#374151'
-                                                        }
-                                                    }}
-                                                />
-                                            </MenuItem>
-                                        ))}
-                                    </Select>
-                                </FormControl>
-
-                                {/* Settings Button */}
-                                {/* <button
-                                    onClick={handleSettings}
-                                    className="p-2.5 bg-white border !border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors duration-200"
-                                    title="Settings"
+                                <Select
+                                    value={selectedMode}
+                                    onChange={handleModeSelect}
                                     disabled={isInputDisabled}
-                                    style={{ borderRadius: '6px', borderColor: "#e5e7eb", borderWidth: 1 }}
-                                >
-                                    <IoSettings className="text-base text-gray-600" />
-                                </button> */}
+                                    style={{ width: 180 }}
+                                    options={modes.map((mode) => ({
+                                        value: mode.id,
+                                        label: (
+                                            <Space>
+                                                <mode.icon style={{ color: mode.color }} />
+                                                {mode.label}
+                                            </Space>
+                                        ),
+                                    }))}
+                                />
                             </div>
 
                             {/* Main Input Container */}
                             <div style={{ borderRadius: '8px' }} className="relative flex flex-row items-center justify-between gap-2 bg-white border border-gray-200 hover:border-gray-300 transition-colors p-2">
-                                {/* Left Utility Buttons */}
-
-
-                                {/* Text Input */}
-                                <textarea
+                                <TextArea
                                     ref={inputRef}
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
@@ -315,35 +212,20 @@ export const AIChatButton = () => {
                                             : `Ask about ${selectedModeData.label.toLowerCase()}...`
                                     }
                                     disabled={isInputDisabled}
-                                    className="flex-1 resize-none border-none outline-none bg-transparent px-3 py-3 text-sm leading-relaxed max-h-32 min-h-[20px] placeholder-gray-400 text-gray-700 disabled:opacity-50"
-                                    rows={1}
-                                    style={{
-                                        height: 'auto',
-                                        minHeight: '20px',
-                                        maxHeight: '128px',
-                                        overflowY: input.split('\n').length > 3 ? 'auto' : 'hidden'
-                                    }}
+                                    autoSize={{ minRows: 1, maxRows: 5 }}
+                                    variant="borderless"
+                                    style={{ padding: '8px 12px', resize: 'none' }}
                                 />
 
                                 {/* Send Button */}
-                                <button
+                                <Button
+                                    type="primary"
                                     onClick={_handleSendUserMessage}
                                     disabled={!input.trim() || isInputDisabled}
-                                    className={`
-                                        p-2.5 transition-all duration-200 shrink-0
-                                        ${(!input.trim() || isInputDisabled)
-                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                        : 'bg-[#646cff] text-white hover:bg-[#5558e3]'
-                                        }
-                                    `}
-                                    style={{ borderRadius: '8px' }}
-                                >
-                                    {isTyping ? (
-                                        <FaSpinner className="animate-spin text-sm" />
-                                    ) : (
-                                        <IoSend className="text-sm" />
-                                    )}
-                                </button>
+                                    icon={isTyping ? <Spin size="small" /> : <IoSend size={14} />}
+                                    className="flex-shrink-0"
+                                    style={{ height: '36px', width: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                                />
                             </div>
 
                             {/* Help Text and Mode Indicator */}
@@ -356,7 +238,6 @@ export const AIChatButton = () => {
                                         </span>
                                     )}
                                 </div>
-
                             </div>
 
                             {/* Mode-specific hints */}
@@ -368,20 +249,21 @@ export const AIChatButton = () => {
                                 </div>
                             )}
                         </div>
-                    </Box>
-                </DialogContent>
-            </Dialog>
+                    </div>
+                </div>
+            </Drawer>
 
             {/* Enhanced Trigger Button */}
-            <button
+            <Button
                 onClick={_handleOpenAIChat}
                 type="button"
+                variant="default"
                 style={{ zIndex: 1000 }}
-                className="absolute bottom-4 right-4 group overflow-hidden w-auto flex flex-row items-center justify-center rounded-lg bg-gradient-to-r from-[#646cff] via-[#7c3aed] to-[#646cff] px-4 py-2.5 text-sm font-medium text-white hover:from-[#5a5cf8] hover:via-[#6d28d9] hover:to-[#5a5cf8] focus:ring-2 focus:ring-[#646cff]/50 outline-none focus:outline-none transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 before:absolute before:inset-0 before:bg-gradient-to-r before:from-white/20 before:via-transparent before:to-white/20 before:translate-x-[-100%] hover:before:translate-x-[100%] before:transition-transform before:duration-700 before:ease-out"
+                className="absolute bottom-4 right-4 group overflow-hidden bg-gradient-to-r from-primary via-purple-600 to-primary hover:from-primary-dark hover:via-purple-700 hover:to-primary-dark shadow-lg hover:shadow-xl transform hover:scale-105"
+                startIcon={<FaMagic className="text-sm group-hover:animate-pulse relative z-10" />}
             >
-                <FaMagic className="text-sm mr-2 group-hover:animate-pulse relative z-10" />
                 <span className="relative z-10">Ask AI Assistant</span>
-            </button>
+            </Button>
         </>
     );
 };

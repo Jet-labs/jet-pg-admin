@@ -1,24 +1,31 @@
+import React from "react";
 import { Link } from "react-router-dom";
-
+import { Avatar } from "antd";
 import { CONSTANTS } from "../../../constants";
 import { useAuthState } from "../../../logic/contexts/authContext";
-import React from "react";
 
 export const UserAvatar = () => {
   const { user } = useAuthState();
 
+  const initials = user
+    ? String(user.email).charAt(0).toUpperCase() +
+    String(user.email).charAt(1).toUpperCase()
+    : "US";
+
   return (
-    <>
-      <Link
-        to={CONSTANTS.ROUTES.ACCOUNT.path()}
-        className="relative cursor-pointer inline-flex items-center justify-center w-8 h-8 overflow-hidden bg-slate-100 rounded-full border-2 border-slate-600"
+    <Link to={CONSTANTS.ROUTES.ACCOUNT.path()}>
+      <Avatar
+        size="small"
+        style={{
+          backgroundColor: "#f1f5f9",
+          color: "#475569",
+          fontWeight: 600,
+          border: "2px solid #475569",
+          cursor: "pointer",
+        }}
       >
-        <span className="font-medium text-slate-600 ">
-          {user
-            ? String(user.email).charAt(0) + String(user.email).charAt(1)
-            : `Us`}
-        </span>
-      </Link>
-    </>
+        {initials}
+      </Avatar>
+    </Link>
   );
 };

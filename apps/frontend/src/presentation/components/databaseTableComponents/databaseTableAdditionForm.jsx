@@ -1,4 +1,4 @@
-import { CircularProgress } from "@mui/material";
+import { Spinner } from "../ui/spinner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useFormik } from "formik";
 import React from "react";
@@ -10,6 +10,7 @@ import { formValidations } from "../../../utils/formValidation";
 import { displayError, displaySuccess } from "../../../utils/notification";
 import { DatabaseTableEditor } from "./databaseTableEditor";
 import PropTypes from "prop-types";
+import { Button } from "../ui/button";
 
 export const DatabaseTableAdditionForm = ({ tenantID, databaseSchemaName }) => {
   DatabaseTableAdditionForm.propTypes = {
@@ -103,16 +104,13 @@ export const DatabaseTableAdditionForm = ({ tenantID, databaseSchemaName }) => {
           />
         )}
         <div className="w-full flex flex-row justify-end">
-          <button
+          <Button
             type="submit"
+            loading={isAddingDatabaseTable}
             disabled={isAddingDatabaseTable}
-            className="flex flex-row justify-center items-center px-3 py-2 text-xs font-medium text-center text-white bg-[#646cff] rounded hover:bg-[#646cff] focus:ring-4 focus:outline-none "
           >
-            {isAddingDatabaseTable && (
-              <CircularProgress className="!mr-3" size={16} color="white" />
-            )}
             {CONSTANTS.STRINGS.ADD_TABLE_FORM_SUBMIT_BUTTON}
-          </button>
+          </Button>
         </div>
       </form>
       <div className="w-full h-full overflow-y-auto"></div>

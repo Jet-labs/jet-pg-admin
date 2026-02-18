@@ -1,7 +1,11 @@
 import React, { useRef } from "react";
 import { CONSTANTS } from "../../../constants";
-import FileUploadIcon from "@mui/icons-material/FileUpload";
+import { UploadOutlined } from "@ant-design/icons";
 import PropTypes from "prop-types";
+import { Typography, Upload } from "antd";
+import Button from "./button";
+
+const { Text } = Typography;
 
 export const FileUpload = ({
   title,
@@ -9,77 +13,54 @@ export const FileUpload = ({
   uploadError,
   onLogoUpload,
 }) => {
-  FileUpload.propTypes = {
-    title: PropTypes.string.isRequired,
-    isUploadingLogo: PropTypes.bool.isRequired,
-    uploadError: PropTypes.bool.isRequired,
-    onLogoUpload: PropTypes.func.isRequired,
-  };
-  const fileInputRef = useRef(null);
-
-  const handleButtonClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = (event) => {
-    onLogoUpload(event);
+  const handleFileChange = (info) => {
+    // Ant Upload provides file info differently; 
+    // create a synthetic event for backward compatibility
+    if (info.file) {
+      const event = {
+        target: {
+          files: [info.file],
+        },
+      };
+      onLogoUpload(event);
+    }
   };
 
   return (
     <div className="space-y-2">
-      <label
-        htmlFor="logo"
-        className="block text-sm font-medium text-slate-600"
-      >
+      <Text strong style={{ display: "block", fontSize: 12, marginBottom: 4 }}>
         {title}
-      </label>
+      </Text>
 
-      <div className="relative">
-        {/* Hidden file input */}
-        <input
-          ref={fileInputRef}
-          type="file"
-          id="logo"
-          name="logo"
-          accept="image/*"
-          onChange={handleFileChange}
-          disabled={isUploadingLogo}
-          className="hidden"
-        />
-
-        {/* Custom button */}
-        <div
-          className={`
-            flex items-center gap-2 w-full cursor-pointer
-            ${
-              uploadError
-                ? "border-red-400 bg-red-50 hover:bg-red-100"
-                : "border-slate-300 bg-slate-50 hover:bg-slate-100"
-            }
-            border rounded px-2 py-2 transition-colors duration-150
-            ${isUploadingLogo ? "opacity-50 cursor-not-allowed" : ""}
-          `}
-          onClick={!isUploadingLogo ? handleButtonClick : undefined}
+      <Upload
+        beforeUpload={() => false}
+        onChange={handleFileChange}
+        showUploadList={false}
+        accept="image/*"
+        disabled={isUploadingLogo}
+      >
+        <Button
+          icon={<UploadOutlined />}
+          loading={isUploadingLogo}
+          size="sm"
+          variant={uploadError ? "destructive" : "default"}
         >
-          <FileUploadIcon className="w-5 h-5 text-slate-500" />
-          <span className="text-sm text-slate-400 font-medium">
-            {isUploadingLogo ? "Uploading..." : "Choose File"}
-          </span>
-
-          {/* Show selected file name */}
-          {fileInputRef.current?.files?.[0] && (
-            <span className="ml-2 text-sm text-slate-500">
-              {fileInputRef.current.files[0].name}
-            </span>
-          )}
-        </div>
-      </div>
+          {isUploadingLogo ? "Uploading..." : "Choose File"}
+        </Button>
+      </Upload>
 
       {uploadError && (
-        <p className="mt-1 text-sm font-medium text-red-600">
+        <Text type="danger" style={{ fontSize: 12, display: "block", marginTop: 4 }}>
           {CONSTANTS.STRINGS.ADD_TENANT_LOGO_UPLOAD_ERROR_MESSAGE}
-        </p>
+        </Text>
       )}
     </div>
   );
+};
+
+FileUpload.propTypes = {
+  title: PropTypes.string.isRequired,
+  isUploadingLogo: PropTypes.bool.isRequired,
+  uploadError: PropTypes.bool.isRequired,
+  onLogoUpload: PropTypes.func.isRequired,
 };
