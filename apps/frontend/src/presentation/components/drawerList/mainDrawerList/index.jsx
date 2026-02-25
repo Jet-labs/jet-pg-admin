@@ -22,7 +22,7 @@ import { useTenantState } from "../../../../logic/contexts/tenantContext";
 import { useComponentSize } from "../../../../logic/hooks/useComponentSize";
 import { TenantSelectionDropdown } from "../../tenantComponents/tenantSelectionDropdown";
 import { NoEntityUI } from "../../ui/noEntityUI";
-import Button from "../../ui/button";
+import { Button } from "../../ui/button";
 import PropTypes from "prop-types";
 import { StringUtils } from "../../../../utils/string";
 
@@ -39,17 +39,17 @@ const DrawerLinkItem = ({ item, tenantID }) => {
     <Link
       to={item.path}
       className={`flex items-center ${
-        isActive ? "bg-primary/10" : "bg-slate-100"
-      } rounded w-full p-2 text-slate-700 transition duration-75 group bg-slate-200  hover:bg-slate-100  flex-row !justify-start`}
+        isActive ? "bg-primary/10" : "bg-secondary"
+        } rounded w-full p-2 text-foreground transition duration-75 group bg-muted hover:bg-secondary flex-row !justify-start`}
     >
       <item.icon
         className={`!w-5 !h-5 ${
-          isActive ? "!text-primary" : "!text-slate-700"
+          isActive ? "!text-primary" : "!text-muted-foreground"
         }`}
       />
       <span
         className={`font-semibold text-sm ml-2 ${
-          isActive ? "!text-primary" : "!text-slate-700"
+          isActive ? "!text-primary" : "!text-foreground"
         }`}
       >
         {StringUtils.capitalize(item.title)}
@@ -70,16 +70,16 @@ const DrawerSubMenuItem = ({ subItem, tenantID }) => {
     <Link
       to={subItem.path}
       className={`flex items-center ${
-        isActive ? "bg-primary/10" : "bg-slate-100"
-        } rounded mb-2 w-full p-2 text-slate-700 transition duration-75 group hover:bg-primary/10  flex-row justify-start `}
+        isActive ? "bg-primary/10" : "bg-secondary"
+        } rounded mb-2 w-full p-2 text-foreground transition duration-75 group hover:bg-primary/10  flex-row justify-start `}
     >
       <subItem.icon
         fontSize="small"
-        className={`${isActive ? "!text-primary" : "!text-slate-700"}`}
+        className={`${isActive ? "!text-primary" : "!text-muted-foreground"}`}
       />
       <span
         className={` font-semisolid text-sm ml-1 ${
-          isActive ? "!text-primary" : "!text-slate-700"
+          isActive ? "!text-primary" : "!text-foreground"
         }`}
       >
         {StringUtils.capitalize(subItem.name)}
@@ -107,12 +107,12 @@ const DrawerCollapsibleItem = ({
   return (
     <div>
       <Button
-        variant="ghost"
-        className="w-full hover:border-none border-none text-slate-900 bg-slate-200 justify-between hover:bg-slate-100 focus:outline-none  font-medium rounded text-sm px-1 py-2 text-center inline-flex items-center"
+        color="default" variant="filled"
+        className="w-full justify-between font-medium rounded px-1 py-5 text-center inline-flex items-center"
         onClick={() => setExpanded()}
       >
-        <item.icon className="!w-5 !h-5 !text-slate-600 ml-1" />
-        <span className="flex-1 ms-2 text-left font-semibold rtl:text-right whitespace-nowrap text-slate-700">
+        <item.icon className="!w-5 !h-5 !text-muted-foreground ml-1" />
+        <span className="flex-1 ms-2 text-left font-semibold rtl:text-right whitespace-nowrap text-foreground">
           {item.title}
         </span>
         {isExpanded ? (
@@ -126,10 +126,10 @@ const DrawerCollapsibleItem = ({
           <li>
             {isLoadingMetadata || isFetchingMetadata ? (
               <div role="status" className=" animate-pulse">
-                <div className="h-8 bg-gray-200 rounded    mb-2"></div>
-                <div className="h-8 bg-gray-200 rounded    mb-2"></div>
-                <div className="h-8 bg-gray-200 rounded    mb-2"></div>
-                <div className="h-8 bg-gray-200 rounded    mb-2"></div>
+                <div className="h-8 bg-surface-200 rounded    mb-2"></div>
+                <div className="h-8 bg-surface-200 rounded    mb-2"></div>
+                <div className="h-8 bg-surface-200 rounded    mb-2"></div>
+                <div className="h-8 bg-surface-200 rounded    mb-2"></div>
               </div>
             ) : (
               item.subItems.map((subItem, subIndex) => (
@@ -143,10 +143,12 @@ const DrawerCollapsibleItem = ({
             {item.addButton && (
               <Button
                 onClick={item.addButton.onClick}
-                variant="soft"
-                className="flex mt-2 flex-row items-center justify-center rounded bg-primary/10 px-3 py-1.5 text-sm text-primary hover:bg-primary/20 focus:ring-2 focus:ring-primary/50 w-full outline-none focus:outline-none"
+                color="default" variant="outlined"
+                size="middle"
+                icon={<item.addButton.icon className="!w-4 !h-4" />}
+                className="w-full"
               >
-                <item.addButton.icon className="!w-4 !h-4 !text-primary mr-1" />
+
                 {item.addButton.text}
               </Button>
             )}
@@ -192,6 +194,7 @@ export const MainDrawerList = () => {
   const _navigateToAddDatabaseSchema = () => {
     navigate(CONSTANTS.ROUTES.ADD_SCHEMA.path(tenantID));
   };
+  console.log({ databaseMetadata });
 
   // Define the drawer list items as an array of objects
   const drawerListItems = [
@@ -202,7 +205,7 @@ export const MainDrawerList = () => {
       expandedStateKey: "databaseSchema",
       subItems:
         databaseMetadata?.schemas?.map((schema) => ({
-          name: StringUtils.capitalize(schema.databaseSchemaName),
+          name: schema.databaseSchemaName,
           path: CONSTANTS.ROUTES.VIEW_SCHEMA.path(
             tenantID,
             schema.databaseSchemaName
@@ -250,21 +253,21 @@ export const MainDrawerList = () => {
   return (
     <aside
       id="logo-sidebar"
-      className=" w-full h-[calc(100vh-50px)] overflow-y-auto transition-transform bg-white  flex flex-col justify-start items-stretch gap-2 "
+      className=" w-full h-[calc(100vh-50px)] overflow-y-auto transition-transform bg-background  flex flex-col justify-start items-stretch gap-2 "
       aria-label="Sidebar"
       ref={ref}
     >
-      <div className="h-full p-2 overflow-y-auto bg-white flex flex-col justify-start items-stretch gap-2">
+      <div className="h-full p-2 overflow-y-auto bg-background flex flex-col justify-start items-stretch gap-2">
         {isLoadingTenants ? (
           <div
             role="status"
             className=" animate-pulse w-full flex flex-row justify-start items-end"
           >
-            <div className="h-10 bg-gray-200 w-10 rounded-md"></div>
+            <div className="h-10 bg-surface-200 w-10 rounded-md"></div>
             <div className="flex flex-col justify-start items-start flex-grow ms-2">
-              <div className="h-2 bg-gray-200 rounded    mb-2 w-16"></div>
-              <div className="h-2 bg-gray-200 rounded    mb-2 w-full"></div>
-              <div className="h-2 bg-gray-200 rounded    mb-0 w-full"></div>
+              <div className="h-2 bg-surface-200 rounded    mb-2 w-16"></div>
+              <div className="h-2 bg-surface-200 rounded    mb-2 w-full"></div>
+              <div className="h-2 bg-surface-200 rounded    mb-0 w-full"></div>
             </div>
           </div>
         ) : tenants && tenants.length > 0 ? (
@@ -273,10 +276,10 @@ export const MainDrawerList = () => {
             {
                 <Button
                 onClick={_handleNavigateToEditTenantPage}
-                  variant="outline"
-                className="ml-2 text-slate-900 bg-white justify-between hover:bg-slate-100 border border-slate-300 focus:ring-4 focus:outline-none focus:ring-slate-100 font-medium rounded text-sm p-2 text-center inline-flex items-center"
+                  color="default" variant="filled"
+                  className="h-full ml-2"
               >
-                  <IoSettingsOutline className="w-5 h-5 text-slate-600" />
+                  <IoSettingsOutline className="w-5 h-5 text-muted-foreground" />
                 </Button>
             }
           </div>
@@ -284,8 +287,8 @@ export const MainDrawerList = () => {
           <>
                 <Button
               onClick={_handleNavigateToAddTenantPage}
-                  variant="default"
-                  className="w-full py-1 px-2 mt-1 mb-2 text-sm item-center flex flex-row items-center justify-center font-medium text-white focus:outline-none bg-primary rounded border border-gray-200 hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-4 focus:ring-gray-100 "
+                  color="default" variant="filled"
+                  className="w-full py-1 px-2 mt-1 mb-2 text-sm item-center flex flex-row items-center justify-center font-medium"
             >
               {CONSTANTS.STRINGS.ADD_TENANT_FORM_TITLE}
               <FaPlus className="!w-4 !h-4 !text-white ml-1" />

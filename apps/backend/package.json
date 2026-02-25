@@ -29,9 +29,11 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@ai-sdk/groq": "^3.0.24",
     "@google/generative-ai": "^0.24.0",
     "@modelcontextprotocol/sdk": "^1.17.0",
     "@prisma/client": "^6.18.0",
+    "ai": "^6.0.92",
     "axios": "^1.4.0",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",

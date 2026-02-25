@@ -3,7 +3,7 @@ import { CONSTANTS } from "../../../constants";
 import { UploadOutlined } from "@ant-design/icons";
 import PropTypes from "prop-types";
 import { Typography, Upload } from "antd";
-import Button from "./button";
+import { Button } from "./button";
 
 const { Text } = Typography;
 

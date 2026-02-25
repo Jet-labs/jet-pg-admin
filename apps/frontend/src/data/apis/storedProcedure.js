@@ -4,30 +4,40 @@ import { firebaseAuth } from "../../config/firebase";
 import { CONSTANTS } from "../../constants";
 
 /**
- * Get all stored procedures for a schema (true procedures only)
+ * Helper to get authorization headers with the current user's bearer token.
+ * @returns {Promise<{authorization: string}>}
+ */
+const _getAuthHeaders = async () => {
+  const bearerToken = await firebaseAuth.currentUser.getIdToken();
+  if (!bearerToken) {
+    throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+  }
+  return { authorization: `Bearer ${bearerToken}` };
+};
+
+/**
+ * Get all stored procedures for a schema (true procedures only).
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @returns {Promise<Array>}
  */
 export const getAllStoredProceduresAPI = async ({
   tenantID,
   databaseSchemaName,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.get(url, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data.storedProcedures;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.STORED_PROCEDURE.getAllStoredProceduresAPI(tenantID, databaseSchemaName);
+    const headers = await _getAuthHeaders();
+    const response = await axios.get(url, { headers });
+    if (response.data && response.data.success === true) {
+      return response.data.storedProcedures;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -35,7 +45,12 @@ export const getAllStoredProceduresAPI = async ({
 };
 
 /**
- * Get a specific stored procedure by name
+ * Get a specific stored procedure by name.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.procedureName
+ * @returns {Promise<object>}
  */
 export const getStoredProcedureByNameAPI = async ({
   tenantID,
@@ -43,23 +58,21 @@ export const getStoredProcedureByNameAPI = async ({
   procedureName,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures/${procedureName}`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.get(url, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data.storedProcedure;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.STORED_PROCEDURE.getStoredProcedureByNameAPI(
+        tenantID,
+        databaseSchemaName,
+        procedureName
+      );
+    const headers = await _getAuthHeaders();
+    const response = await axios.get(url, { headers });
+    if (response.data && response.data.success === true) {
+      return response.data.storedProcedure;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -67,7 +80,13 @@ export const getStoredProcedureByNameAPI = async ({
 };
 
 /**
- * Execute a stored procedure (uses CALL syntax)
+ * Execute a stored procedure (uses CALL syntax).
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.procedureName
+ * @param {Array} params.args
+ * @returns {Promise<object>}
  */
 export const executeStoredProcedureAPI = async ({
   tenantID,
@@ -76,27 +95,21 @@ export const executeStoredProcedureAPI = async ({
   args = [],
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures/${procedureName}/execute`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.post(
-        url,
-        { args },
-        {
-          headers: {
-            authorization: `Bearer ${bearerToken}`,
-          },
-        }
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.STORED_PROCEDURE.executeStoredProcedureAPI(
+        tenantID,
+        databaseSchemaName,
+        procedureName
       );
-      if (response.data && response.data.success === true) {
-        return response.data.result;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+    const headers = await _getAuthHeaders();
+    const response = await axios.post(url, { args }, { headers });
+    if (response.data && response.data.success === true) {
+      return response.data.result;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -104,7 +117,17 @@ export const executeStoredProcedureAPI = async ({
 };
 
 /**
- * Create a new stored procedure
+ * Create a new stored procedure.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.procedureName
+ * @param {Array} params.parameters
+ * @param {string} params.language
+ * @param {string} params.body
+ * @param {boolean} params.securityDefiner
+ * @param {boolean} params.orReplace
+ * @returns {Promise<object>}
  */
 export const createStoredProcedureAPI = async ({
   tenantID,
@@ -117,30 +140,28 @@ export const createStoredProcedureAPI = async ({
   orReplace = false,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.post(url, {
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.STORED_PROCEDURE.createStoredProcedureAPI(tenantID, databaseSchemaName);
+    const headers = await _getAuthHeaders();
+    const response = await axios.post(
+      url,
+      {
         procedureName,
         parameters,
         language,
         body,
         securityDefiner,
         orReplace,
-      }, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+      },
+      { headers }
+    );
+    if (response.data && response.data.success === true) {
+      return response.data;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -148,7 +169,16 @@ export const createStoredProcedureAPI = async ({
 };
 
 /**
- * Update a stored procedure
+ * Update a stored procedure.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.procedureName
+ * @param {Array} params.parameters
+ * @param {string} params.language
+ * @param {string} params.body
+ * @param {boolean} params.securityDefiner
+ * @returns {Promise<object>}
  */
 export const updateStoredProcedureAPI = async ({
   tenantID,
@@ -160,28 +190,30 @@ export const updateStoredProcedureAPI = async ({
   securityDefiner = false,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures/${procedureName}`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.put(url, {
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.STORED_PROCEDURE.updateStoredProcedureAPI(
+        tenantID,
+        databaseSchemaName,
+        procedureName
+      );
+    const headers = await _getAuthHeaders();
+    const response = await axios.put(
+      url,
+      {
         parameters,
         language,
         body,
         securityDefiner,
-      }, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+      },
+      { headers }
+    );
+    if (response.data && response.data.success === true) {
+      return response.data;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -189,7 +221,14 @@ export const updateStoredProcedureAPI = async ({
 };
 
 /**
- * Delete a stored procedure
+ * Delete a stored procedure.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.procedureName
+ * @param {string} params.argumentTypes
+ * @param {boolean} params.cascade
+ * @returns {Promise<object>}
  */
 export const deleteStoredProcedureAPI = async ({
   tenantID,
@@ -199,24 +238,24 @@ export const deleteStoredProcedureAPI = async ({
   cascade = false,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures/${procedureName}`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.delete(url, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-        data: { argumentTypes, cascade },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.STORED_PROCEDURE.deleteStoredProcedureAPI(
+        tenantID,
+        databaseSchemaName,
+        procedureName
+      );
+    const headers = await _getAuthHeaders();
+    const response = await axios.delete(url, {
+      headers,
+      data: { argumentTypes, cascade },
+    });
+    if (response.data && response.data.success === true) {
+      return response.data;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;

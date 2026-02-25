@@ -58,7 +58,7 @@ export const TenantRolesList = () => {
       isFetching={isFetchingTenantRoles}
     >
       {tenantRoles?.roles ? (
-        <div className="w-2/3 sm:w-full md:w-full lg:w-2/3 flex flex-col border border-slate-200 mt-4 rounded flex-grow min-h-0 overflow-hidden justify-between items-stretch text-sm font-medium text-slate-700">
+        <div className="w-2/3 sm:w-full md:w-full lg:w-2/3 flex flex-col border border-border mt-4 rounded flex-grow min-h-0 overflow-hidden justify-between items-stretch text-sm font-medium text-foreground">
           <DataTable
             data={tenantRoles.roles || []}
             columns={columns}

@@ -1,12 +1,14 @@
+import { EyeInvisibleOutlined, EyeOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import moment from "moment";
+import { useState } from "react";
 import { FaDatabase, FaStoreAlt } from "react-icons/fa";
 import { useNavigate, useParams } from "react-router-dom";
 import { CONSTANTS } from "../../../constants";
 import { getUserTenantByIDAPI } from "../../../data/apis/tenant";
 import { TenantLogo } from "../../components/tenantComponents/tenantLogo";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 
-import { CodeBlock } from "../../components/ui/codeBlock";
 import { NoEntityUI } from "../../components/ui/noEntityUI";
 
 import rolesLogo from "../../../assets/roles_logo.png";
@@ -18,6 +20,7 @@ import { ReactQueryLoadingErrorWrapper } from "../../components/ui/reactQueryLoa
 const TenantLayoutLandingPage = () => {
   const { tenantID } = useParams();
   const navigate = useNavigate();
+  const [isUrlVisible, setIsUrlVisible] = useState(false);
 
   const {
     isLoading: isLoadingTenant,
@@ -32,14 +35,14 @@ const TenantLayoutLandingPage = () => {
   const tenantCards = [
     {
       title: "Users",
-      icon: <img src={usersLogo} alt="Users" className="w-8 h-8" />,
+      // icon: <img src={usersLogo} alt="Users" className="w-8 h-8" />,
       count: tenant?.relationships?.length || 0,
       description: "Manage tenant users and permissions",
       action: () => navigate(CONSTANTS.ROUTES.VIEW_TENANT_USERS.path(tenantID)),
     },
     {
       title: "Database Schemas",
-      icon: <img src={schemaLogo} alt="Database Schemas" className="w-8 h-8" />,
+      // icon: <img src={schemaLogo} alt="Database Schemas" className="w-8 h-8" />,
       count: tenant?.tenantDatabaseSchemasCount || 0,
       description: "View and manage database schemas",
       action: () =>
@@ -47,7 +50,7 @@ const TenantLayoutLandingPage = () => {
     },
     {
       title: "Database Tables",
-      icon: <img src={tableLogo} alt="Database Tables" className="w-8 h-8" />,
+      // icon: <img src={tableLogo} alt="Database Tables" className="w-8 h-8" />,
       count: tenant?.tenantDatabaseTablesCount || 0,
       description: "View and manage database tables",
       action: () =>
@@ -57,7 +60,7 @@ const TenantLayoutLandingPage = () => {
     },
     {
       title: "Roles",
-      icon: <img src={rolesLogo} alt="Roles" className="w-8 h-8" />,
+      // icon: <img src={rolesLogo} alt="Roles" className="w-8 h-8" />,
       count: tenant?.tenantRolesCount || 0,
       description: "Configure user roles and permissions",
       action: () => navigate(CONSTANTS.ROUTES.VIEW_TENANT_ROLES.path(tenantID)),
@@ -70,64 +73,93 @@ const TenantLayoutLandingPage = () => {
       error={tenantError}
     >
       {tenant ? (
-        <div className="bg-gray-50 h-full w-full p-2">
-          <div className="bg-white rounded border border-gray-200 p-4 mb-2">
-            <div className="flex items-center mb-4">
-              {tenant.tenantLogoURL ? (
-                <TenantLogo
-                  src={tenant.tenantLogoURL}
-                  alt="Tenant Logo"
-                  className="w-16 h-16 rounded"
-                />
-              ) : (
-                <FaStoreAlt className="w-12 h-12 text-slate-500" />
-              )}
-              <div className="ml-4">
-                <h1 className="text-xl font-bold text-slate-700">
-                  {tenant.tenantTitle}
-                </h1>
-                <p className="text-gray-500">
-                  Created {moment(tenant.createdAt).format("MMMM D, YYYY")}
-                </p>
+        <div className="bg-surface-50 h-full w-full overflow-y-auto p-4 md:p-8">
+          <div className="max-w-4xl mx-auto space-y-6">
+            {/* Header Section */}
+            <div className="flex items-center justify-between  pt-2">
+              <div className="flex items-center">
+                {tenant.tenantLogoURL ? (
+                  <TenantLogo
+                    src={tenant.tenantLogoURL}
+                    alt="Tenant Logo"
+                    className="w-16 h-16 rounded shadow-sm"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded bg-surface-100 border border-border flex items-center justify-center text-muted-foreground shadow-sm">
+                    <FaStoreAlt className="w-8 h-8" />
+                  </div>
+                )}
+                <div className="ml-5">
+                  <h1 className="text-2xl font-bold text-foreground tracking-tight">
+                    {tenant.tenantTitle}
+                  </h1>
+                  <p className="text-muted-foreground text-sm mt-1">
+                    Created {moment(tenant.createdAt).format("MMMM D, YYYY")}
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className=" pt-2 mt-2">
-              <h2 className="text-lg font-medium text-slate-700 mb-2">
-                Database Connection
-              </h2>
-              {tenant.tenantDBURL ? (
-                <CodeBlock code={tenant.tenantDBURL} />
-              ) : (
-                <div className="flex items-center mb-2">
-                  <FaDatabase className="text-slate-400 mr-2 text-xs" />
-                  <span className="text-slate-400 text-xs">
-                    {CONSTANTS.STRINGS.NO_DATABASE_URL}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+            {/* DB Connection */}
+            <Card bordered={true}>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-semibold flex items-center">
+                  <FaDatabase className="mr-2 text-primary" />
+                  Database Connection
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-2">
+                {tenant.tenantDBURL ? (
+                  <>
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-xs font-semibold text-muted-foreground mr-2">Database URL</span>
+                      <span
+                        className="text-xs text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setIsUrlVisible(prev => !prev);
+                        }}
+                      >
+                        {isUrlVisible ? <EyeInvisibleOutlined /> : <EyeOutlined />}
+                        {isUrlVisible ? "Hide" : "Show"}
+                      </span>
+                    </div>
+                    <div className="bg-surface-50 p-2 rounded border border-border text-[10px] font-mono whitespace-nowrap overflow-hidden text-ellipsis">
+                      {isUrlVisible ? tenant.tenantDBURL : "••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••"}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex items-center py-2">
+                    <span className="text-muted-foreground text-sm">
+                      {CONSTANTS.STRINGS.NO_DATABASE_URL}
+                    </span>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
-            {tenantCards.map((card, index) => (
-              <div
-                key={index}
-                className="bg-white rounded border border-gray-200 p-6 cursor-pointer hover:border-primary"
-                onClick={card.action}
-              >
-                <div className="flex justify-between items-center mb-4">
-                  {card.icon}
-                  <span className="text-2xl font-bold text-slate-700">
-                    {card.count}
-                  </span>
-                </div>
-                <h3 className="text-base font-medium text-slate-700 mb-2">
-                  {card.title}
-                </h3>
-                <p className="text-gray-600">{card.description}</p>
-              </div>
-            ))}
+            {/* Action Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {tenantCards.map((card, index) => (
+                <Card
+                  key={index}
+                  bordered={true}
+                  className="cursor-pointer hover:border-primary hover:shadow-md transition-all group"
+                  onClick={card.action}
+                >
+
+                  <CardContent className="flex flex-row justify-between items-center">
+                    <div className="flex flex-col">
+                      <CardTitle className="text-base mb-1">{card.title}</CardTitle>
+                      <CardDescription>{card.description}</CardDescription>
+                    </div>
+                    <span className="text-2xl font-bold text-foreground">
+                      {card.count}
+                    </span>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
         </div>
       ) : (

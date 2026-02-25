@@ -10,7 +10,7 @@ const Textarea = React.forwardRef(({ className, error, ...props }, ref) => {
       className={className}
       ref={ref}
       status={error ? "error" : ""}
-      size="small"
+      size="middle"
       autoSize={{ minRows: 3 }}
       {...props}
     />

@@ -1,0 +1,23 @@
+﻿
+D:\PROJECTS\PERSONAL\postgres tools\jet-pg-admin\apps\frontend\src\presentation\components\databaseFunctionComponents\databaseFunctionAdditionForm.jsx
+  15:48  error  'tenantID' is missing in props validation            react/prop-types
+  15:58  error  'databaseSchemaName' is missing in props validation  react/prop-types
+
+D:\PROJECTS\PERSONAL\postgres tools\jet-pg-admin\apps\frontend\src\presentation\components\databaseFunctionComponents\databaseFunctionUpdationForm.jsx
+   19:48  error  'tenantID' is missing in props validation                        react/prop-types
+   19:58  error  'databaseSchemaName' is missing in props validation              react/prop-types
+   19:78  error  'functionName' is missing in props validation                    react/prop-types
+  110:5   error  Definition for rule 'react-hooks/exhaustive-deps' was not found  react-hooks/exhaustive-deps
+
+D:\PROJECTS\PERSONAL\postgres tools\jet-pg-admin\apps\frontend\src\presentation\components\storedProcedureComponents\storedProcedureAdditionForm.jsx
+  15:47  error  'tenantID' is missing in props validation            react/prop-types
+  15:57  error  'databaseSchemaName' is missing in props validation  react/prop-types
+
+D:\PROJECTS\PERSONAL\postgres tools\jet-pg-admin\apps\frontend\src\presentation\components\storedProcedureComponents\storedProcedureUpdationForm.jsx
+  19:47  error  'tenantID' is missing in props validation                        react/prop-types
+  19:57  error  'databaseSchemaName' is missing in props validation              react/prop-types
+  19:77  error  'procedureName' is missing in props validation                   react/prop-types
+  98:5   error  Definition for rule 'react-hooks/exhaustive-deps' was not found  react-hooks/exhaustive-deps
+
+Γ£û 12 problems (12 errors, 0 warnings)
+

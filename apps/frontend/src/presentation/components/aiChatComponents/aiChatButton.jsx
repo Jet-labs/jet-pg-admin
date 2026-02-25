@@ -1,21 +1,18 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { FaMagic, FaUser, FaRobot, FaCode, FaImage } from "react-icons/fa";
-import { Drawer } from "../ui/drawer";
-import { Button } from "../ui/button";
-import Select from "../ui/select";
-import { Input } from "../ui/input";
-import { UserAvatar } from "../ui/userAvatar";
-import { Text } from "../ui/typography";
-import { Space } from "../ui/space";
-import { Badge } from "../ui/badge";
-import { Spinner } from "../ui/spinner";
 import { useMutation } from "@tanstack/react-query";
-import { IoClose, IoSend, } from "react-icons/io5";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { FaCode, FaImage, FaMagic, FaRobot } from "react-icons/fa";
+import { IoSend } from "react-icons/io5";
 import { useParams } from "react-router-dom";
 import logo from "../../../assets/logo.png";
 import { CONSTANTS } from "../../../constants";
 import { sendUserMessageToAIAPI } from "../../../data/apis/ai";
 import { displayError } from "../../../utils/notification";
+import { Button } from "../ui/button";
+import { Drawer } from "../ui/drawer";
+import { Input } from "../ui/input";
+import Select from "../ui/select";
+import { Space } from "../ui/space";
+import { Text } from "../ui/typography";
 import { AIChatMessageBubble } from "./aiChatMessageBubble";
 
 const { Text, Title, Paragraph } = Typography;
@@ -32,7 +29,7 @@ export const AIChatButton = () => {
     const inputRef = useRef(null);
 
     const modes = [
-        { id: 'chat', label: 'General Chat', icon: FaRobot, color: 'text-blue-600', description: 'General conversation and questions' },
+        { id: 'chat', label: 'General Chat', icon: FaRobot, color: 'text-primary', description: 'General conversation and questions' },
         { id: 'query_assist', label: 'Query Assist', icon: FaCode, color: 'text-purple-600', description: 'Get assistance for query creation' },
         { id: 'analysis', label: 'Data Analysis', icon: FaImage, color: 'text-orange-600', description: 'Data interpretation and insights' }
     ];
@@ -178,7 +175,7 @@ export const AIChatButton = () => {
                     </div>
 
                     {/* Enhanced Input Area */}
-                    <div className="p-4 bg-white border-t border-gray-200">
+                    <div className="p-4 bg-card border-t border-border">
                         <div className="max-w-4xl mx-auto">
                             {/* Mode Selection and Settings Bar */}
                             <div className="mb-3 flex items-center justify-end gap-3">
@@ -200,7 +197,7 @@ export const AIChatButton = () => {
                             </div>
 
                             {/* Main Input Container */}
-                            <div style={{ borderRadius: '8px' }} className="relative flex flex-row items-center justify-between gap-2 bg-white border border-gray-200 hover:border-gray-300 transition-colors p-2">
+                            <div style={{ borderRadius: '8px' }} className="relative flex flex-row items-center justify-between gap-2 bg-card border border-border hover:border-gray-300 transition-colors p-2">
                                 <TextArea
                                     ref={inputRef}
                                     value={input}
@@ -229,7 +226,7 @@ export const AIChatButton = () => {
                             </div>
 
                             {/* Help Text and Mode Indicator */}
-                            <div className="text-xs text-gray-500 text-center mt-2 space-y-1">
+                            <div className="text-xs text-muted-foreground text-center mt-2 space-y-1">
                                 <div className="flex items-center justify-center gap-4">
                                     <span>Press Enter to send, Shift + Enter for new line</span>
                                     {selectedMode !== 'chat' && (
@@ -256,11 +253,11 @@ export const AIChatButton = () => {
             {/* Enhanced Trigger Button */}
             <Button
                 onClick={_handleOpenAIChat}
-                type="button"
+
                 variant="default"
                 style={{ zIndex: 1000 }}
                 className="absolute bottom-4 right-4 group overflow-hidden bg-gradient-to-r from-primary via-purple-600 to-primary hover:from-primary-dark hover:via-purple-700 hover:to-primary-dark shadow-lg hover:shadow-xl transform hover:scale-105"
-                startIcon={<FaMagic className="text-sm group-hover:animate-pulse relative z-10" />}
+                icon={<FaMagic className="text-sm group-hover:animate-pulse relative z-10" />}
             >
                 <span className="relative z-10">Ask AI Assistant</span>
             </Button>

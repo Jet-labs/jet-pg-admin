@@ -42,18 +42,18 @@ export const DatabaseTableStatistics = ({
   ) : (
     <div className=" flex flex-col justify-start items-start">
       <div className="!flex !flex-row justify-start items-center">
-        <span className="!text-xl !font-bold text-slate-700">
+        <span className="!text-xl !font-bold text-foreground">
           {altTableName ? altTableName : `${databaseTableName}`}
         </span>
       </div>
       <div className="!flex !flex-row justify-start items-center">
-        <span className="!text-sm !font-normal !text-slate-500">{`Total records : ${databaseTableRowCount}`}</span>
+        <span className="!text-sm !font-normal !text-muted-foreground">{`Total records : ${databaseTableRowCount}`}</span>
           <Button
           onClick={_navigateToTableUpdate}
             variant="ghost"
             size="icon"
           >
-          <FaGear className="text-xs text-slate-500" />
+          <FaGear className="text-xs text-muted-foreground" />
           </Button>
       </div>
     </div>

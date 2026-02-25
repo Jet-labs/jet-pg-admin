@@ -62,7 +62,7 @@ export const AIChatRenderMessage = React.memo(({ message, sendApproval }) => {
                         <div className="space-y-2">
                             {Object.entries(processedJSONMessage.suggestedQuery).map(([key, value], index) => (
                                 <details key={index} className="group" open>
-                                    <summary className="flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors border border-gray-200" style={{ borderRadius: '8px' }}>
+                                    <summary className="flex items-center justify-between p-3 bg-surface-50 hover:bg-surface-100 cursor-pointer transition-colors border border-border" style={{ borderRadius: '8px' }}>
                                         <span className="font-semibold text-gray-700 capitalize">
                                             {key.replace(/([A-Z])/g, ' $1').trim()}
                                         </span>
@@ -75,7 +75,7 @@ export const AIChatRenderMessage = React.memo(({ message, sendApproval }) => {
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                         </svg>
                                     </summary>
-                                    <div className="mt-2 p-4 bg-white border border-gray-200" style={{ borderRadius: '8px' }}>
+                                    <div className="mt-2 p-4 bg-card border border-border" style={{ borderRadius: '8px' }}>
                                         {typeof value === 'string' ? (
                                             <p className="text-gray-700 leading-relaxed break-words">
                                                 {value}
@@ -84,7 +84,7 @@ export const AIChatRenderMessage = React.memo(({ message, sendApproval }) => {
                                             <ul className="space-y-2">
                                                 {value.map((item, idx) => (
                                                     <li key={idx} className="flex items-start">
-                                                        <span className="inline-block w-2 h-2 bg-blue-500 rounded-full mt-2 mr-3 flex-shrink-0"></span>
+                                                        <span className="inline-block w-2 h-2 bg-primary rounded-full mt-2 mr-3 flex-shrink-0"></span>
                                                         <span className="text-gray-700">
                                                             {typeof item === 'string' ? item : JSON.stringify(item, null, 2)}
                                                         </span>

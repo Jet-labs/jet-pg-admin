@@ -1,15 +1,23 @@
 import { Button } from "../ui/button";
+import React from "react";
+import { TenantLogo } from "./tenantLogo";
+import { useNavigate } from "react-router-dom";
+import { CONSTANTS } from "../../../constants";
+import moment from "moment";
+import { FaPlus, FaStoreAlt, FaCog } from "react-icons/fa";
+import PropTypes from "prop-types";
+import { Spinner } from "../ui/spinner";
+import { Card, CardDescription, CardTitle } from "../ui/card";
+import { EditOutlined, SettingOutlined, EllipsisOutlined, MoreOutlined, ArrowRightOutlined } from "@ant-design/icons";
 
 export const TenantStats = ({ tenants }) => {
-  TenantStats.propTypes = {
-    tenants: PropTypes.array.isRequired,
-  };
+
   const navigate = useNavigate();
 
   if (!tenants) {
     return (
       <div className="flex justify-center items-center h-full">
-        <CircularProgress size={16} className="!text-primary" />
+        <Spinner size="small" />
       </div>
     );
   }
@@ -22,16 +30,31 @@ export const TenantStats = ({ tenants }) => {
     navigate(CONSTANTS.ROUTES.ADD_TENANT.path());
   };
 
+  const cardActions = (tenant) => {
+    return [
+
+      <SettingOutlined key="setting" onClick={(e) => {
+        e.stopPropagation();
+        navigate(CONSTANTS.ROUTES.UPDATE_TENANT.path(tenant.tenantID));
+      }} />,
+      < ArrowRightOutlined key="edit" onClick={(e) => {
+        e.stopPropagation();
+        navigate(CONSTANTS.ROUTES.VIEW_TENANT.path(tenant.tenantID));
+      }} />,
+    ]
+  }
+
   return (
     <div className="w-full h-full">
-      <div className="flex justify-between items-center w-full p-3 border-b border-slate-200 ">
-        <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl ">
+      <div className="flex justify-between items-center w-full p-3 border-b border-border ">
+        <h1 className="text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl ">
           {CONSTANTS.STRINGS.TENANTS_STATS_TITLE}
         </h1>
         <Button
           onClick={handleAddTenant}
-          variant="soft"
-          startIcon={<FaPlus />}
+          type="primary"
+          size="middle"
+          icon={<FaPlus />}
         >
           {CONSTANTS.STRINGS.TENANTS_STATS_ADD_TENANT_BUTTON}
         </Button>
@@ -39,53 +62,32 @@ export const TenantStats = ({ tenants }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 p-3">
         {tenants.map((tenant) => (
-          <div
-            key={tenant.tenantID}
-            className="bg-white  rounded border border-slate-200 p-4 cursor-pointer hover:border-primary "
-            onClick={() => handleTenantClick(tenant.tenantID)}
-          >
-            <div className="flex justify-between items-center mb-4">
-              <div className="flex items-center">
-                <div className="flex-shrink-0 w-8 h-8 rounded border border-slate-300 bg-slate-100 flex justify-center items-center">
-                  {tenant.tenantLogoURL ? (
-                    <TenantLogo
-                      src={tenant.tenantLogoURL}
-                      alt="Tenant Logo"
-                      className="w-full h-full rounded"
-                    />
-                  ) : (
-                    <FaStoreAlt className="w-5 h-5 text-slate-500" />
-                  )}
-                </div>
-                <h2 className="text-base font-semibold text-slate-700 ml-2 hover:text-primary">
-                  {tenant.tenantTitle}
-                </h2>
+          <Card key={tenant.tenantID} actions={cardActions(tenant)}>
+            <div className="flex flex-row justify-start items-center w-full">
+              <div className="flex-shrink-0 w-10 h-10 mr-2 rounded  bg-surface-100 flex justify-center items-center">
+                {tenant.tenantLogoURL ? (
+                  <TenantLogo
+                    src={tenant.tenantLogoURL}
+                    alt="Tenant Logo"
+                    className="w-full h-full rounded"
+                  />
+                ) : (
+                  <FaStoreAlt className="w-5 h-5 text-muted-foreground" />
+                )}
               </div>
-              <Button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  navigate(
-                    CONSTANTS.ROUTES.UPDATE_TENANT.path(tenant.tenantID)
-                  );
-                }}
-                variant="ghost"
-                size="icon"
-                className="text-gray-500 hover:text-primary"
-              >
-                <FaCog />
-              </Button>
+              <div className="flex flex-col justify-start item-start">
+                <CardTitle >{tenant.tenantTitle}</CardTitle>
+                <CardDescription>{`Created: ${moment(tenant.createdAt).format("MMM Do YY").toLocaleString()}`}</CardDescription>
+              </div>
             </div>
+          </Card>
 
-            <div className="flex justify-between text-xs text-gray-500">
-              <span>
-                Created:{" "}
-                {moment(tenant.createdAt).format("MMM Do YY").toLocaleString()}
-              </span>
-              <span>{tenant.isDisabled ? "Disabled" : "Active"}</span>
-            </div>
-          </div>
         ))}
       </div>
     </div>
   );
+};
+
+TenantStats.propTypes = {
+  tenants: PropTypes.array.isRequired,
 };

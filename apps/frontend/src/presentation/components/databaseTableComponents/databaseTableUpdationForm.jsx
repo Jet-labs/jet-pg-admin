@@ -208,10 +208,15 @@ export const DatabaseTableUpdationForm = ({
   }, [databaseTable]);
 
   return (
-    <section className="max-w-3xl w-full ">
-      <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl  p-3">
-        {CONSTANTS.STRINGS.UPDATE_TABLE_FORM_TITLE}
-      </h1>
+    <div className="flex flex-col gap-4 w-full max-w-4xl py-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-xl font-semibold leading-tight tracking-tight text-foreground md:text-2xl">
+          {CONSTANTS.STRINGS.UPDATE_TABLE_FORM_TITLE}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Update the selected table's structure safely.
+        </p>
+      </div>
       <ReactQueryLoadingErrorWrapper
         isLoading={isLoadingDatabaseTable || isLoadingDatabaseMetadata}
         isFetching={isFetchingDatabaseTable}
@@ -220,7 +225,7 @@ export const DatabaseTableUpdationForm = ({
         error={loadDatabaseTableError}
       >
         <form
-          className="space-y-3 md:space-y-4 p-3 "
+          className="flex flex-col gap-4 w-full"
           onSubmit={tableUpdationForm.handleSubmit}
         >
           {tableUpdationForm && (
@@ -229,14 +234,16 @@ export const DatabaseTableUpdationForm = ({
               tableEditorForm={tableUpdationForm}
             />
           )}
-          <div className="w-full flex flex-row justify-end">
+          <div className="w-full flex flex-row justify-end mt-4 items-center gap-2">
             <DatabaseTableDeletionForm
               tenantID={tenantID}
               databaseSchemaName={databaseSchemaName}
               databaseTableName={databaseTableName}
             />
             <Button
-              type="submit"
+              htmlType="submit"
+              type="primary"
+              size="middle"
               loading={isAddingDatabaseTable}
               disabled={isAddingDatabaseTable}
             >
@@ -245,6 +252,6 @@ export const DatabaseTableUpdationForm = ({
           </div>
         </form>
       </ReactQueryLoadingErrorWrapper>
-    </section>
+    </div>
   );
 };

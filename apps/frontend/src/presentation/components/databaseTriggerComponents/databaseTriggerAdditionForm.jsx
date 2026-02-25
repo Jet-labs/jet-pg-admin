@@ -92,7 +92,7 @@ export const DatabaseTriggerAdditionForm = ({
 
   return (
     <section className="max-w-3xl w-full">
-      <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl  p-3">
+      <h1 className="text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl  p-3">
         {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_TITLE}
       </h1>
 
@@ -111,7 +111,7 @@ export const DatabaseTriggerAdditionForm = ({
           {/* Basic Information */}
           <div className="grid grid-cols-1 gap-4">
             <div>
-              <label className="block text-xs text-slate-500 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_TRIGGER_NAME_LABEL}
               </label>
               <Input
@@ -125,7 +125,7 @@ export const DatabaseTriggerAdditionForm = ({
               />
               {triggerAdditionForm.touched.databaseTriggerName &&
                 triggerAdditionForm.errors.databaseTriggerName && (
-                  <div className="text-red-500 text-xs">
+                <div className="text-destructive text-xs">
                     {triggerAdditionForm.errors.databaseTriggerName}
                   </div>
                 )}
@@ -135,7 +135,7 @@ export const DatabaseTriggerAdditionForm = ({
           {/* Trigger Configuration */}
           <div className="grid grid-cols-3 gap-4">
             <div className="col-span-1">
-              <label className="block text-xs text-slate-500 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_TABLE_NAME_LABEL}
               </label>
               {databaseTables && (
@@ -156,13 +156,13 @@ export const DatabaseTriggerAdditionForm = ({
 
               {triggerAdditionForm.touched.databaseTableName &&
                 triggerAdditionForm.errors.databaseTableName && (
-                  <div className="text-red-500 text-xs">
+                <div className="text-destructive text-xs">
                     {triggerAdditionForm.errors.databaseTableName}
                   </div>
                 )}
             </div>
             <div className="col-span-1">
-              <label className="block text-xs text-slate-500 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_TIMING_LABEL}
               </label>
               <Select
@@ -180,7 +180,7 @@ export const DatabaseTriggerAdditionForm = ({
               />
             </div>
             <div className="col-span-1">
-              <label className="block text-xs text-slate-500 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_FOR_EACH_LABEL}
               </label>
               <Select
@@ -199,14 +199,14 @@ export const DatabaseTriggerAdditionForm = ({
             </div>
 
             <div className="col-span-3">
-              <label className="block text-xs text-slate-500 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_EVENTS_LABEL}
               </label>
               <div className="flex w-full flex-row justify-between items-center">
                 {CONSTANTS.PG_TRIGGER_FORM_EVENT_OPTIONS.map((event) => (
                   <label
                     key={event}
-                    className="flex items-center text-sm font-medium text-slate-700 gap-1"
+                    className="flex items-center text-sm font-medium text-foreground gap-1"
                   >
                     <Checkbox
                       checked={triggerAdditionForm.values.triggerEvents.includes(
@@ -220,7 +220,7 @@ export const DatabaseTriggerAdditionForm = ({
                 ))}
               </div>
               {triggerAdditionForm.errors.triggerEvents && (
-                <div className="text-red-500 text-xs">
+                <div className="text-destructive text-xs">
                   {triggerAdditionForm.errors.triggerEvents}
                 </div>
               )}
@@ -229,7 +229,7 @@ export const DatabaseTriggerAdditionForm = ({
 
           {/* Function Reference */}
           <div>
-            <label className="block text-xs text-slate-500 mb-1">
+            <label className="block text-xs text-muted-foreground mb-1">
               {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_FUNCTION_NAME_LABEL}
             </label>
             <Input
@@ -240,7 +240,7 @@ export const DatabaseTriggerAdditionForm = ({
             />
             {triggerAdditionForm.touched.triggerFunctionName &&
               triggerAdditionForm.errors.triggerFunctionName && (
-                <div className="text-red-500 text-xs">
+              <div className="text-destructive text-xs">
                   {triggerAdditionForm.errors.triggerFunctionName}
                 </div>
               )}
@@ -249,7 +249,7 @@ export const DatabaseTriggerAdditionForm = ({
           {/* Conditional Section */}
           <div className="space-y-4 border-t pt-4">
             <div>
-              <label className="block text-xs text-slate-500 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_WHEN_CONDITION_LABEL}
               </label>
               <Textarea
@@ -264,7 +264,7 @@ export const DatabaseTriggerAdditionForm = ({
             {triggerAdditionForm.values.triggerTiming === "INSTEAD OF" && (
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-slate-500 mb-1">
+                  <label className="block text-xs text-muted-foreground mb-1">
                     {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_REF_OLD_LABEL}
                   </label>
                   <Input
@@ -275,7 +275,7 @@ export const DatabaseTriggerAdditionForm = ({
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-500 mb-1">
+                  <label className="block text-xs text-muted-foreground mb-1">
                     {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_REF_NEW_LABEL}
                   </label>
                   <Input
@@ -295,7 +295,7 @@ export const DatabaseTriggerAdditionForm = ({
                   checked={triggerAdditionForm.values.deferrable}
                   onChange={triggerAdditionForm.handleChange}
                 >
-                  <span className="text-sm font-medium text-slate-700">
+                  <span className="text-sm font-medium text-foreground">
                     {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_DEFERRABLE_LABEL}
                   </span>
                 </Checkbox>
@@ -308,7 +308,7 @@ export const DatabaseTriggerAdditionForm = ({
                   onChange={triggerAdditionForm.handleChange}
                   disabled={!triggerAdditionForm.values.deferrable}
                 >
-                  <span className="text-sm font-medium text-slate-700">
+                  <span className="text-sm font-medium text-foreground">
                     {CONSTANTS.STRINGS.ADD_TRIGGER_FORM_INITIALLY_DEFERRED_LABEL}
                   </span>
                 </Checkbox>
@@ -318,7 +318,7 @@ export const DatabaseTriggerAdditionForm = ({
 
           <div className="flex justify-end">
             <Button
-              type="submit"
+              htmlType="submit"
               loading={isAddingDatabaseTrigger}
               disabled={isAddingDatabaseTrigger}
             >

@@ -20,14 +20,16 @@ import { TenantEditor } from "./tenantEditor";
 import PropTypes from "prop-types";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
 import { TenantDeletionForm } from "./tenantDeletionForm";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { MdOutlineLockPerson } from "react-icons/md";
 import { Button } from "../ui/button";
+import { Text } from "../ui/typography";
 
 export const TenantUpdationForm = ({ tenantID }) => {
   TenantUpdationForm.propTypes = {
     tenantID: PropTypes.number.isRequired,
   };
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { saveTenantLocally } = useTenantActions();
   const [isAddTenantUserDialogOpen, setIsAddTenantUserDialogOpen] =
@@ -106,7 +108,7 @@ export const TenantUpdationForm = ({ tenantID }) => {
     setIsAddTenantUserDialogOpen(false);
   };
   return (
-    <div className="flex w-full   flex-col justify-start items-center overflow-y-auto">
+    <div className="flex w-full h-full  flex-col justify-start items-center overflow-y-auto">
 
       <ReactQueryLoadingErrorWrapper
         isLoading={isLoadingTenant}
@@ -123,15 +125,24 @@ export const TenantUpdationForm = ({ tenantID }) => {
             <div className="p-3">
               <div className="flex flex-row justify-between items-center w-full">
                 <div className="flex flex-col justify-start items-start">
-                  <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl ">
+                  <h1 className="text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl ">
                     {CONSTANTS.STRINGS.UPDATE_TENANT_FORM_TITLE}
                   </h1>
-                  <span className="text-sm font-normal  text-slate-700">
+                  <span className="text-sm font-normal  text-foreground">
                     {`Tenant id: ${tenant.tenantID}`}
                   </span>
                 </div>
+                <Button
+                  type="link"
+                  size="middle"
+                  icon={<MdOutlineLockPerson className="text-base" />}
+                  className="w-fit mt-8"
+                  onClick={() => navigate(CONSTANTS.ROUTES.VIEW_AUDIT_LOGS.path(tenantID))}
+                >
+                  {CONSTANTS.STRINGS.MAIN_DRAWER_AUDIT_LOGS_TITLE}
+                </Button>
 
-                <Link
+                {/* <Link
                   to={CONSTANTS.ROUTES.VIEW_AUDIT_LOGS.path(tenantID)}
                   key={CONSTANTS.ROUTES.VIEW_AUDIT_LOGS.path(tenantID)}
                   className={`flex items-center rounded mb-2 w-full p-2 hover:underline transition duration-75 group flex-row !justify-end text-sm font-normal`}
@@ -140,36 +151,42 @@ export const TenantUpdationForm = ({ tenantID }) => {
                   <span className={`ml-1`}>
                     {CONSTANTS.STRINGS.MAIN_DRAWER_AUDIT_LOGS_TITLE}
                   </span>
-                </Link>
+                </Link> */}
               </div>
 
               <div className="flex flex-row justify-between items-center mt-4 w-full">
                 <div className="flex flex-row justify-start items-center">
                   <div className="flex flex-col justify-start items-start">
-                    <span className="!text-slate-600 font-semibold text-sm">
+                    <Text
+                    >
                       Created by{" "}
                       {tenant.creator ? tenant.creator.email : "Deleted User"}
-                    </span>
-                    <span className="!text-slate-600 font-normal text-xs ">
+                    </Text>
+                    <Text
+                      type="secondary"
+                    >
                       {`Tenant created: ${moment(tenant.createdAt).format(
                         "MMM Do YY"
                       )}`}
-                    </span>
+                    </Text>
+
                   </div>
                 </div>
               </div>
               <form
-                className="space-y-4 md:space-y-6 mt-4"
+                className="space-y-2 md:space-y-2 mt-4"
                 onSubmit={(e) => {
                   e.preventDefault(), updateTenantForm.handleSubmit();
                 }}
               >
                 <TenantEditor tenantEditorForm={updateTenantForm} />
-                <div className="flex flex-row justify-start items-center w-full">
+                <div className="flex flex-row justify-start items-center w-full !mt-4">
                   <Button
-                    type="submit"
+                    type='primary'
+                    size='middle'
                     loading={isUpdatingTenant}
                     disabled={isUpdatingTenant}
+                    className="mr-2"
                   >
                     {CONSTANTS.STRINGS.UPDATE_TENANT_FORM_SUBMIT_BUTTON}
                   </Button>
@@ -178,8 +195,8 @@ export const TenantUpdationForm = ({ tenantID }) => {
 
                 {/* {JSON.stringify(tenant.relationships)} */}
               </form>
-              <div className="mt-6 flex flex-col justify-start items-stretch w-full">
-                <span className="!text-slate-700 text-lg font-bold w-full mb-3 mt-4">
+              <div className="mt-4 flex flex-col justify-start items-stretch w-full">
+                <span className="!text-foreground text-lg font-bold w-full mb-3">
                   {CONSTANTS.STRINGS.UPDATE_TENANT_MEMBERS_TITLE}
                 </span>
                 {tenant.relationships?.map((relationship, index) => {
@@ -188,24 +205,30 @@ export const TenantUpdationForm = ({ tenantID }) => {
                       <div className="flex flex-row justify-between items-center mb-3 w-full">
                         <div className="flex flex-row justify-start items-center">
                           <Avatar
-                            alt={relationship.tblUsers.email}
-                            src="/broken-image.jpg"
                             size={32}
-                          />
+
+                          >
+                            {relationship.tblUsers.email.charAt(0).toUpperCase()}
+                          </Avatar>
                           <div className="flex flex-col justify-start items-start ml-2">
-                            <span className="!text-slate-600 font-semibold text-sm">
+                            <Text
+
+
+                            >
                               {relationship.tblUsers.email}
-                            </span>
-                            <span className="!text-slate-600 font-normal text-xs ">
-                              {relationship.role ===
+                            </Text>
+                            <Text
+                              type="secondary"
+
+                            >{relationship.role ===
                               CONSTANTS.ROLES.PRIMARY.ADMIN.value
                                 ? `Admin from: ${moment(
-                                    relationship.createdAt
-                                  ).format("MMM Do YY")}`
+                                  relationship.createdAt
+                                ).format("MMM Do YY")}`
                                 : `Member from: ${moment(
-                                    relationship.createdAt
-                                  ).format("MMM Do YY")}`}
-                            </span>
+                                  relationship.createdAt
+                                ).format("MMM Do YY")}`}</Text>
+
                           </div>
                         </div>
                       </div>
@@ -216,11 +239,13 @@ export const TenantUpdationForm = ({ tenantID }) => {
                   );
                 })}
                 <Button
-                  type="button"
+                  color="default"
+                  variant="filled"
+                  size="middle"
                   onClick={_handleOpenAddTenantUserDialog}
-                  variant="outline"
-                  startIcon={<FiUserPlus className="text-base" />}
-                  className="w-fit mt-8 text-slate-600"
+
+                  icon={<FiUserPlus className="text-base" />}
+                  className="w-fit mt-8"
                 >
                   {CONSTANTS.STRINGS.UPDATE_TENANT_ADD_MEMBERS_BUTTON}
                 </Button>

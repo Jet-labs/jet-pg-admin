@@ -57,7 +57,7 @@ export const TenantUserAdditionForm = ({ tenantID, open, onClose }) => {
         <Button
           key="cancel"
           onClick={onClose}
-          type="button"
+
           variant="secondary"
           size="sm"
         >
@@ -82,7 +82,7 @@ export const TenantUserAdditionForm = ({ tenantID, open, onClose }) => {
         <div>
           <label
             htmlFor="tenantUserEmail"
-            className="block text-xs text-slate-500 mb-1"
+            className="block text-xs text-muted-foreground mb-1"
           >
             {
               CONSTANTS.STRINGS

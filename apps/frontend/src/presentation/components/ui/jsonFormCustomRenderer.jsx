@@ -24,6 +24,7 @@ import { Textarea } from "../ui/textarea";
 import Select from "../ui/select";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
+import { useTheme } from "../../../logic/contexts/themeContext";
 
 // (Your CustomNumberInput, CustomTextInput, CustomSelectInput, CustomGroupLayout remain the same)
 // ... (paste them here from your provided code) ...
@@ -71,7 +72,7 @@ const CustomNumberInput = (props) => {
       <Label
         htmlFor={path}
         className={`block mb-1 text-xs font-medium ${
-          errors && errors.length > 0 ? "text-destructive" : "text-slate-500"
+          errors && errors.length > 0 ? "text-destructive" : "text-muted-foreground"
         }`}
       >
         {label || description} {errors && errors.length > 0 && errors}
@@ -83,11 +84,11 @@ const CustomNumberInput = (props) => {
         type="number"
         id={path}
         name={path}
-        className={`placeholder:text-slate-400 text-sm bg-slate-50 border focus:border-slate-700 ${
+        className={`placeholder:text-muted-foreground/50 text-sm bg-secondary border focus:border-primary ${
           errors && errors.length > 0
           ? "border-destructive focus:border-destructive"
-            : "border-slate-200"
-          } text-slate-700 rounded block w-full px-2.5 py-1.5`}
+            : "border-border"
+          } text-foreground rounded block w-full px-2.5 py-1.5`}
         placeholder={
           errors && errors.length > 0
             ? errors
@@ -113,7 +114,7 @@ const CustomTextInput = (props) => {
       <Label
         htmlFor={path}
         className={`block mb-1 text-xs font-medium ${
-          errors && errors.length > 0 ? "text-destructive" : "text-slate-500"
+          errors && errors.length > 0 ? "text-destructive" : "text-muted-foreground"
         }`}
       >
         {label || description} {errors && errors.length > 0 && errors}
@@ -122,11 +123,11 @@ const CustomTextInput = (props) => {
         <Textarea
           id={path}
           name={path}
-          className={`placeholder:text-slate-400 text-sm bg-slate-50 border focus:border-slate-700 ${
+          className={`placeholder:text-muted-foreground/50 text-sm bg-secondary border focus:border-primary ${
             errors && errors.length > 0
             ? "border-destructive focus:border-destructive"
-              : "border-slate-200"
-            } text-slate-700 rounded block w-full px-2.5 py-1.5`}
+              : "border-border"
+            } text-foreground rounded block w-full px-2.5 py-1.5`}
           placeholder={
             errors && errors.length > 0
               ? errors
@@ -141,11 +142,11 @@ const CustomTextInput = (props) => {
           type={uischema?.options?.format === "password" ? "password" : "text"}
           id={path}
           name={path}
-            className={`placeholder:text-slate-400 text-sm bg-slate-50 border focus:border-slate-700 ${
+            className={`placeholder:text-muted-foreground/50 text-sm bg-secondary border focus:border-primary ${
             errors && errors.length > 0
               ? "border-destructive focus:border-destructive"
-              : "border-slate-200"
-              } text-slate-700 rounded block w-full px-2.5 py-1.5`}
+                : "border-border"
+              } text-foreground rounded block w-full px-2.5 py-1.5`}
           placeholder={
             errors && errors.length > 0
               ? errors
@@ -198,7 +199,7 @@ const CustomSelectInput = (props) => {
       <Label
         htmlFor={path}
         className={`block mb-1 text-xs font-medium ${
-          errors && errors.length > 0 ? "text-destructive" : "text-slate-500"
+          errors && errors.length > 0 ? "text-destructive" : "text-muted-foreground"
         }`}
       >
         {label || description} {errors && errors.length > 0 && errors}
@@ -225,6 +226,7 @@ const CustomCodePgsqlControl = ({
   enabled,
   uischema,
 }) => {
+  const { isDarkMode } = useTheme();
   const { databaseMetadata } = uischema.options || {};
   // build schema for autocompletion
   const tablesMap = useMemo(() => {
@@ -342,12 +344,12 @@ const CustomCodePgsqlControl = ({
       <label
         htmlFor={path}
         className={`block mb-1 text-xs font-medium ${
-          errors && errors.length > 0 ? "text-red-500" : "text-slate-500"
+          errors && errors.length > 0 ? "text-destructive" : "text-muted-foreground"
         }`}
       >
         {label || description} {errors && errors.length > 0 && errors}
       </label>
-      <div className="border border-slate-200 rounded p-1">
+      <div className="border border-border rounded p-1">
         <Editor
           height={uischema.options?.height || "200px"}
           defaultLanguage="sql"
@@ -360,7 +362,7 @@ const CustomCodePgsqlControl = ({
             fontSize: 12,
             wordWrap: "on",
           }}
-          theme="github-light"
+          theme={isDarkMode ? "vs-dark" : "github-light"}
         />
       </div>
     </div>
@@ -382,7 +384,7 @@ const CustomGroupLayout = (props) => {
       className={`custom-group-container border p-3 mt-3 rounded ${customClass}`}
     >
       {uischema.label && (
-        <h2 className="!text-sm font-semibold text-slate-800 mb-2">
+        <h2 className="!text-sm font-semibold text-foreground mb-2">
           {uischema.label}
         </h2>
       )}
@@ -434,12 +436,12 @@ const CustomKeyValueArrayRenderer = ({
   };
 
   return (
-    <div className="p-3 border border-slate-200 rounded bg-white">
-      <label className="block mb-1 text-sm font-medium text-slate-700">
+    <div className="p-3 border border-border rounded bg-background">
+      <label className="block mb-1 text-sm font-medium text-foreground">
         {label || uischema.label || "Items"}
       </label>
       {errors && errors.length > 0 && (
-        <p className="text-red-500 text-xs mb-2">{errors}</p>
+        <p className="text-destructive text-xs mb-2">{errors}</p>
       )}
 
       <div className="">
@@ -476,7 +478,7 @@ const CustomKeyValueArrayRenderer = ({
               />
             </div>
             <Button
-              type="button"
+
               onClick={() => handleRemoveItem(index)}
               variant="ghost"
               size="icon"
@@ -489,7 +491,7 @@ const CustomKeyValueArrayRenderer = ({
       </div>
 
       <Button
-        type="button"
+
         onClick={handleAddItem}
         variant="soft-primary"
         size="sm"
@@ -533,12 +535,12 @@ const CustomKeyValueTypeArrayRenderer = ({
   };
 
   return (
-    <div className="p-3 border border-slate-200 rounded bg-white">
-      <label className="block mb-1 text-sm font-medium text-slate-700">
+    <div className="p-3 border border-border rounded bg-background">
+      <label className="block mb-1 text-sm font-medium text-foreground">
         {label || uischema.label || "Items"}
       </label>
       {errors && errors.length > 0 && (
-        <p className="text-red-500 text-xs mb-2">{errors}</p>
+        <p className="text-destructive text-xs mb-2">{errors}</p>
       )}
 
       <div className="">
@@ -590,7 +592,7 @@ const CustomKeyValueTypeArrayRenderer = ({
               />
             </div>
             <Button
-              type="button"
+
               onClick={() => handleRemoveItem(index)}
               variant="ghost"
               size="icon"
@@ -603,7 +605,7 @@ const CustomKeyValueTypeArrayRenderer = ({
       </div>
 
       <Button
-        type="button"
+
         onClick={handleAddItem}
         variant="soft-primary"
         size="sm"
@@ -647,12 +649,12 @@ const CustomKeyTypeArrayRenderer = ({
   };
 
   return (
-    <div className="p-3 border mt-3 border-slate-200 rounded bg-white">
-      <label className="block mb-1 text-sm font-medium text-slate-700">
+    <div className="p-3 border mt-3 border-border rounded bg-background">
+      <label className="block mb-1 text-sm font-medium text-foreground">
         {label || uischema.label || "Items"}
       </label>
       {errors && errors.length > 0 && (
-        <p className="text-red-500 text-xs mb-2">{errors}</p>
+        <p className="text-destructive text-xs mb-2">{errors}</p>
       )}
 
       <div className="">
@@ -690,7 +692,7 @@ const CustomKeyTypeArrayRenderer = ({
             </div>
 
             <Button
-              type="button"
+
               onClick={() => handleRemoveItem(index)}
               variant="ghost"
               size="icon"
@@ -703,7 +705,7 @@ const CustomKeyTypeArrayRenderer = ({
       </div>
 
       <Button
-        type="button"
+
         onClick={handleAddItem}
         variant="soft-primary"
         size="sm"
@@ -740,7 +742,7 @@ const CustomCheckboxInput = (props) => {
         disabled={!enabled}
         onChange={onToggle}
       >
-        <span className="ml-2 text-sm font-medium text-slate-700">
+        <span className="ml-2 text-sm font-medium text-foreground">
           {label || description || uischema.label}
         </span>
       </Checkbox>
@@ -766,12 +768,12 @@ const CustomTabRenderer = (props) => {
   return (
     <div className="custom-tabs-container">
       {/* Tab Headers */}
-      <div className="flex border-slate-300">
+      <div className="flex border-border">
         {categories.map((category, index) => (
           <Button
             key={category.label || `tab-${index}`}
             onClick={() => setActiveTab(index)}
-            type="button"
+
             variant={index === activeTab ? "soft-primary" : "ghost"}
             size="sm"
             className="mr-2"
@@ -782,7 +784,7 @@ const CustomTabRenderer = (props) => {
       </div>
 
       {/* Tab Content */}
-      <div className="p-3 border mt-3 border-slate-200 rounded bg-white flex flex-col gap-2">
+      <div className="p-3 border mt-3 border-border rounded bg-background flex flex-col gap-2">
         {activeCategory?.elements.map((element, i) => (
           <JsonFormsDispatch
             key={i}
@@ -1193,13 +1195,13 @@ const CustomSuggestionInput = (props) => {
     <div className="relative mb-3">
       <label
         htmlFor={path}
-        className={`block mb-1 text-xs font-medium ${errors && errors.length > 0 ? "text-red-500" : "text-slate-500"
+        className={`block mb-1 text-xs font-medium ${errors && errors.length > 0 ? "text-destructive" : "text-muted-foreground"
           } flex justify-between items-center`}
       >
         <span>{label || description} {errors && errors.length > 0 && errors}</span>
         {suggestions && suggestions.length > 0 && (
           <Button
-            type="button"
+
             onClick={() => setIsOpen(!isOpen)}
             disabled={!enabled}
             variant="ghost"
@@ -1222,18 +1224,18 @@ const CustomSuggestionInput = (props) => {
       />
 
       {isOpen && suggestions && (
-        <div className="absolute right-0 top-6 w-48 bg-white border border-slate-200 shadow-xl rounded z-[50] max-h-40 overflow-y-auto">
-          <div className="p-2 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-            <span className="text-[10px] font-semibold text-slate-500">Pick a node</span>
-            <Button type="button" onClick={() => setIsOpen(false)} variant="ghost" size="icon">×</Button>
+        <div className="absolute right-0 top-6 w-48 bg-background border border-border shadow-xl rounded z-[50] max-h-40 overflow-y-auto">
+          <div className="p-2 border-b border-border flex justify-between items-center bg-secondary">
+            <span className="text-[10px] font-semibold text-muted-foreground">Pick a node</span>
+            <Button onClick={() => setIsOpen(false)} variant="ghost" size="icon">×</Button>
           </div>
           {suggestions.length === 0 ? (
-            <div className="px-2 py-1 text-[10px] text-slate-400 italic">No suggestions</div>
+            <div className="px-2 py-1 text-[10px] text-muted-foreground italic">No suggestions</div>
           ) : (
             suggestions.map((item, idx) => (
               <div
                 key={idx}
-                className="px-2 py-1.5 text-xs hover:bg-purple-50 cursor-pointer truncate text-slate-700 border-b border-slate-50 last:border-0"
+                className="px-2 py-1.5 text-xs hover:bg-accent cursor-pointer truncate text-foreground border-b border-border last:border-0"
                 onClick={() => handleSelect(item.value)}
               >
                 {item.label}

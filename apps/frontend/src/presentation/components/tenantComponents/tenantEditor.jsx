@@ -84,7 +84,7 @@ export const TenantEditor = ({ tenantEditorForm }) => {
             src={tenantEditorForm.values.tenantLogoURL}
             height={100}
             width={100}
-            className="!w-12 !h-12 !rounded !border-slate-300 !border mr-3"
+            className="!w-12 !h-12 !rounded !border-border !border mr-3"
           />
         ) : null}
         <LogoUpload
@@ -97,7 +97,7 @@ export const TenantEditor = ({ tenantEditorForm }) => {
       <div>
         <label
           htmlFor="tenantTitle"
-          className="block mb-1 text-sm font-medium text-slate-500"
+          className="block mb-1 text-sm font-medium text-muted-foreground"
         >
           {CONSTANTS.STRINGS.TENANT_EDITOR_FORM_NAME_FIELD_LABEL}
         </label>
@@ -105,6 +105,7 @@ export const TenantEditor = ({ tenantEditorForm }) => {
           type="text"
           name="tenantTitle"
           id="tenantTitle"
+          size="large"
           placeholder={
             CONSTANTS.STRINGS.TENANT_EDITOR_FORM_NAME_FIELD_PLACEHOLDER
           }
@@ -120,7 +121,7 @@ export const TenantEditor = ({ tenantEditorForm }) => {
           <div className="flex flex-row justify-start items-center">
             <label
               htmlFor="tenantDBURL"
-              className="block text-sm font-medium text-slate-500"
+              className="block text-sm font-medium text-muted-foreground"
             >
               {CONSTANTS.STRINGS.TENANT_EDITOR_FORM_DB_FIELD_LABEL}
             </label>
@@ -148,11 +149,10 @@ export const TenantEditor = ({ tenantEditorForm }) => {
 
           <Button
             onClick={testTenantDatabaseConnection}
-            type="button"
-            variant="ghost"
-            size="sm"
+            type="link"
+            size="middle"
             loading={isTestingTenantDatabaseConnection}
-            className="!text-primary !p-0 hover:bg-transparent"
+
           >
             {CONSTANTS.STRINGS.TENANT_EDITOR_FORM_DB_URL_TEST}
           </Button>
@@ -161,6 +161,7 @@ export const TenantEditor = ({ tenantEditorForm }) => {
           type="text"
           name="tenantDBURL"
           id="tenantDBURL"
+          size="large"
           placeholder={
             CONSTANTS.STRINGS.TENANT_EDITOR_FORM_DB_FIELD_PLACEHOLDER
           }

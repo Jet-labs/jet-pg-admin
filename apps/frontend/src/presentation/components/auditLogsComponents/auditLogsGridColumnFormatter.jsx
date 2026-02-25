@@ -51,7 +51,7 @@ export const getFormattedAuditLogColumns = () => {
                   // eslint-disable-next-line no-extra-boolean-cast
                 !!info.getValue()
                     ? "bg-green-100 text-green-800 w-full flex  flex-row justify-start items-center p-2"
-                    : "bg-red-100 text-red-800 w-full flex  flex-row justify-start items-center p-2"
+                    : "bg-destructive/10 text-red-800 w-full flex  flex-row justify-start items-center p-2"
                 }`}
               >
               {String(Boolean(info.getValue()))}
@@ -102,13 +102,13 @@ export const getFormattedAuditLogColumns = () => {
               chipStyle += " bg-green-100 text-green-800";
               break
             case "POST":
-              chipStyle += " bg-blue-100 text-blue-800";
+              chipStyle += " bg-primary/10 text-blue-800";
               break;
             case "PUT":
               chipStyle += " bg-yellow-100 text-yellow-800";
               break;
             case "DELETE":
-              chipStyle += " bg-red-100 text-red-800";
+              chipStyle += " bg-destructive/10 text-red-800";
               break;
             default:
               break;
@@ -131,7 +131,7 @@ export const getFormattedAuditLogColumns = () => {
         header: "Metadata",
         size: 500,
         cell: (info) => (
-            <div className="max-h-32 overflow-auto rounded !text-slate-700 p-2">
+            <div className="max-h-32 overflow-auto rounded !text-foreground p-2">
               <ReactJson
               src={info.getValue()}
                 theme="rjv-default"

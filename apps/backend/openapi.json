@@ -1,0 +1,131 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Jet Admin API",
+    "description": "API for Jet Admin - A PostgreSQL tables manager and admin dashboard.",
+    "version": "1.1.0",
+    "contact": {
+      "name": "Jet Labs Support",
+      "url": "https://jet-labs.github.io/jet-admin/"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8090",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "User Login",
+        "tags": ["Authentication"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login successful" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/v1/tenants": {
+      "get": {
+        "summary": "Get All Tenants",
+        "tags": ["Tenants"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "List of tenants" }
+        }
+      },
+      "post": {
+        "summary": "Create Tenant",
+        "tags": ["Tenants"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tenantTitle": { "type": "string" },
+                  "tenantDBURL": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Tenant created" }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantID}": {
+      "parameters": [
+        {
+          "name": "tenantID",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "get": {
+        "summary": "Get Tenant by ID",
+        "tags": ["Tenants"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Tenant details" }
+        }
+      },
+      "delete": {
+        "summary": "Delete Tenant",
+        "tags": ["Tenants"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Tenant deleted" }
+        }
+      }
+    },
+    "/api/v1/tenants/{tenantID}/database/metadata": {
+      "get": {
+        "summary": "Get Database Metadata",
+        "tags": ["Database"],
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Database metadata" }
+        }
+      }
+    }
+  }
+}

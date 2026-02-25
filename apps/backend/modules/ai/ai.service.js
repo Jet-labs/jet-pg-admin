@@ -1,14 +1,17 @@
-const {
-  GoogleGenerativeAI,
-  HarmCategory,
-  HarmBlockThreshold,
-} = require("@google/generative-ai");
+const { createGroq } = require("@ai-sdk/groq");
+const { generateText, streamText } = require("ai");
 const Logger = require("../../utils/logger");
 const environmentVariables = require("../../environment");
 
 const aiService = {};
-// Using Flash for speed and lower cost in the Planner phase
-const AI_MODEL = 'gemini-flash-latest'; // Fast, supports JSON mode, 1M input tokens
+
+// Initialize Groq provider
+// Use environment variable, fallback to user provided key if needed (though ideally strictly env var)
+const groq = createGroq({
+  apiKey: environmentVariables.GROQ_API_KEY || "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",
+});
+
+const AI_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct'; 
 
 /**
  * PHASE 1: THE PLANNER
@@ -16,14 +19,6 @@ const AI_MODEL = 'gemini-flash-latest'; // Fast, supports JSON mode, 1M input to
  */
 aiService.generateQueryPlan = async ({ userPrompt, schemaContext, conversationHistory = [] }) => {
   try {
-    const apiKey = environmentVariables.GEMINI_API_KEY;
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: AI_MODEL,
-      // Force JSON mode for reliability
-      generationConfig: { responseMimeType: "application/json" }
-    });
-
     const historyStr = conversationHistory.slice(-6).map(h => `User: ${h.user}\nAI: ${h.assistant}`).join("\n");
 
     const systemPrompt = `
@@ -76,9 +71,22 @@ aiService.generateQueryPlan = async ({ userPrompt, schemaContext, conversationHi
       }
     `;
 
-    const result = await model.generateContent(systemPrompt);
-    const text = result.response.candidates[0].content.parts[0].text;
-    return JSON.parse(text);
+    const { text } = await generateText({
+      model: groq(AI_MODEL),
+      system: systemPrompt,
+      prompt: "Generate the plan.", // Simple trigger
+      // mode: 'json' // Depending on model support, explicit json mode might be better
+    });
+
+    // Parse the JSON. Some models wrap in markdown ```json ... ```
+    let jsonStr = text;
+    if (jsonStr.includes("```json")) {
+      jsonStr = jsonStr.split("```json")[1].split("```")[0];
+    } else if (jsonStr.includes("```")) {
+      jsonStr = jsonStr.split("```")[1].split("```")[0];
+    }
+
+    return JSON.parse(jsonStr.trim());
 
   } catch (error) {
     Logger.log("error", { message: "aiService:generateQueryPlan:fail", error: error.message });
@@ -94,14 +102,10 @@ aiService.analyzeAndVisualize = async ({ userPrompt, dataResults, chartType }) =
   try {
     if (!dataResults || dataResults.rows.length === 0) return null;
 
-    const apiKey = environmentVariables.GEMINI_API_KEY;
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: AI_MODEL, generationConfig: { responseMimeType: "application/json" } });
-
     // We only send a sample to keep tokens low, but enough for context
     const sampleData = dataResults.rows.slice(0, 50);
 
-    const prompt = `
+    const systemPrompt = `
       You are a Data Analyst. Analyze the dataset below and provide insights AND a chart configuration.
 
       USER QUESTION: ${userPrompt}
@@ -119,7 +123,7 @@ aiService.analyzeAndVisualize = async ({ userPrompt, dataResults, chartType }) =
 
       OUTPUT JSON FORMAT:
       {
-        "insights_markdown": "### Key Findings\n\n* 📈 ...\n* ⚠️ ...",
+        "insights_markdown": "### Key Findings\\n\\n* 📈 ...\\n* ⚠️ ...",
         "chart_config": {
           "type": "${chartType || 'bar'}",
           "xAxisKey": "exact_column_name_from_data",
@@ -130,8 +134,21 @@ aiService.analyzeAndVisualize = async ({ userPrompt, dataResults, chartType }) =
       }
     `;
 
-    const result = await model.generateContent(prompt);
-    return JSON.parse(result.response.candidates[0].content.parts[0].text);
+    const { text } = await generateText({
+      model: groq(AI_MODEL),
+      system: systemPrompt,
+      prompt: "Analyze data."
+    });
+
+    // Parse the JSON. Some models wrap in markdown ```json ... ```
+    let jsonStr = text;
+    if (jsonStr.includes("```json")) {
+      jsonStr = jsonStr.split("```json")[1].split("```")[0];
+    } else if (jsonStr.includes("```")) {
+      jsonStr = jsonStr.split("```")[1].split("```")[0];
+    }
+
+    return JSON.parse(jsonStr.trim());
 
   } catch (error) {
     Logger.log("error", { message: "aiService:analyzeAndVisualize:fail", error: error.message });
@@ -146,13 +163,6 @@ aiService.analyzeAndVisualize = async ({ userPrompt, dataResults, chartType }) =
  */
 aiService.generateQueryPlanStream = async function* ({ userPrompt, schemaContext, conversationHistory = [], readOnlyMode = true }) {
   try {
-    const apiKey = environmentVariables.GEMINI_API_KEY;
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: AI_MODEL,
-      generationConfig: { responseMimeType: "application/json" }
-    });
-
     const historyStr = conversationHistory.slice(-6).map(h => `User: ${h.user}\nAI: ${h.assistant}`).join("\n");
 
     // Add read-only mode instructions if active
@@ -227,20 +237,39 @@ aiService.generateQueryPlanStream = async function* ({ userPrompt, schemaContext
       }
     `;
 
-    const result = await model.generateContentStream(systemPrompt);
-    let fullText = "";
+    const result = await streamText({
+      model: groq(AI_MODEL),
+      system: systemPrompt,
+      prompt: "Generate plan.",
+    });
 
-    for await (const chunk of result.stream) {
-      const chunkText = chunk.text();
-      if (chunkText) {
-        fullText += chunkText;
-        yield { type: 'chunk', data: chunkText };
-      }
+    let fullText = "";
+    for await (const chunk of result.textStream) {
+      fullText += chunk;
+      yield { type: 'chunk', data: chunk };
     }
 
+    Logger.log("info", { message: "aiService:generateQueryPlanStream:complete", text: fullText });
+
     // Parse the complete JSON at the end
-    const parsed = JSON.parse(fullText);
-    yield { type: 'complete', data: parsed };
+    let jsonStr = fullText;
+    if (jsonStr.includes("```json")) {
+      jsonStr = jsonStr.split("```json")[1].split("```")[0];
+    } else if (jsonStr.includes("```")) {
+      jsonStr = jsonStr.split("```")[1].split("```")[0];
+    }
+
+    try {
+      const parsed = JSON.parse(jsonStr.trim());
+      yield { type: 'complete', data: parsed };
+    } catch (e) {
+      // Fallback if parsing fails - maybe incomplete or non-json response
+      Logger.log("error", { message: "aiService:generateQueryPlanStream:parseFail", error: e.message, text: fullText });
+      // Still yield complete but with null or partial data if possible. 
+      // For now, let's rethrow or yield null to signal failure 
+      // to parse, but the user saw the stream at least.
+      throw e;
+    }
 
   } catch (error) {
     Logger.log("error", { message: "aiService:generateQueryPlanStream:fail", error: error.message });
@@ -259,16 +288,9 @@ aiService.analyzeAndVisualizeStream = async function* ({ userPrompt, dataResults
       return;
     }
 
-    const apiKey = environmentVariables.GEMINI_API_KEY;
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ 
-      model: AI_MODEL,
-      generationConfig: { responseMimeType: "application/json" } 
-    });
-
     const sampleData = dataResults.rows.slice(0, 50);
 
-    const prompt = `
+    const systemPrompt = `
       You are a Data Analyst. Analyze the dataset below and provide insights AND a chart configuration.
 
       USER QUESTION: ${userPrompt}
@@ -297,20 +319,33 @@ aiService.analyzeAndVisualizeStream = async function* ({ userPrompt, dataResults
       }
     `;
 
-    const result = await model.generateContentStream(prompt);
-    let fullText = "";
+    const result = await streamText({
+      model: groq(AI_MODEL),
+      system: systemPrompt,
+      prompt: "Analyze data."
+    });
 
-    for await (const chunk of result.stream) {
-      const chunkText = chunk.text();
-      if (chunkText) {
-        fullText += chunkText;
-        yield { type: 'chunk', data: chunkText };
-      }
+    let fullText = "";
+    for await (const chunk of result.textStream) {
+      fullText += chunk;
+      yield { type: 'chunk', data: chunk };
     }
 
     // Parse the complete JSON at the end
-    const parsed = JSON.parse(fullText);
-    yield { type: 'complete', data: parsed };
+    let jsonStr = fullText;
+    if (jsonStr.includes("```json")) {
+      jsonStr = jsonStr.split("```json")[1].split("```")[0];
+    } else if (jsonStr.includes("```")) {
+      jsonStr = jsonStr.split("```")[1].split("```")[0];
+    }
+
+    try {
+      const parsed = JSON.parse(jsonStr.trim());
+      yield { type: 'complete', data: parsed };
+    } catch (e) {
+      Logger.log("error", { message: "aiService:analyzeAndVisualizeStream:parseFail", error: e.message });
+      yield { type: 'complete', data: null }; // Fail gracefully
+    }
 
   } catch (error) {
     Logger.log("error", { message: "aiService:analyzeAndVisualizeStream:fail", error: error.message });

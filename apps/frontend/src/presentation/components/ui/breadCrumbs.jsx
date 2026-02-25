@@ -12,11 +12,8 @@ export const Breadcrumbs = () => {
 
   const items = [
     {
-      title: (
-        <Link to="/">
-          <HomeOutlined style={{ fontSize: 11 }} />
-        </Link>
-      ),
+      href: '',
+      title: 'Home',
     },
     ...segments.map((segment, index) => {
       const url = `/${segments.slice(0, index + 1).join("/")}`;
@@ -25,12 +22,12 @@ export const Breadcrumbs = () => {
         segment.length > 8 ? segment.slice(0, 8) + "..." : segment;
 
       return {
-        title: isLast ? (
-          <Text style={{ fontSize: 11 }}>{segment}</Text>
-        ) : (
+        title: isLast ?
+          segment
+          : (
             <Link
               to={url}
-              style={{ fontSize: 11 }}
+
             >
               {displayText}
             </Link>
@@ -40,8 +37,6 @@ export const Breadcrumbs = () => {
   ];
 
   return (
-    <div className="bg-slate-100 p-1 rounded mx-3">
-      <Breadcrumb items={items} style={{ fontSize: 11 }} />
-    </div>
+    <Breadcrumb items={items} />
   );
 };

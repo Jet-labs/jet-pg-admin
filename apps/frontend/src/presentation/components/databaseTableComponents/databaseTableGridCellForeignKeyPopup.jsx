@@ -79,7 +79,7 @@ export const DatabaseTableGridCellForeignKeyPopup = ({
                 to={foreignKeyReferenceLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-slate-100 p-1.5 rounded cursor-pointer hover:bg-slate-200"
+                className="bg-surface-100 p-1.5 rounded cursor-pointer hover:bg-surface-200"
             >
                 <BiLink size={14} />
             </Link>

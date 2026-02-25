@@ -180,7 +180,7 @@ databaseTableController.getDatabaseTableRows = async (req, res) => {
       nextPage:
         databaseTableRows?.length < take
           ? null
-          : Math.floor((skip + take) / take) + 1,
+          : Math.floor(((skip || 0) + take) / take) + 1,
     });
   } catch (error) {
     Logger.log("error", {
@@ -264,7 +264,6 @@ databaseTableController.databaseTableBulkRowAddition = async (req, res) => {
     const { user, dbPool } = req;
     const { databaseSchemaName, databaseTableName } = req.params;
     const { databaseTableRowData } = req.body;
-    console.log({ databaseTableRowData });
     // Validate required parameters
     if (
       !databaseSchemaName ||
@@ -334,7 +333,6 @@ databaseTableController.databaseTableBulkRowUpdate = async (req, res) => {
     const { user, dbPool } = req;
     const { databaseSchemaName, databaseTableName } = req.params;
     const { databaseTableRowData } = req.body;
-    console.log({ databaseTableRowData });
     // Validate required parameters
     if (
       !databaseSchemaName ||
@@ -395,7 +393,7 @@ databaseTableController.databaseTableBulkRowUpdate = async (req, res) => {
 };
 
 /**
- * Performs bulk row updates in a single transaction.
+ * Performs bulk row deletions in a single transaction.
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  */
@@ -461,7 +459,7 @@ databaseTableController.databaseTableBulkRowDelete = async (req, res) => {
 };
 
 /**
- * Performs bulk row updates in a single transaction.
+ * Performs bulk row data export.
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  */
@@ -550,7 +548,7 @@ databaseTableController.databaseTableBulkRowExport = async (req, res) => {
 };
 
 /**
- * Creates a new trigger.
+ * Creates a new database table.
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  */
@@ -594,7 +592,7 @@ databaseTableController.createDatabaseTable = async (req, res) => {
 };
 
 /**
- * Creates a new trigger.
+ * Updates an existing database table by name.
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  */
@@ -645,7 +643,7 @@ databaseTableController.updateDatabaseTableByName = async (req, res) => {
 };
 
 /**
- * Creates a new trigger.
+ * Deletes a database table by name.
  * @param {import("express").Request} req
  * @param {import("express").Response} res
  */

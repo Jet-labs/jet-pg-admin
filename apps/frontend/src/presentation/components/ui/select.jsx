@@ -9,7 +9,7 @@ const Select = React.forwardRef(
         className={className}
         ref={ref}
         status={error ? "error" : ""}
-        size="small"
+        size='middle'
         style={{ width: "100%", ...(props.style || {}) }}
         options={options}
         {...props}

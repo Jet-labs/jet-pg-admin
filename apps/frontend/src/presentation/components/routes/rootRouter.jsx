@@ -67,6 +67,9 @@ const ViewDatabaseViewDetailPage = lazy(() =>
 const AddDatabaseViewPage = lazy(() =>
   import("../../pages/addDatabaseViewPage")
 );
+const UpdateDatabaseViewPage = lazy(() =>
+  import("../../pages/updateDatabaseViewPage")
+);
 const ProceduresLayoutLandingPage = lazy(() =>
   import("../../pages/proceduresLayoutLandingPage")
 );
@@ -84,6 +87,12 @@ const ViewFunctionDetailPage = lazy(() =>
 );
 const AddFunctionPage = lazy(() =>
   import("../../pages/addFunctionPage")
+);
+const UpdateFunctionPage = lazy(() =>
+  import("../../pages/updateFunctionPage")
+);
+const UpdateStoredProcedurePage = lazy(() =>
+  import("../../pages/updateStoredProcedurePage")
 );
 
 const router = createBrowserRouter([
@@ -177,6 +186,10 @@ const router = createBrowserRouter([
                     path: CONSTANTS.ROUTES.VIEW_DATABASE_VIEW_BY_NAME.code,
                     element: <ViewDatabaseViewDetailPage />,
                   },
+                  {
+                    path: CONSTANTS.ROUTES.UPDATE_DATABASE_VIEW.code,
+                    element: <UpdateDatabaseViewPage />,
+                  },
                 ],
               },
               {
@@ -194,6 +207,10 @@ const router = createBrowserRouter([
                     path: CONSTANTS.ROUTES.VIEW_STORED_PROCEDURE_BY_NAME.code,
                     element: <ViewStoredProcedureDetailPage />,
                   },
+                  {
+                    path: CONSTANTS.ROUTES.EDIT_STORED_PROCEDURE.code,
+                    element: <UpdateStoredProcedurePage />,
+                  },
                 ],
               },
               {
@@ -210,6 +227,10 @@ const router = createBrowserRouter([
                   {
                     path: CONSTANTS.ROUTES.VIEW_FUNCTION_BY_NAME.code,
                     element: <ViewFunctionDetailPage />,
+                  },
+                  {
+                    path: CONSTANTS.ROUTES.UPDATE_FUNCTION.code,
+                    element: <UpdateFunctionPage />,
                   },
                 ],
               },

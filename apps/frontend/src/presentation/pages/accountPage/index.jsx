@@ -13,7 +13,7 @@ import {
 import { useGlobalUI } from "../../../logic/contexts/globalUIContext";
 import { displaySuccess } from "../../../utils/notification";
 import { AccountNotificationList } from "../../components/accountComponents/accountNotificationList";
-import Button from "../../components/ui/button";
+import { Button } from "../../components/ui/button";
 import React from "react";
 
 
@@ -50,7 +50,7 @@ const AccountPage = () => {
     <div className="flex w-full h-full flex-col justify-start items-center overflow-y-auto">
       <section className="max-w-3xl w-full">
         <div className="p-6 sm:p-8">
-          <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl ">
+          <h1 className="text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl ">
             {CONSTANTS.STRINGS.ACCOUNT_PAGE_TITLE || "Your Account"}
           </h1>
 
@@ -60,29 +60,29 @@ const AccountPage = () => {
                 role="status"
                 className="flex flex-row justify-start items-center gap-5"
               >
-                <div className="bg-slate-50 rounded-full text-slate-400">
+                <div className="bg-surface-50 rounded-full text-slate-400">
                   <FaUserCircle size={48} />
                 </div>
               </div>
               <div className="flex flex-1 flex-col justify-start items-start space-y-4">
-                <div className="h-6 bg-gray-200 rounded w-full"></div>
-                <div className="h-6 bg-gray-200 rounded  w-full"></div>
+                <div className="h-6 bg-surface-200 rounded w-full"></div>
+                <div className="h-6 bg-surface-200 rounded  w-full"></div>
               </div>
             </div>
           ) : (
             <>
               <div className="flex justify-center items-center mt-10 space-x-6 ">
                 <div className="flex flex-row justify-start items-center gap-5">
-                  <div className="bg-slate-50 rounded-full text-slate-400">
+                    <div className="bg-surface-50 rounded-full text-slate-400">
                     <FaUserCircle size={60} />
                   </div>
                 </div>
                 <div className="flex flex-1 flex-col justify-start items-start space-y-4">
-                  <div className="flex items-center text-slate-500 text-sm">
+                    <div className="flex items-center text-muted-foreground text-sm">
                     <FaEnvelope className="mr-2 text-slate-400" />
                     <span>{user?.email || "No email available"}</span>
                   </div>
-                  <div className="flex items-center text-slate-500 text-sm">
+                    <div className="flex items-center text-muted-foreground text-sm">
                     <FaCalendarAlt className="mr-2 text-slate-400" />
                     <span>
                       {user?.createdAt
@@ -94,24 +94,24 @@ const AccountPage = () => {
                   </div>
                 </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-3 mt-6 pt-5 border-t border-slate-200">
+                <div className="flex flex-col sm:flex-row gap-3 mt-6 pt-5 border-t border-border">
                   <Button
-                    type="button"
+
                   onClick={_handleResetPassword}
                     variant="outline"
                     size="sm"
-                    className="font-medium text-primary hover:bg-slate-100"
+                    className="font-medium text-primary hover:bg-surface-100"
                 >
                   <FaKey className="mr-2 opacity-70" size={14} />
                   Reset Password
                   </Button>
 
                   <Button
-                    type="button"
+
                   onClick={_handleSignOut}
                     variant="outline"
                     size="sm"
-                    className="font-medium text-slate-600 hover:bg-slate-100 border-slate-200"
+                    className="font-medium text-slate-600 hover:bg-surface-100 border-border"
                 >
                   <FaSignOutAlt className="mr-2 opacity-70" size={14} />
                   {CONSTANTS.STRINGS.ACCOUNT_PAGE_LOGOUT_BUTTON || "Sign Out"}

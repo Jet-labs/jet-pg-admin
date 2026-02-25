@@ -1,0 +1,71 @@
+---
+sidebar_position: 2
+---
+
+# Architecture Overview
+
+Jet Admin is built as a modern, decoupled web application featuring a React-based frontend and a Node.js backend. This document provides a high-level view of how the system components interact.
+
+## System Architecture
+
+Jet Admin follows a typical client-server architecture with specialized layers for data management, authentication, and visualization.
+
+```mermaid
+flowchart TD
+    %% Define styles
+    classDef client fill:#e1f5fe,stroke:#01579b,stroke-width:2px,color:#01579b
+    classDef server fill:#fff3e0,stroke:#e65100,stroke-width:2px,color:#e65100
+    classDef auth fill:#f1f8e9,stroke:#33691e,stroke-width:2px,color:#33691e
+    classDef db fill:#f3e5f5,stroke:#4a148c,stroke-width:2px,color:#4a148c
+
+    User([👤 User]) -->|HTTPS| Frontend[💻 React Frontend]
+    
+    subgraph "🔐 Security Layer"
+        Firebase[🔥 Firebase Auth]
+    end
+    
+    subgraph "⚙️ Application Layer"
+        Backend[🚀 Node.js Express Backend]
+    end
+    
+    subgraph "💾 Persistence Layer"
+        PostgreSQL[(🐘 PostgreSQL)]
+        Prisma[💎 Prisma ORM]
+    end
+
+    Frontend -->|Auth Token| Firebase
+    Frontend -->|API Requests| Backend
+    Backend -->|Verify Token| Firebase
+    Backend -->|Query| Prisma
+    Prisma -->|SQL| PostgreSQL
+
+    class Frontend client
+    class Backend server
+    class Firebase auth
+    class PostgreSQL,Prisma db
+```
+
+## Core Components
+
+### 💻 Frontend (apps/frontend)
+The frontend is built with **React** and **Vite**. It handles the user interface, data visualization (using Recharts), and real-time updates via Socket.io. It uses a domain-driven logic layer to manage state and API communication.
+
+👉 [Learn more about Frontend Architecture](./frontend-architecture)
+
+### 🚀 Backend (apps/backend)
+The backend is a **Node.js Express** application. It serves as the API gateway, managing multi-tenant sessions, role-based access control, and executing database operations. It uses **Prisma** for core data and raw **PG client** for dynamic schema operations.
+
+👉 [Learn more about Backend Architecture](./backend-architecture)
+
+### 🔐 Authentication
+Authentication is delegated to **Firebase**, ensuring secure and scalable user management. The backend validates Firebase JWT tokens to identify users and their corresponding tenant context.
+
+### 🐘 Database
+**PostgreSQL** is the primary data store. Jet Admin differentiates between its internal configuration data (users, roles, dashboards) and the user's managed databases.
+
+## Design Philosophy
+
+- **Modular Design**: Each feature is encapsulated in its own module for better maintainability.
+- **Multi-tenancy**: High-level isolation of data and configurations between different organizations.
+- **API-First**: All dashboard and management operations are exposed via a clean REST API.
+- **Developer-Centric**: Built to be easily extended with custom queries and visualizations.

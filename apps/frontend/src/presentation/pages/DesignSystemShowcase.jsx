@@ -10,7 +10,7 @@ import { Textarea } from '../components/ui/textarea';
 
 const DesignSystemShowcase = () => {
   return (
-    <div className="p-8 space-y-10 max-w-5xl mx-auto bg-slate-50 dark:bg-slate-900 min-h-screen">
+    <div className="p-8 space-y-10 max-w-5xl mx-auto bg-surface-50 dark:bg-surface-900 min-h-screen">
       <div className="space-y-4">
         <Heading size="h1">Design System Showcase</Heading>
         <Text size="lg" muted>

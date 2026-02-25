@@ -4,30 +4,37 @@ import { firebaseAuth } from "../../config/firebase";
 import { CONSTANTS } from "../../constants";
 
 /**
- * Get all functions for a schema
+ * Helper to get authorization headers with the current user's bearer token.
+ * @returns {Promise<{authorization: string}>}
  */
-export const getAllFunctionsAPI = async ({
-  tenantID,
-  databaseSchemaName,
-}) => {
+const _getAuthHeaders = async () => {
+  const bearerToken = await firebaseAuth.currentUser.getIdToken();
+  if (!bearerToken) {
+    throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+  }
+  return { authorization: `Bearer ${bearerToken}` };
+};
+
+/**
+ * Get all functions for a schema.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @returns {Promise<Array>}
+ */
+export const getAllFunctionsAPI = async ({ tenantID, databaseSchemaName }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.get(url, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data.functions;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.DATABASE_FUNCTION.getAllFunctionsAPI(tenantID, databaseSchemaName);
+    const headers = await _getAuthHeaders();
+    const response = await axios.get(url, { headers });
+    if (response.data && response.data.success === true) {
+      return response.data.functions;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -35,7 +42,12 @@ export const getAllFunctionsAPI = async ({
 };
 
 /**
- * Get a specific function by name
+ * Get a specific function by name.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.functionName
+ * @returns {Promise<object>}
  */
 export const getFunctionByNameAPI = async ({
   tenantID,
@@ -43,23 +55,21 @@ export const getFunctionByNameAPI = async ({
   functionName,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions/${functionName}`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.get(url, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data.function;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.DATABASE_FUNCTION.getFunctionByNameAPI(
+        tenantID,
+        databaseSchemaName,
+        functionName
+      );
+    const headers = await _getAuthHeaders();
+    const response = await axios.get(url, { headers });
+    if (response.data && response.data.success === true) {
+      return response.data.function;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -67,7 +77,13 @@ export const getFunctionByNameAPI = async ({
 };
 
 /**
- * Execute a function with arguments
+ * Execute a function with arguments.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.functionName
+ * @param {Array} params.args
+ * @returns {Promise<object>}
  */
 export const executeFunctionAPI = async ({
   tenantID,
@@ -76,27 +92,21 @@ export const executeFunctionAPI = async ({
   args = [],
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions/${functionName}/execute`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.post(
-        url,
-        { args },
-        {
-          headers: {
-            authorization: `Bearer ${bearerToken}`,
-          },
-        }
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.DATABASE_FUNCTION.executeFunctionAPI(
+        tenantID,
+        databaseSchemaName,
+        functionName
       );
-      if (response.data && response.data.success === true) {
-        return response.data.result;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+    const headers = await _getAuthHeaders();
+    const response = await axios.post(url, { args }, { headers });
+    if (response.data && response.data.success === true) {
+      return response.data.result;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -104,7 +114,21 @@ export const executeFunctionAPI = async ({
 };
 
 /**
- * Create a new function
+ * Create a new function.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.functionName
+ * @param {Array} params.parameters
+ * @param {string} params.returnType
+ * @param {string} params.language
+ * @param {string} params.body
+ * @param {string} params.volatility
+ * @param {boolean} params.securityDefiner
+ * @param {boolean} params.strict
+ * @param {boolean} params.orReplace
+ * @param {boolean} params.returnsSet
+ * @returns {Promise<object>}
  */
 export const createFunctionAPI = async ({
   tenantID,
@@ -121,10 +145,13 @@ export const createFunctionAPI = async ({
   returnsSet = false,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.post(url, {
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.DATABASE_FUNCTION.createFunctionAPI(tenantID, databaseSchemaName);
+    const headers = await _getAuthHeaders();
+    const response = await axios.post(
+      url,
+      {
         functionName,
         parameters,
         returnType,
@@ -135,20 +162,15 @@ export const createFunctionAPI = async ({
         strict,
         orReplace,
         returnsSet,
-      }, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+      },
+      { headers }
+    );
+    if (response.data && response.data.success === true) {
+      return response.data;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -156,7 +178,20 @@ export const createFunctionAPI = async ({
 };
 
 /**
- * Update a function
+ * Update a function.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.functionName
+ * @param {Array} params.parameters
+ * @param {string} params.returnType
+ * @param {string} params.language
+ * @param {string} params.body
+ * @param {string} params.volatility
+ * @param {boolean} params.securityDefiner
+ * @param {boolean} params.strict
+ * @param {boolean} params.returnsSet
+ * @returns {Promise<object>}
  */
 export const updateFunctionAPI = async ({
   tenantID,
@@ -172,10 +207,17 @@ export const updateFunctionAPI = async ({
   returnsSet = false,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions/${functionName}`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.put(url, {
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.DATABASE_FUNCTION.updateFunctionAPI(
+        tenantID,
+        databaseSchemaName,
+        functionName
+      );
+    const headers = await _getAuthHeaders();
+    const response = await axios.put(
+      url,
+      {
         parameters,
         returnType,
         language,
@@ -184,20 +226,15 @@ export const updateFunctionAPI = async ({
         securityDefiner,
         strict,
         returnsSet,
-      }, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+      },
+      { headers }
+    );
+    if (response.data && response.data.success === true) {
+      return response.data;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;
@@ -205,7 +242,14 @@ export const updateFunctionAPI = async ({
 };
 
 /**
- * Delete a function
+ * Delete a function.
+ * @param {object} params
+ * @param {string} params.tenantID
+ * @param {string} params.databaseSchemaName
+ * @param {string} params.functionName
+ * @param {string} params.argumentTypes
+ * @param {boolean} params.cascade
+ * @returns {Promise<object>}
  */
 export const deleteFunctionAPI = async ({
   tenantID,
@@ -215,24 +259,24 @@ export const deleteFunctionAPI = async ({
   cascade = false,
 }) => {
   try {
-    const url = `${CONSTANTS.SERVER_HOST}/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions/${functionName}`;
-    const bearerToken = await firebaseAuth.currentUser.getIdToken();
-    if (bearerToken) {
-      const response = await axios.delete(url, {
-        headers: {
-          authorization: `Bearer ${bearerToken}`,
-        },
-        data: { argumentTypes, cascade },
-      });
-      if (response.data && response.data.success === true) {
-        return response.data;
-      } else if (response.data.error) {
-        throw response.data.error;
-      } else {
-        throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
-      }
+    const url =
+      CONSTANTS.SERVER_HOST +
+      CONSTANTS.APIS.DATABASE_FUNCTION.deleteFunctionAPI(
+        tenantID,
+        databaseSchemaName,
+        functionName
+      );
+    const headers = await _getAuthHeaders();
+    const response = await axios.delete(url, {
+      headers,
+      data: { argumentTypes, cascade },
+    });
+    if (response.data && response.data.success === true) {
+      return response.data;
+    } else if (response.data.error) {
+      throw response.data.error;
     } else {
-      throw CONSTANTS.ERROR_CODES.USER_AUTH_TOKEN_NOT_FOUND;
+      throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
     }
   } catch (error) {
     throw error;

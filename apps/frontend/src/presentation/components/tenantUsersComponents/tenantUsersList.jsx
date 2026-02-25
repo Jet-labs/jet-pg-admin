@@ -77,7 +77,7 @@ export const TenantUsersList = () => {
       isFetching={isFetchingTenantUsers}
     >
       {tenantUsers?.users ? (
-        <div className="border border-slate-200 rounded mt-4 flex flex-col w-2/3 sm:w-full md:w-full lg:w-2/3 flex-grow min-h-0 overflow-hidden justify-between items-stretch text-sm font-medium">
+        <div className="border border-border rounded mt-4 flex flex-col w-2/3 sm:w-full md:w-full lg:w-2/3 flex-grow min-h-0 overflow-hidden justify-between items-stretch text-sm font-medium">
           <DataTable
             data={tenantUsers.users || []}
             columns={columns}

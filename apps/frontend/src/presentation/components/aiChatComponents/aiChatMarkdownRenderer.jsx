@@ -15,7 +15,7 @@ export const AIChatMarkdownRenderer = React.memo(({text}) => {
                     const { children, className, ...rest } = props
                     const match = /language-(\w+)/.exec(className || '')
                     return match ? (
-                        <div className="my-3 rounded-lg overflow-hidden border border-gray-200">
+                        <div className="my-3 rounded-lg overflow-hidden border border-border">
                             <SyntaxHighlighter
                                 {...rest}
                                 PreTag="div"
@@ -27,7 +27,7 @@ export const AIChatMarkdownRenderer = React.memo(({text}) => {
                             </SyntaxHighlighter>
                         </div>
                     ) : (
-                            <code {...rest} className="bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded text-sm font-mono">
+                            <code {...rest} className="bg-surface-100 text-gray-700 px-1.5 py-0.5 rounded text-sm font-mono">
                             {children}
                         </code>
                     )

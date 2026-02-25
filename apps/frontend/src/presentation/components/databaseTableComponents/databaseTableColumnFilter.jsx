@@ -1,15 +1,11 @@
 import React, { useMemo, useState, useCallback, useEffect } from "react";
 import {
-  FaTimes, // Still used for close button in header
-} from "react-icons/fa";
-import {
-  PlusOutlined,
-  DeleteOutlined,
-  GroupOutlined,
-  SortAscendingOutlined
-} from '@ant-design/icons';
+  MdClose,
+  MdAdd,
+  MdFilterList,
+  MdPlaylistAdd,
+} from "react-icons/md";
 import { CONSTANTS } from "../../../constants";
-import { PostgreSQLUtils } from "../../../utils/postgre";
 import PropTypes from "prop-types";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -17,16 +13,13 @@ import Select from "../ui/select";
 import { InputNumber } from "../ui/inputNumber";
 import { DatePicker } from "../ui/datePicker";
 import { Space } from "../ui/space";
-import { Text, Heading } from "../ui/typography";
-import { Badge } from "../ui/badge";
 import { Modal } from "../ui/modal";
-import { Drawer } from "../ui/drawer";
-import { Divider } from "../ui/divider";
+import { PostgreSQLUtils } from "../../../utils/postgre";
 import dayjs from "dayjs";
 
-
-
-// Operator definitions based on field types
+// ---------------------------------------------------------------------------
+// Operator definitions by normalized field type
+// ---------------------------------------------------------------------------
 const OPERATORS_BY_TYPE = {
   string: [
     { value: "=", label: "Equals", requiresValue: true },
@@ -95,14 +88,43 @@ const OPERATORS_BY_TYPE = {
   ],
 };
 
-// Filter Rule Component
-const FilterRule = ({
-  rule,
-  index,
-  onUpdate,
-  onRemove,
-  databaseTableColumns,
-}) => {
+// ---------------------------------------------------------------------------
+// CombinatorToggle — pill-style AND/OR switch
+// ---------------------------------------------------------------------------
+const CombinatorToggle = ({ value, onChange }) => (
+  <div className="inline-flex rounded-md border border-border overflow-hidden text-xs font-medium">
+    <button
+
+      className={`px-2.5 py-1 transition-colors ${value === "AND"
+        ? "bg-primary text-primary-foreground"
+        : "bg-background text-muted-foreground hover:bg-accent"
+        }`}
+      onClick={() => onChange("AND")}
+    >
+      {CONSTANTS.STRINGS.FILTER_MATCH_ALL}
+    </button>
+    <button
+
+      className={`px-2.5 py-1 transition-colors border-l border-border ${value === "OR"
+        ? "bg-primary text-primary-foreground"
+        : "bg-background text-muted-foreground hover:bg-accent"
+        }`}
+      onClick={() => onChange("OR")}
+    >
+      {CONSTANTS.STRINGS.FILTER_MATCH_ANY}
+    </button>
+  </div>
+);
+
+CombinatorToggle.propTypes = {
+  value: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+};
+
+// ---------------------------------------------------------------------------
+// FilterRule — single row: [Field | Operator | Value | ✕]
+// ---------------------------------------------------------------------------
+const FilterRule = ({ rule, index, onUpdate, onRemove, databaseTableColumns }) => {
   const fieldType = useMemo(() => {
     if (databaseTableColumns && rule.field) {
       return databaseTableColumns.find(
@@ -112,38 +134,47 @@ const FilterRule = ({
     return null;
   }, [databaseTableColumns, rule.field]);
 
-  const normalizedFieldType = useMemo(() => {
-    return (
-      CONSTANTS.POSTGRE_SQL_DATA_TYPES[fieldType]?.normalizedType || "string"
-    );
-  }, [fieldType]);
+  const normalizedFieldType = useMemo(
+    () =>
+      CONSTANTS.POSTGRE_SQL_DATA_TYPES[fieldType]?.normalizedType || "string",
+    [fieldType]
+  );
 
-  const availableOperators = useMemo(() => {
-    return OPERATORS_BY_TYPE[normalizedFieldType] || OPERATORS_BY_TYPE.string;
-  }, [normalizedFieldType]);
+  const availableOperators = useMemo(
+    () => OPERATORS_BY_TYPE[normalizedFieldType] || OPERATORS_BY_TYPE.string,
+    [normalizedFieldType]
+  );
 
-  const selectedOperator = useMemo(() => {
-    return availableOperators.find((op) => op.value === rule.operator);
-  }, [availableOperators, rule.operator]);
+  const selectedOperator = useMemo(
+    () => availableOperators.find((op) => op.value === rule.operator),
+    [availableOperators, rule.operator]
+  );
+
+  // Column options for Select
+  const fieldOptions = useMemo(
+    () =>
+      databaseTableColumns?.map((col) => ({
+        label: col.databaseTableColumnName,
+        value: col.databaseTableColumnName,
+      })) || [],
+    [databaseTableColumns]
+  );
+
+  const operatorOptions = useMemo(
+    () => availableOperators.map((op) => ({ label: op.label, value: op.value })),
+    [availableOperators]
+  );
 
   const handleFieldChange = (value) => {
-    onUpdate(index, {
-      ...rule,
-      field: value,
-      operator: "", // Reset operator
-      value: "",     // Reset value
-    });
+    onUpdate(index, { ...rule, field: value, operator: "", value: "" });
   };
 
   const handleOperatorChange = (value) => {
-    const operatorDef = availableOperators.find(
-      (op) => op.value === value
-    );
-
+    const opDef = availableOperators.find((op) => op.value === value);
     onUpdate(index, {
       ...rule,
       operator: value,
-      value: operatorDef?.requiresValue ? rule.value : null,
+      value: opDef?.requiresValue ? rule.value : null,
     });
   };
 
@@ -151,51 +182,64 @@ const FilterRule = ({
     onUpdate(index, { ...rule, value });
   };
 
+  // --- Value input renderer ---
   const renderValueInput = () => {
-    if (!selectedOperator?.requiresValue) return null;
+    if (!selectedOperator?.requiresValue) {
+      return (
+        <span className="text-xs text-muted-foreground italic px-2">
+          {CONSTANTS.STRINGS.FILTER_NO_VALUE_REQUIRED}
+        </span>
+      );
+    }
 
-    const commonStyle = { width: '100%' };
-
-    // Multi-value input (for IN, NOT IN)
+    // Multi-value (IN, NOT IN)
     if (selectedOperator.multiValue) {
-      // Use Antd Select with mode="tags" for multi-value input
       return (
         <Select
           mode="tags"
-          style={commonStyle}
-          placeholder="Enter values"
-          value={Array.isArray(rule.value) ? rule.value : (rule.value ? [rule.value] : [])}
+          placeholder={CONSTANTS.STRINGS.FILTER_ENTER_VALUES}
+          value={
+            Array.isArray(rule.value)
+              ? rule.value
+              : rule.value
+                ? [rule.value]
+                : []
+          }
           onChange={(values) => handleValueChange(values)}
-          tokenSeparators={[',']}
+          tokenSeparators={[","]}
+          style={{ width: "100%" }}
         />
       );
     }
 
-    // Range input (for BETWEEN)
+    // Range (BETWEEN)
     if (selectedOperator.rangeValue) {
       const [min = "", max = ""] = Array.isArray(rule.value)
         ? rule.value
         : ["", ""];
-
       const isDate = normalizedFieldType === CONSTANTS.DATA_TYPES.DATETIME;
       const isNumber = normalizedFieldType === CONSTANTS.DATA_TYPES.NUMBER;
 
       if (isDate) {
         return (
-          <Space.Compact style={commonStyle}>
+          <Space.Compact style={{ width: "100%" }}>
             <DatePicker
               showTime
               value={min ? dayjs(min) : null}
-              onChange={(date) => handleValueChange([date ? date.toISOString() : "", max])}
-              placeholder="Start Date"
-              style={{ width: '50%' }}
+              onChange={(date) =>
+                handleValueChange([date ? date.toISOString() : "", max])
+              }
+              placeholder={CONSTANTS.STRINGS.FILTER_START_DATE}
+              style={{ width: "50%" }}
             />
             <DatePicker
               showTime
               value={max ? dayjs(max) : null}
-              onChange={(date) => handleValueChange([min, date ? date.toISOString() : ""])}
-              placeholder="End Date"
-              style={{ width: '50%' }}
+              onChange={(date) =>
+                handleValueChange([min, date ? date.toISOString() : ""])
+              }
+              placeholder={CONSTANTS.STRINGS.FILTER_END_DATE}
+              style={{ width: "50%" }}
             />
           </Space.Compact>
         );
@@ -203,163 +247,134 @@ const FilterRule = ({
 
       if (isNumber) {
         return (
-          <Space.Compact style={commonStyle}>
-            <InputNumber 
-              value={min} 
+          <Space.Compact style={{ width: "100%" }}>
+            <InputNumber
+              value={min}
               onChange={(val) => handleValueChange([val, max])}
-              placeholder="Min"
-              style={{ width: '50%' }}
+              placeholder={CONSTANTS.STRINGS.FILTER_MIN}
+              style={{ width: "50%" }}
             />
             <InputNumber
               value={max}
               onChange={(val) => handleValueChange([min, val])}
-              placeholder="Max"
-              style={{ width: '50%' }}
+              placeholder={CONSTANTS.STRINGS.FILTER_MAX}
+              style={{ width: "50%" }}
             />
           </Space.Compact>
         );
       }
 
       return (
-        <Space.Compact style={commonStyle}>
+        <Space.Compact style={{ width: "100%" }}>
           <Input
             value={min}
             onChange={(e) => handleValueChange([e.target.value, max])}
-            placeholder="Min"
-            style={{ width: '50%' }}
+            placeholder={CONSTANTS.STRINGS.FILTER_MIN}
+            style={{ width: "50%" }}
           />
           <Input
             value={max}
             onChange={(e) => handleValueChange([min, e.target.value])}
-            placeholder="Max"
-            style={{ width: '50%' }}
+            placeholder={CONSTANTS.STRINGS.FILTER_MAX}
+            style={{ width: "50%" }}
           />
         </Space.Compact>
       );
     }
 
-    // Boolean input
+    // Boolean
     if (normalizedFieldType === CONSTANTS.DATA_TYPES.BOOLEAN) {
       return (
         <Select
-          style={commonStyle}
           value={rule.value === "" ? undefined : String(rule.value)}
           onChange={(val) => handleValueChange(val === "true")}
           placeholder="Select..."
-        >
-          <Option value="true">True</Option>
-          <Option value="false">False</Option>
-        </Select>
-      );
-    }
-
-    // Number input
-    if (normalizedFieldType === CONSTANTS.DATA_TYPES.NUMBER) {
-      return (
-        <InputNumber
-          style={commonStyle}
-          value={rule.value}
-          onChange={(val) => handleValueChange(val)}
-          placeholder="Enter number"
+          options={[
+            { label: "True", value: "true" },
+            { label: "False", value: "false" },
+          ]}
+          style={{ width: "100%" }}
         />
       );
     }
 
-    // DateTime input
+    // Number
+    if (normalizedFieldType === CONSTANTS.DATA_TYPES.NUMBER) {
+      return (
+        <InputNumber
+          value={rule.value}
+          onChange={(val) => handleValueChange(val)}
+          placeholder={CONSTANTS.STRINGS.FILTER_ENTER_NUMBER}
+          style={{ width: "100%" }}
+        />
+      );
+    }
+
+    // DateTime
     if (normalizedFieldType === CONSTANTS.DATA_TYPES.DATETIME) {
       return (
         <DatePicker
           showTime
-          style={commonStyle}
           value={rule.value ? dayjs(rule.value) : null}
-          onChange={(date) => handleValueChange(date ? date.toISOString() : "")}
+          onChange={(date) =>
+            handleValueChange(date ? date.toISOString() : "")
+          }
+          style={{ width: "100%" }}
         />
       );
     }
 
-    // Default text input
+    // Default: text
     return (
       <Input
-        style={commonStyle}
         value={rule.value}
         onChange={(e) => handleValueChange(e.target.value)}
-        placeholder="Enter value"
+        placeholder={CONSTANTS.STRINGS.FILTER_ENTER_VALUE}
+        style={{ width: "100%" }}
       />
     );
   };
 
   return (
-    <div className="flex flex-col gap-2 p-3 bg-gray-50 rounded border border-gray-200">
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
-        {/* Field Select */}
-        <div className="md:col-span-4">
-          <Select
-            showSearch
-            style={{ width: "100%" }}
-            placeholder="Select Field"
-            optionFilterProp="children"
-            value={rule.field || undefined}
-            onChange={handleFieldChange}
-            filterOption={(input, option) =>
-              (option?.children ?? '').toLowerCase().includes(input.toLowerCase())
-            }
-          >
-            {databaseTableColumns?.map((column) => (
-              <Option
-                key={column.databaseTableColumnName}
-                value={column.databaseTableColumnName}
-              >
-                {column.databaseTableColumnName}
-              </Option>
-            ))}
-          </Select>
-        </div>
-
-        {/* Operator Select */}
-        <div className="md:col-span-4">
-          <Select
-            style={{ width: "100%" }}
-            placeholder="Operator"
-            value={rule.operator || undefined}
-            onChange={handleOperatorChange}
-            disabled={!rule.field}
-          >
-            {availableOperators.map((op) => (
-              <Option key={op.value} value={op.value}>
-                {op.label}
-              </Option>
-            ))}
-          </Select>
-        </div>
-
-        {/* Value Input (Takes remaining space or new row if needed) */}
-        <div className="md:col-span-3">
-          {/* We handle value input separately below if big, but for simple matches we can put here? 
-                 Actually, layout is tricky. Let's make "Remove" taking small space and Value taking its own row if needed.
-                 Or let's stick to the 3-column layout if value is small.
-              */}
-          {/* Placeholder for alignment if no value needed */}
-          {!selectedOperator?.requiresValue && <span className="text-gray-400 text-sm italic">No value required</span>}
-        </div>
-
-        {/* Remove Button */}
-        <div className="md:col-span-1 flex justify-end">
-          <Button
-            danger
-            type="text"
-            icon={<DeleteOutlined />}
-            onClick={() => onRemove(index)}
-            title="Remove Rule"
-          />
-        </div>
+    <div className="flex items-start gap-2 p-2.5 bg-secondary/50 rounded-lg border border-border">
+      {/* Field */}
+      <div className="w-[30%] min-w-[120px]">
+        <Select
+          showSearch
+          placeholder={CONSTANTS.STRINGS.FILTER_SELECT_FIELD}
+          optionFilterProp="label"
+          value={rule.field || undefined}
+          onChange={handleFieldChange}
+          options={fieldOptions}
+          style={{ width: "100%" }}
+        />
       </div>
 
-      {/* Value Input Row - Rendered fully if needed */}
-      {rule.field && rule.operator && selectedOperator?.requiresValue && (
-        <div className="w-full mt-1">
-          {renderValueInput()}
-        </div>
-      )}
+      {/* Operator */}
+      <div className="w-[25%] min-w-[100px]">
+        <Select
+          placeholder={CONSTANTS.STRINGS.FILTER_SELECT_OPERATOR}
+          value={rule.operator || undefined}
+          onChange={handleOperatorChange}
+          disabled={!rule.field}
+          options={operatorOptions}
+          style={{ width: "100%" }}
+        />
+      </div>
+
+      {/* Value */}
+      <div className="flex-1 min-w-[100px]">{renderValueInput()}</div>
+
+      {/* Remove */}
+      <Button
+        onClick={() => onRemove(index)}
+        variant="ghost"
+        size="sm"
+        className="!px-1.5 text-muted-foreground hover:text-destructive flex-shrink-0"
+        title="Remove rule"
+      >
+        <MdClose className="w-4 h-4" />
+      </Button>
     </div>
   );
 };
@@ -372,7 +387,9 @@ FilterRule.propTypes = {
   databaseTableColumns: PropTypes.array.isRequired,
 };
 
-// Filter Group Component (supports nesting)
+// ---------------------------------------------------------------------------
+// FilterGroup — supports nesting with left-border visual
+// ---------------------------------------------------------------------------
 const FilterGroup = ({
   group,
   groupIndex,
@@ -421,46 +438,44 @@ const FilterGroup = ({
 
   return (
     <div
-      className={`space-y-3 ${!isRoot ? "p-3 bg-blue-50 rounded border border-blue-200 ml-4" : ""}`}
+      className={`space-y-2.5 ${!isRoot
+        ? "pl-4 ml-2 border-l-2 border-primary/30 py-2"
+        : ""
+        }`}
     >
-      {/* Group Header */}
+      {/* Group header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          {!isRoot && <GroupOutlined className="text-blue-500" />}
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">
-              {isRoot ? "Match" : ""}
-            </span>
-            <Select
-              value={group.combinator}
-              onChange={handleCombinatorChange}
-              style={{ width: 80 }}
-              size="small"
-              variant="filled"
-            >
-              <Option value="AND">ALL</Option>
-              <Option value="OR">ANY</Option>
-            </Select>
-            <span className="text-sm text-gray-600">
-              of the following:
-            </span>
-          </div>
+          {!isRoot && (
+            <MdFilterList className="w-4 h-4 text-primary/60" />
+          )}
+          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+            {isRoot ? "Match" : "Group"}
+          </span>
+          <CombinatorToggle
+            value={group.combinator}
+            onChange={handleCombinatorChange}
+          />
+          <span className="text-xs text-muted-foreground">
+            {CONSTANTS.STRINGS.FILTER_MATCH_LABEL}
+          </span>
         </div>
         {!isRoot && (
           <Button
-            danger
-            type="text"
-            size="small"
-            icon={<DeleteOutlined />}
             onClick={() => onRemove(groupIndex)}
-          />
+            variant="ghost"
+            size="sm"
+            className="!px-1.5 text-muted-foreground hover:text-destructive"
+            title="Remove group"
+          >
+            <MdClose className="w-4 h-4" />
+          </Button>
         )}
       </div>
 
-      {/* Rules and Nested Groups */}
+      {/* Rules and nested groups */}
       <div className="space-y-2">
         {(group.rules || []).map((rule, index) => {
-          // Check if it's a nested group
           if (rule.combinator !== undefined) {
             return (
               <FilterGroup
@@ -474,7 +489,6 @@ const FilterGroup = ({
               />
             );
           }
-          // It's a regular rule
           return (
             <FilterRule
               key={index}
@@ -488,23 +502,23 @@ const FilterGroup = ({
         })}
       </div>
 
-      {/* Add Rule/Group Buttons */}
-      <div className="flex gap-2 mt-2">
+      {/* Add buttons */}
+      <div className="flex gap-2 pt-1">
         <Button
-          type="dashed"
           onClick={handleAddRule}
-          icon={<PlusOutlined />}
-          size="small"
+          variant="outline"
+          size="sm"
+          icon={<MdAdd className="w-4 h-4" />}
         >
-          Add Rule
+          {CONSTANTS.STRINGS.FILTER_ADD_RULE}
         </Button>
         <Button
-          type="dashed"
           onClick={handleAddGroup}
-          icon={<GroupOutlined />}
-          size="small"
+          variant="outline"
+          size="sm"
+          icon={<MdPlaylistAdd className="w-4 h-4" />}
         >
-          Add Group
+          {CONSTANTS.STRINGS.FILTER_ADD_GROUP}
         </Button>
       </div>
     </div>
@@ -520,7 +534,9 @@ FilterGroup.propTypes = {
   isRoot: PropTypes.bool,
 };
 
-// Main Filter Component
+// ---------------------------------------------------------------------------
+// Main Filter Component (Modal)
+// ---------------------------------------------------------------------------
 export const DatabaseTableColumnFilter = ({
   setDatabaseTableColumnFilters,
   databaseTableColumnFilters,
@@ -528,8 +544,7 @@ export const DatabaseTableColumnFilter = ({
   handleCloseDatabaseTableColumnFiltersMenu,
   databaseTableColumns,
 }) => {
-  // Convert flat filter array to nested structure
-
+  // Convert flat filter array → nested tree structure
   const convertFlatToNested = useCallback((flatFilters, defaultCombinator) => {
     if (!flatFilters || flatFilters.length === 0) {
       return {
@@ -538,33 +553,24 @@ export const DatabaseTableColumnFilter = ({
       };
     }
     const stack = [
-      {
-        combinator: defaultCombinator || "AND",
-        rules: [],
-      },
+      { combinator: defaultCombinator || "AND", rules: [] },
     ];
     let currentLevel = stack[0];
+
     flatFilters.forEach((filter) => {
       if (filter.groupStart) {
-        // Start new nested group
-        const newGroup = {
-          combinator: "AND",
-          rules: [],
-        };
+        const newGroup = { combinator: "AND", rules: [] };
         currentLevel.rules.push(newGroup);
         stack.push(newGroup);
         currentLevel = newGroup;
       } else if (filter.groupEnd) {
-        // Close current group
         if (stack.length > 1) {
           stack.pop();
           currentLevel = stack[stack.length - 1];
         }
       } else if (filter.combinator) {
-        // Set combinator for current level
         currentLevel.combinator = filter.combinator;
       } else if (filter.field) {
-        // Add regular filter rule
         currentLevel.rules.push({
           field: filter.field,
           operator: filter.operator,
@@ -573,26 +579,21 @@ export const DatabaseTableColumnFilter = ({
         });
       }
     });
-    // If root has no rules, add an empty one
+
     if (stack[0].rules.length === 0) {
       stack[0].rules.push({ field: "", operator: "", value: "" });
     }
     return stack[0];
   }, []);
-  // Initialize filter structure with nested support
+
   const [filterStructure, setFilterStructure] = useState(() =>
-    convertFlatToNested(
-      databaseTableColumnFilters
-    )
+    convertFlatToNested(databaseTableColumnFilters)
   );
-  // Update filter structure when props change
+
+  // Re-sync when modal opens
   useEffect(() => {
     if (isDatabaseTableColumnFiltersMenuOpen) {
-      setFilterStructure(
-        convertFlatToNested(
-          databaseTableColumnFilters
-        )
-      );
+      setFilterStructure(convertFlatToNested(databaseTableColumnFilters));
     }
   }, [
     isDatabaseTableColumnFiltersMenuOpen,
@@ -600,18 +601,18 @@ export const DatabaseTableColumnFilter = ({
     convertFlatToNested,
   ]);
 
-  const handleUpdateGroup = useCallback((groupIndex, updatedGroup) => {
+  const handleUpdateGroup = useCallback((_groupIndex, updatedGroup) => {
     setFilterStructure(updatedGroup);
   }, []);
 
   const handleRemoveGroup = useCallback(() => {
-    // Root group cannot be removed, only reset
     setFilterStructure({
       combinator: "AND",
       rules: [{ field: "", operator: "", value: "" }],
     });
   }, []);
 
+  // --- Validation ---
   const validateRule = (rule) => {
     if (!rule.field || !rule.operator) return false;
 
@@ -641,22 +642,19 @@ export const DatabaseTableColumnFilter = ({
 
   const validateFilterStructure = (structure) => {
     if (!structure.rules || structure.rules.length === 0) return false;
-
     return structure.rules.every((rule) => {
       if (rule.combinator !== undefined && rule.rules !== undefined) {
-        // It's a nested group
         return validateFilterStructure(rule);
       }
-      // It's a rule
       return validateRule(rule);
     });
   };
 
+  // --- Value processing ---
   const processFilterValue = (rule) => {
     const fieldType = databaseTableColumns.find(
       (col) => col.databaseTableColumnName === rule.field
     )?.databaseTableColumnType;
-
     const jsType = CONSTANTS.POSTGRE_SQL_DATA_TYPES[fieldType]?.js_type;
 
     if (Array.isArray(rule.value)) {
@@ -667,21 +665,18 @@ export const DatabaseTableColumnFilter = ({
         })
       );
     }
-
     return PostgreSQLUtils.processFilterValueAccordingToFieldType({
       type: jsType,
       value: rule.value,
     });
   };
 
+  // --- Convert tree → flat array for parent ---
   const convertToFilterArray = (structure) => {
     const filters = [];
-
     const processGroup = (group, parentCombinator = null) => {
-      //   console.log("processGroup", group, parentCombinator);
       group.rules.forEach((rule, index) => {
         if (rule.combinator !== undefined && rule.rules !== undefined) {
-          // Nested group
           if (index > 0 || parentCombinator) {
             filters.push({ combinator: group.combinator });
           }
@@ -689,7 +684,6 @@ export const DatabaseTableColumnFilter = ({
           processGroup(rule, group.combinator);
           filters.push({ groupEnd: true });
         } else {
-          // Regular rule
           if (index > 0) {
             filters.push({ combinator: group.combinator });
           } else if (parentCombinator) {
@@ -709,7 +703,6 @@ export const DatabaseTableColumnFilter = ({
         }
       });
     };
-
     processGroup(structure);
     return filters;
   };
@@ -734,46 +727,60 @@ export const DatabaseTableColumnFilter = ({
     [filterStructure]
   );
 
-  //   if (!isDatabaseTableColumnFiltersMenuOpen) return null; // Modal controls visibility
-
-  // Using Ant Design Modal for the popup
   return (
     <Modal
       title={
-        <div className="flex flex-col">
-          <Heading level={4} style={{ margin: 0 }}>Advanced Filters</Heading>
-          <Text type="secondary" style={{ fontSize: '13px', fontWeight: 'normal' }}>Create complex filter conditions with groups and nested logic</Text>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-base font-semibold">
+            {CONSTANTS.STRINGS.FILTER_MODAL_TITLE}
+          </span>
+          <span className="text-xs font-normal text-muted-foreground">
+            {CONSTANTS.STRINGS.FILTER_MODAL_SUBTITLE}
+          </span>
         </div>
-        }
+      }
       open={isDatabaseTableColumnFiltersMenuOpen}
       onCancel={handleCloseDatabaseTableColumnFiltersMenu}
       width={800}
       footer={[
-        <Button key="clear" onClick={handleClearAll}>
-          Clear All
+        <Button
+          key="clear"
+          onClick={handleClearAll}
+          variant="ghost"
+          size="sm"
+        >
+          {CONSTANTS.STRINGS.FILTER_CLEAR_ALL}
         </Button>,
-        <Button key="cancel" onClick={handleCloseDatabaseTableColumnFiltersMenu}>
-          Cancel
+        <Button
+          key="cancel"
+          onClick={handleCloseDatabaseTableColumnFiltersMenu}
+          variant="outline"
+          size="sm"
+        >
+          {CONSTANTS.STRINGS.FILTER_CANCEL}
         </Button>,
         <Button
           key="apply"
-          type="primary"
           onClick={handleApplyFilters}
           disabled={!isValid}
+          variant="primary"
+          size="sm"
         >
-          Apply Filters
-        </Button>
+          {CONSTANTS.STRINGS.FILTER_APPLY}
+        </Button>,
       ]}
-      styles={{ body: { padding: '24px', maxHeight: '70vh', overflowY: 'auto' } }}
+      styles={{
+        body: { overflowY: "auto" },
+      }}
       destroyOnClose
     >
       <FilterGroup
-            group={filterStructure}
-            groupIndex={0}
-            onUpdate={handleUpdateGroup}
-            onRemove={handleRemoveGroup}
-            databaseTableColumns={databaseTableColumns}
-            isRoot={true}
+        group={filterStructure}
+        groupIndex={0}
+        onUpdate={handleUpdateGroup}
+        onRemove={handleRemoveGroup}
+        databaseTableColumns={databaseTableColumns}
+        isRoot={true}
       />
     </Modal>
   );

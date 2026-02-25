@@ -1,26 +1,35 @@
-import { githubLight } from "@uiw/codemirror-theme-github";
-import CodeMirror from "@uiw/react-codemirror";
-import React from "react";
 import PropTypes from "prop-types";
+import React from "react";
+import { CodeEditorField } from "../ui/codeEditorField";
 
 export const QueryResponseRAWTab = ({ data }) => {
-    QueryResponseRAWTab.propTypes = {
-        data: PropTypes.object,
-    };
+    // Format data for display
+    const formattedData = React.useMemo(() => {
+        if (typeof data === 'object') {
+            try {
+                return JSON.stringify(data, null, 2);
+            } catch (e) {
+                return String(data);
+            }
+        }
+        return String(data);
+    }, [data]);
+
     return (
-        <div className="w-100 flex-grow h-full overflow-y-auto ">
-            <CodeMirror
-                value={JSON.stringify(data, null, 2)}
-                // height="400px"
-                theme={githubLight}
-                style={{
-                    width: "100%",
-                    borderWidth: 0,
-                    borderBottomWidth: 1,
-                    outline: "none",
-                }}
-                className="border-slate-300 focus:border-slate-300 focus:outline-slate-300 flex-grow non-focusable-code-editor !h-full"
+        <div className="w-full h-full">
+            <CodeEditorField
+                code={formattedData}
+                language="json" // Default to JSON highlighting as most raw data is object-like
+                readOnly={true}
+                height="100%"
+                outlined={false}
+                rounded={false}
+                className="h-full w-full"
             />
         </div>
     );
+};
+
+QueryResponseRAWTab.propTypes = {
+    data: PropTypes.oneOfType([PropTypes.object, PropTypes.array, PropTypes.string]),
 };

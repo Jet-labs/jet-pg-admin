@@ -10,7 +10,7 @@ import {
   useAuthState,
 } from "../../../logic/contexts/authContext";
 import { formValidations } from "../../../utils/formValidation";
-import Button from "../../components/ui/button";
+import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 const SignInPage = () => {
@@ -36,19 +36,19 @@ const SignInPage = () => {
   }, [firebaseUserState]);
 
   return (
-    <div className="bg-slate-50 flex h-screen w-screen flex-col justify-center items-center overflow-hidden">
+    <div className="bg-surface-50 flex h-screen w-screen flex-col justify-center items-center overflow-hidden">
       <section className=" md:w-2/3 sm:w-full w-full">
         <div className="flex flex-col items-center justify-center px-6 py-8 mx-auto md:h-screen lg:py-0">
           <div className="flex flex-row justify-center items-center mb-6">
             <img className=" w-8 h-8 mr-2  " src={logo} alt="logo" />
-            <span className="self-center text-2xl font-bold whitespace-nowrap text-slate-700 aldrich-logo">
+            <span className="self-center text-2xl font-bold whitespace-nowrap text-foreground aldrich-logo">
               {CONSTANTS.APP_NAME}
             </span>
           </div>
 
-          <div className="w-full bg-white rounded shadow  md:mt-0 sm:max-w-md xl:p-0">
+          <div className="w-full bg-card rounded shadow  md:mt-0 sm:max-w-md xl:p-0">
             <div className="p-5">
-              <h1 className="text-xl font-semibold text-slate-700 mb-3">
+              <h1 className="text-xl font-semibold text-foreground mb-3">
                 {CONSTANTS.STRINGS.SIGN_IN_FORM_TITLE}
               </h1>
               <form
@@ -56,14 +56,14 @@ const SignInPage = () => {
                 onSubmit={emailSignInForm.handleSubmit}
               >
                 <div>
-                  <Label htmlFor="email" className="mb-1 text-slate-500">
+                  <Label htmlFor="email" className="mb-1 text-muted-foreground">
                     {CONSTANTS.STRINGS.SIGN_IN_FORM_EMAIL_FIELD_LABEL}
                   </Label>
                   <Input
                     type="email"
                     name="email"
                     id="email"
-                    className="bg-slate-50 border-slate-300 text-slate-700 focus-visible:ring-slate-400"
+                    className="bg-surface-50 border-border text-foreground focus-visible:ring-slate-400"
                     placeholder={
                       CONSTANTS.STRINGS.SIGN_IN_FORM_EMAIL_FIELD_PLACEHOLDER
                     }
@@ -74,14 +74,14 @@ const SignInPage = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="password" className="mb-1 text-slate-500">
+                  <Label htmlFor="password" className="mb-1 text-muted-foreground">
                     {CONSTANTS.STRINGS.SIGN_IN_FORM_PASSWORD_FIELD_LABEL}
                   </Label>
                   <Input
                     type="password"
                     name="password"
                     id="password"
-                    className="bg-slate-50 border-slate-300 text-slate-700 focus-visible:ring-slate-400"
+                    className="bg-surface-50 border-border text-foreground focus-visible:ring-slate-400"
                     required={true}
                     onChange={emailSignInForm.handleChange}
                     onBlur={emailSignInForm.handleBlur}
@@ -94,18 +94,18 @@ const SignInPage = () => {
                   </div>
                 ) : (
                     <Button
-                    type="submit"
+                      htmlType="submit"
                       className="w-full"
                       size="sm"
                   >
                     {CONSTANTS.STRINGS.SIGN_IN_FORM_SUBMIT_BUTTON}
                     </Button>
                 )}
-                <div className="py-3 flex items-center text-sm text-slate-400 before:flex-1 before:border-t before:border-gray-200 before:me-6 after:flex-1 after:border-t after:border-gray-200 after:ms-6">
+                <div className="py-3 flex items-center text-sm text-slate-400 before:flex-1 before:border-t before:border-border before:me-6 after:flex-1 after:border-t after:border-border after:ms-6">
                   Or
                 </div>
                 <Button
-                  type="button"
+
                   onClick={googleSignIn}
                   className="w-full bg-[#4285F4] hover:bg-[#4285F4]/90 text-white"
                   variant="default" // Using default but overriding color
@@ -128,7 +128,7 @@ const SignInPage = () => {
 
                 {signInState && signInState.error && (
                   <div
-                    className="p-4 mb-4 text-sm text-red-800 rounded bg-red-50"
+                    className="p-4 mb-4 text-sm text-red-800 rounded bg-destructive/10"
                     role="alert"
                   >
                     <span className="font-medium">Sign in error!</span>
@@ -137,7 +137,7 @@ const SignInPage = () => {
                   </div>
                 )}
 
-                <p className="text-sm font-light text-slate-500 ">
+                <p className="text-sm font-light text-muted-foreground ">
                   {CONSTANTS.STRINGS.SIGN_IN_FORM_TO_SIGN_UP_MESSAGE}
                   <Link
                     to={CONSTANTS.ROUTES.SIGN_UP.path()}

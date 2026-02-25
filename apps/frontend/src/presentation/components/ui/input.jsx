@@ -9,7 +9,7 @@ const Input = React.forwardRef(({ className, type, error, ...props }, ref) => {
       className={className}
       ref={ref}
       status={error ? "error" : ""}
-      size="small"
+      size="middle"
       {...props}
     />
   );

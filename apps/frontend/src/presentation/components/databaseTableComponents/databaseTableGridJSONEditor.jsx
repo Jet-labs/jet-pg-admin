@@ -56,7 +56,7 @@ export const DatabaseTableGridJSONEditor = ({
         <Button
           key="cancel"
           onClick={handleClose}
-          type="button"
+
           variant="secondary"
           size="sm"
         >
@@ -66,7 +66,7 @@ export const DatabaseTableGridJSONEditor = ({
           <Button
             key="save"
             onClick={handleSave}
-            type="button"
+
             size="sm"
           >
             {CONSTANTS.STRINGS.DATAGRID_JSON_POPUP_SAVE_BUTTON}

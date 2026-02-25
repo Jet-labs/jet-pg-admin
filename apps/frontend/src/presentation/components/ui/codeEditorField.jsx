@@ -1,10 +1,12 @@
-import React from "react"; // useEffect, useMemo, useRef are not strictly needed for this basic version
+import React, { useEffect } from "react";
 import Editor from "@monaco-editor/react";
-// import GithubLight from 'monaco-themes/themes/GitHub Light.json';
-import PropTypes from "prop-types"; // Keep PropTypes
+import { GitHubLight, GitHubDark } from "./monacoThemes";
+import PropTypes from "prop-types";
+import { useTheme } from "../../../logic/contexts/themeContext";
 
-// Define the name we'll use for the GitHub Light theme in Monaco
+// Define the name we'll use for the themes in Monaco
 const GITHUB_LIGHT_THEME_NAME = 'github-light';
+const GITHUB_DARK_THEME_NAME = 'github-dark'; 
 
 export const CodeEditorField = ({
   readOnly,
@@ -18,52 +20,56 @@ export const CodeEditorField = ({
   className = "",
   wordWrap = true,
 }) => {
-  // PropTypes should be defined outside the component function body
-  CodeEditorField.propTypes = {
-    readOnly: PropTypes.bool,
-    disabled: PropTypes.bool,
-    code: PropTypes.string,
-    setCode: PropTypes.func.isRequired, // setCode is essential
-    language: PropTypes.string,
-    height: PropTypes.string,
-    outlined: PropTypes.bool,
-    rounded: PropTypes.bool,
-    wordWrap: PropTypes.bool,
-  };
+  const { isDarkMode } = useTheme();
 
   const handleEditorWillMount = (monaco) => {
-    // Register the GitHub Light theme using the imported JSON data
-    // monaco.editor.defineTheme(GITHUB_LIGHT_THEME_NAME, GithubLight);
+    // Register the themes using the imported JSON data
+    monaco.editor.defineTheme(GITHUB_LIGHT_THEME_NAME, GitHubLight);
+    monaco.editor.defineTheme(GITHUB_DARK_THEME_NAME, GitHubDark);
   };
 
-  // Monaco options corresponding to CodeMirror's basicSetup and indentWithTab
+  // Monaco options
   const editorOptions = {
-    readOnly: readOnly || disabled, // Map CodeMirror's readOnly/disabled to Monaco's readOnly option
-    autoClosingBrackets: 'always', // Corresponds to closeBrackets: true
-    autoClosingQuotes: 'always', // Often desired with autoClosingBrackets
-    insertSpaces: false, // Use tabs instead of spaces for indentation
-    tabSize: 4, // Set tab size (Monaco default is 4)
-    minimap: { enabled: false }, // Disable minimap (often desired for smaller editors)
-    // You can add other options here based on your needs
-    fontSize: 12, // Example font size
-    lineNumbers: 'on', // Show line numbers
-    scrollBeyondLastLine: false, // Don't allow scrolling past the last line
+    readOnly: readOnly || disabled,
+    autoClosingBrackets: 'always',
+    autoClosingQuotes: 'always',
+    insertSpaces: false,
+    tabSize: 4,
+    minimap: { enabled: false },
+    fontSize: 13,
+    lineNumbers: 'on',
+    scrollBeyondLastLine: false,
     lineNumbersMinChars: 2,
-    folding: false,
-    wordWrap: wordWrap ? 'on' : 'off', // Control word wrap
+    folding: true,
+    wordWrap: wordWrap ? 'on' : 'off',
+    fontFamily: "'JetBrains Mono', 'Fira Code', Consolas, monospace",
+    fontLigatures: true,
+    padding: { top: 10, bottom: 10 },
   };
 
   return (
-    <div className={`${className} ${rounded ? "rounded-sm" : ""} ${outlined ? "border border-slate-200 focus:border-primary/10" : ""} overflow-hidden min-w-[300px]`}>
+    <div className={`${className} ${rounded ? "rounded-md" : ""} ${outlined ? "border border-border" : ""} overflow-hidden min-w-[300px]`}>
       <Editor
         height={height}
-        defaultLanguage={language} // Set the language
+        defaultLanguage={language}
         value={code}
-        onChange={(value) => setCode(value || "")} // Use the Monaco onChange signature
-        beforeMount={handleEditorWillMount} // Register theme here
-        options={editorOptions} // Apply the configured options
-        theme={GITHUB_LIGHT_THEME_NAME} // Apply the registered theme by name
+        onChange={(value) => setCode && setCode(value || "")}
+        beforeMount={handleEditorWillMount}
+        options={editorOptions}
+        theme={isDarkMode ? GITHUB_DARK_THEME_NAME : GITHUB_LIGHT_THEME_NAME}
       />
     </div>
   );
+};
+
+CodeEditorField.propTypes = {
+  readOnly: PropTypes.bool,
+  disabled: PropTypes.bool,
+  code: PropTypes.string,
+  setCode: PropTypes.func,
+  language: PropTypes.string,
+  height: PropTypes.string,
+  outlined: PropTypes.bool,
+  rounded: PropTypes.bool,
+  wordWrap: PropTypes.bool,
 };

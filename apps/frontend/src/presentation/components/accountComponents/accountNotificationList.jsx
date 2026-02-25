@@ -8,7 +8,7 @@ export const AccountNotificationList = () => {
   return (
     <div className="w-full mt-10 flex flex-col justify-start items-stretch gap-2">
       {user?.notifications?.length > 0 ? (
-        <span className="text-slate-700 font-semibold text-sm">
+        <span className="text-foreground font-semibold text-sm">
           {CONSTANTS.STRINGS.USER_NOTIFICATIONS_TITLE}
         </span>
       ) : null}
@@ -17,7 +17,7 @@ export const AccountNotificationList = () => {
         return (
           <div
             key={key}
-            className="p-2  border-slate-200 border rounded flex flex-col justify-start items-start gap-1 border-l-2 border-l-primary"
+            className="p-2  border-border border rounded flex flex-col justify-start items-start gap-1 border-l-2 border-l-primary"
           >
             <span className="text-slate-600 text-sm font-medium">
               {notification.title}

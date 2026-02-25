@@ -35,8 +35,8 @@ export const AIChatMessageBubble = React.memo(({ message, sendApproval, isTyping
                     className={`
                         px-4 py-3 text-sm leading-relaxed
                         ${isUser
-                        ? 'bg-primary text-white'
-                            : 'bg-gray-50 text-gray-800 border border-gray-200'
+                        ? 'bg-primary text-primary-foreground'
+                            : 'bg-surface-50 text-foreground border border-border'
                         }
                     `}
                     style={{ borderRadius: '8px' }}
@@ -44,11 +44,11 @@ export const AIChatMessageBubble = React.memo(({ message, sendApproval, isTyping
                     {isTyping ? (
                         <div className="flex items-center gap-1">
                             <div className="flex gap-1">
-                                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
-                                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
-                                <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                                <div className="w-2 h-2 bg-surface-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                                <div className="w-2 h-2 bg-surface-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                                <div className="w-2 h-2 bg-surface-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                             </div>
-                            <span className="ml-2 text-xs text-gray-500">AI is typing...</span>
+                            <span className="ml-2 text-xs text-muted-foreground">AI is typing...</span>
                         </div>
                     ) : (
                         <AIChatRenderMessage message={message} key={message.timestamp} sendApproval={sendApproval} />

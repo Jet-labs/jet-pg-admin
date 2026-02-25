@@ -6,6 +6,7 @@ import { useDatabaseViewsState } from "../../../../logic/contexts/databaseViewsC
 import { NoEntityUI } from "../../ui/noEntityUI";
 import { Button } from "../../ui/button";
 import React from "react";
+import { PlusOutlined } from "@ant-design/icons";
 
 export const DatabaseViewDrawerList = () => {
   const {
@@ -24,22 +25,23 @@ export const DatabaseViewDrawerList = () => {
   };
 
   return (
-    <div className="bg-white h-[calc(100vh-48px)] overflow-hidden p-2 w-full">
+    <div className="bg-surface-50 h-[calc(100vh-48px)] overflow-hidden flex flex-col p-3 w-full">
       <Button
         onClick={_navigateToAddView}
-        variant="soft-primary"
-        className="w-full mb-2"
-        startIcon={<FaPlus />}
+        variant="outlined"
+        size="middle"
+        className="mb-4"
+        icon={<PlusOutlined />}
       >
-        Add View
+        {CONSTANTS.STRINGS.ADD_VIEW_BUTTON_TEXT}
       </Button>
 
       {isLoadingDatabaseViews || isFetchingDatabaseViews ? (
         <div role="status" className="animate-pulse w-full">
-          <div className="h-6 bg-gray-200 rounded mb-2 w-full"></div>
-          <div className="h-6 bg-gray-200 rounded mb-2 w-full"></div>
-          <div className="h-6 bg-gray-200 rounded mb-2 w-full"></div>
-          <div className="h-6 bg-gray-200 rounded mb-2 w-full"></div>
+          <div className="h-6 bg-surface-200 rounded mb-2 w-full"></div>
+          <div className="h-6 bg-surface-200 rounded mb-2 w-full"></div>
+          <div className="h-6 bg-surface-200 rounded mb-2 w-full"></div>
+          <div className="h-6 bg-surface-200 rounded mb-2 w-full"></div>
         </div>
       ) : databaseViews && databaseViews.length > 0 ? (
         <div className="h-full w-full overflow-y-auto pb-10">
@@ -55,25 +57,18 @@ export const DatabaseViewDrawerList = () => {
                   view.view_name
                 )}
                 key={key}
-                className="block mb-2 focus:outline-none"
+                className="focus:outline-none block w-full mb-1"
               >
                 <div
-                  className={`flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-100 ${
-                    isActive ? "bg-primary/10" : "bg-white text-gray-700"
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-md transition-colors duration-200 ${isActive
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground hover:bg-surface-100 hover:text-foreground"
                   }`}
                 >
-                  <div className="!w-[16px]">
-                    <MdTableView
-                      className={`w-[16px] h-[16px] ${
-                        isActive ? "text-primary" : "text-slate-600"
-                      }`}
-                    />
+                  <div className="flex items-center justify-center">
+                    <MdTableView className={`w-4 h-4 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
                   </div>
-                  <span
-                    className={`font-medium text-sm truncate ${
-                      isActive ? "font-bold" : ""
-                    }`}
-                  >
+                  <span className={`text-sm truncate ${isActive ? "font-medium" : ""}`}>
                     {view.view_name}
                   </span>
                 </div>
@@ -82,7 +77,7 @@ export const DatabaseViewDrawerList = () => {
           })}
         </div>
       ) : (
-        <div className="text-gray-500 dark:text-gray-400">
+            <div className="text-muted-foreground dark:text-gray-400">
           <NoEntityUI message="No views found in this schema" />
         </div>
       )}

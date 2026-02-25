@@ -15,7 +15,7 @@ import {
 import { PGSQLQueryExecutor } from "../../components/dataQueryComponents/pgsqlQueryExecutor";
 import { CONSTANTS } from "../../../constants";
 import { Tooltip } from "@mui/material";
-import Button from "../../components/ui/button";
+import { Button } from "../../components/ui/button";
 import { Textarea } from "../../components/ui/textarea";
 
 // --- Components ---
@@ -25,7 +25,7 @@ const ConfidenceBadge = ({ score }) => {
   const percentage = Math.round(score * 100);
   let color = "text-green-600 bg-green-50 border-green-200";
   if (percentage < 70) color = "text-amber-600 bg-amber-50 border-amber-200";
-  if (percentage < 40) color = "text-red-600 bg-red-50 border-red-200";
+  if (percentage < 40) color = "text-destructive bg-destructive/10 border-red-200";
 
   return (
     <div className={`flex flex-row items-center gap-1.5 px-2 py-1 rounded text-xs font-medium border ${color}`}>
@@ -54,7 +54,7 @@ const ThinkingSteps = ({ status }) => {
       <div className="relative flex items-center justify-center">
         <div className="w-4 h-4 border-2 border-blue-500/30 border-t-blue-600 rounded-full animate-spin" />
       </div>
-      <span className="text-xs font-medium text-slate-500 animate-pulse">
+      <span className="text-xs font-medium text-muted-foreground animate-pulse">
         {displayStatus}
       </span>
     </div>
@@ -74,12 +74,12 @@ const MessageBubble = ({ message, isUser, onRetry }) => {
   };
 
   return (
-    <div className={`py-6 px-4 md:px-8 group transition-colors ${isAI ? "bg-white" : "bg-slate-50"}`}>
+    <div className={`py-6 px-4 md:px-8 group transition-colors ${isAI ? "bg-card" : "bg-surface-50"}`}>
       <div className="max-w-4xl mx-auto flex gap-4">
         {/* Avatar */}
         <div className="flex-shrink-0 pt-0.5">
           {isUser ? (
-            <div className="w-9 h-9 rounded bg-slate-700 flex items-center justify-center text-white text-xs font-semibold">
+            <div className="w-9 h-9 rounded bg-surface-700 flex items-center justify-center text-white text-xs font-semibold">
               YOU
             </div>
           ) : (
@@ -109,7 +109,7 @@ const MessageBubble = ({ message, isUser, onRetry }) => {
                 variant="ghost"
                 size="icon"
                 onClick={handleCopy}
-                className="h-7 w-7 text-slate-500 hover:text-primary bg-white hover:bg-slate-50 border border-slate-200"
+                className="h-7 w-7 text-muted-foreground hover:text-primary bg-card hover:bg-surface-50 border border-border"
                 title="Copy"
               >
                 <IoCopyOutline size={14} />
@@ -118,7 +118,7 @@ const MessageBubble = ({ message, isUser, onRetry }) => {
                 variant="ghost"
                 size="icon"
                 onClick={() => onRetry && onRetry(message)}
-                className="h-7 w-7 text-slate-500 hover:text-primary bg-white hover:bg-slate-50 border border-slate-200"
+                className="h-7 w-7 text-muted-foreground hover:text-primary bg-card hover:bg-surface-50 border border-border"
                 title="Retry"
               >
                 <IoRefreshOutline size={14} />
@@ -126,7 +126,7 @@ const MessageBubble = ({ message, isUser, onRetry }) => {
             </div>
           </div>
 
-          <div className="text-slate-700 leading-relaxed">
+          <div className="text-foreground leading-relaxed">
             {isUser ? (
               <p className="whitespace-pre-wrap text-sm">{message.text}</p>
             ) : message.isLoading ? (
@@ -159,7 +159,7 @@ const SuggestedQueryCard = ({ icon, title, desc, onClick }) => (
   <Button
     variant="outline"
     onClick={onClick}
-    className="flex flex-col items-start p-4 h-auto bg-white border-slate-200 hover:border-primary hover:bg-slate-50 transition-all duration-200 group text-left w-full"
+    className="flex flex-col items-start p-4 h-auto bg-card border-border hover:border-primary hover:bg-surface-50 transition-all duration-200 group text-left w-full"
   >
     <span className="text-2xl mb-2 grayscale group-hover:grayscale-0 transition-all duration-200">{icon}</span>
     <span className="font-medium text-slate-800 text-sm">{title}</span>
@@ -348,16 +348,16 @@ const DatabaseChatPage = () => {
   }, [messages]);
 
   return (
-    <div className="flex flex-col h-full bg-slate-50 font-sans poppins">
+    <div className="flex flex-col h-full bg-surface-50 font-sans poppins">
       {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between sticky top-0 z-10">
+      <header className="bg-card border-b border-border px-6 py-3 flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <div className="w-9 h-9 bg-primary rounded flex items-center justify-center text-white">
             <IoStatsChart className="text-lg" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-700">Data Explorer</h1>
-            <p className="text-[11px] text-slate-500 font-medium">AI-POWERED ANALYTICS</p>
+            <h1 className="text-lg font-bold text-foreground">Data Explorer</h1>
+            <p className="text-[11px] text-muted-foreground font-medium">AI-POWERED ANALYTICS</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -367,7 +367,7 @@ const DatabaseChatPage = () => {
               onClick={() => setReadOnlyMode(!readOnlyMode)}
               variant="outline"
               size="sm"
-              startIcon={readOnlyMode ? <IoShieldCheckmark size={14} /> : <IoShieldOutline size={14} />}
+              icon={readOnlyMode ? <IoShieldCheckmark size={14} /> : <IoShieldOutline size={14} />}
               className={
                 readOnlyMode
                   ? "bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
@@ -382,7 +382,7 @@ const DatabaseChatPage = () => {
             variant="outline"
             size="sm"
             onClick={() => setIsPanelOpen(!isPanelOpen)}
-            className="text-slate-600 hover:text-slate-800 bg-white border-slate-200"
+            className="text-slate-600 hover:text-slate-800 bg-card border-border"
           >
             {isPanelOpen ? "Hide Query Panel" : "Show Query Panel"}
           </Button>
@@ -391,7 +391,7 @@ const DatabaseChatPage = () => {
             variant="outline"
             size="sm"
             onClick={() => { setMessages([]); setConversationHistory([]); setCurrentQuery(null); setIsPanelOpen(false); }}
-            className="text-slate-600 hover:text-destructive hover:bg-red-50 bg-white border-slate-200 hover:border-red-200"
+            className="text-slate-600 hover:text-destructive hover:bg-destructive/10 bg-card border-border hover:border-red-200"
           >
             Reset Session
           </Button>
@@ -415,8 +415,8 @@ const DatabaseChatPage = () => {
                     <div className="w-14 h-14 bg-primary rounded flex items-center justify-center mb-6">
                       <IoSparklesSharp className="text-2xl text-white" />
                     </div>
-                    <h2 className="text-xl font-bold text-slate-700 mb-2">How can I help you today?</h2>
-                    <p className="text-slate-500 text-sm mb-8 text-center max-w-md">
+                    <h2 className="text-xl font-bold text-foreground mb-2">How can I help you today?</h2>
+                    <p className="text-muted-foreground text-sm mb-8 text-center max-w-md">
                       I can analyze your data, generate visualizations, and SQL queries.
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl w-full">
@@ -437,15 +437,15 @@ const DatabaseChatPage = () => {
               </div>
 
               {/* Input Area */}
-              <div className="p-4 bg-white border-t border-slate-200">
+              <div className="p-4 bg-card border-t border-border">
                 <div className="max-w-3xl mx-auto">
-                  <div className="bg-white rounded border border-slate-200 overflow-hidden focus-within:border-primary transition-colors focus-within:ring-1 focus-within:ring-primary">
+                  <div className="bg-card rounded border border-border overflow-hidden focus-within:border-primary transition-colors focus-within:ring-1 focus-within:ring-primary">
                     <Textarea
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (input.trim() && !isStreaming) sendMessage(input); } }}
                       placeholder="Ask a question about your data..."
-                      className="w-full text-sm max-h-40 p-4 bg-transparent border-none outline-none resize-none text-slate-700 placeholder:text-slate-400 leading-relaxed shadow-none focus-visible:ring-0"
+                      className="w-full text-sm max-h-40 p-4 bg-transparent border-none outline-none resize-none text-foreground placeholder:text-slate-400 leading-relaxed shadow-none focus-visible:ring-0"
                       rows={1}
                       disabled={isStreaming}
                     />
@@ -467,7 +467,7 @@ const DatabaseChatPage = () => {
                             variant="destructive"
                             size="icon"
                             onClick={cancelStream}
-                            className="h-9 w-9 bg-red-50 text-destructive hover:bg-red-100 border border-red-200 shadow-sm"
+                            className="h-9 w-9 bg-destructive/10 text-destructive hover:bg-destructive/10 border border-red-200 shadow-sm"
                             title="Stop generating"
                           >
                             <IoStop size={18} />
@@ -481,7 +481,7 @@ const DatabaseChatPage = () => {
                           size="icon"
                           className={`h-9 w-9 transition-all duration-200 shadow-sm ${input.trim() && !isStreaming
                             ? ''
-                            : 'bg-slate-100 text-slate-400 hover:bg-slate-100 border-none'
+                            : 'bg-surface-100 text-slate-400 hover:bg-surface-100 border-none'
                             }`}
                         >
                           {isStreaming ? (
@@ -506,15 +506,15 @@ const DatabaseChatPage = () => {
             <>
               <ResizableHandle withHandle={true} />
               <ResizablePanel defaultSize={40} minSize={30}>
-                <div className="h-full flex flex-col bg-white border-l border-slate-200">
+                <div className="h-full flex flex-col bg-card border-l border-border">
                   {/* Panel Header */}
-                  <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
-                    <h3 className="text-base font-semibold text-slate-700">Query Executor</h3>
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-50">
+                    <h3 className="text-base font-semibold text-foreground">Query Executor</h3>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => setIsPanelOpen(false)}
-                      className="h-8 w-8 text-slate-500 hover:text-slate-700"
+                      className="h-8 w-8 text-muted-foreground hover:text-foreground"
                     >
                       <IoClose size={18} />
                     </Button>

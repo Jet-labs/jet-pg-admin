@@ -11,11 +11,15 @@ import { MainDrawerList } from "../drawerList/mainDrawerList";
 import { Breadcrumbs } from "../ui/breadCrumbs";
 import { ReactQueryLoadingErrorWrapper } from "../ui/reactQueryLoadingErrorWrapper";
 import { UserAvatar } from "../ui/userAvatar";
+import { useTheme } from "../../../logic/contexts/themeContext";
+import { MdDarkMode, MdLightMode } from "react-icons/md";
+import { Button } from "../ui/button";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../ui/resizable";
 export const ProtectedLayout = () => {
   const { firebaseUserState } = useAuthState();
   const { tenantID } = useParams();
   const { getUserConfig } = useAuthActions();
+  const { toggleTheme, isDarkMode } = useTheme();
 
   const navigate = useNavigate();
 
@@ -38,10 +42,10 @@ export const ProtectedLayout = () => {
     <ReactQueryLoadingErrorWrapper
       isLoading={!firebaseUserState || firebaseUserState.isLoading}
       error={firebaseUserState.error}
-      loadingContainerClass="h-screen w-screen bg-white flex flex-col justify-center items-center"
+      loadingContainerClass="h-screen w-screen bg-background text-foreground flex flex-col justify-center items-center"
     >
       <div className="flex h-screen w-screen flex-col justify-start items-stretch overflow-hidden">
-        <nav className="w-full  border-b-2 border-primary bg-white">
+        <nav className="w-full border-b border-border bg-background">
           <div className="px-3 py-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center justify-start rtl:justify-end">
@@ -56,7 +60,12 @@ export const ProtectedLayout = () => {
 
 
               <div className="flex flex-row justify-end items-center gap-2">
-                {/* <AIChatButton /> */}
+                <Button
+                  color="default" variant="filled"
+                  icon={isDarkMode ? <MdLightMode /> : <MdDarkMode />}
+                  onClick={toggleTheme}
+                  title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                />
                 <UserAvatar />
               </div>
             </div>
@@ -74,7 +83,7 @@ export const ProtectedLayout = () => {
           </ResizablePanel>
           <ResizableHandle withHandle={true} />
           <ResizablePanel defaultSize={80}>
-            <div className="w-full h-[calc(100vh-50px)] overflow-y-auto bg-white">
+            <div className="w-full h-[calc(100vh-50px)] overflow-y-auto bg-background">
               <Outlet />
             </div>
           </ResizablePanel>

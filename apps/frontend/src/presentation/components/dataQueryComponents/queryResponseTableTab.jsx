@@ -51,14 +51,14 @@ export const QueryResponseTableTab = ({
     return (
         <div
             style={{ width, height }}
-            className={`flex flex-col justify-start items-stretch ${className}`}
+            className={`flex flex-col h-full w-full overflow-hidden ${className}`}
         >
             {!dataSchema ? (
-                <div className="h-32 flex flex-col justify-center items-center w-full text-slate-500">
+                <div className="h-full flex flex-col justify-center items-center w-full text-muted-foreground">
                     <span>Data schema not valid or no data available</span>
                 </div>
             ) : columns.length === 0 ? (
-                <div className="h-32 flex flex-col justify-center items-center w-full text-slate-500">
+                    <div className="h-full flex flex-col justify-center items-center w-full text-muted-foreground">
                     <span>Columns cannot be extracted or mapped</span>
                 </div>
                 ) : data && Array.isArray(data) && data.length ? (
@@ -71,7 +71,7 @@ export const QueryResponseTableTab = ({
                             className="flex-grow min-h-0"
                 />
             ) : (
-                <div className="!h-32 flex !flex-col !justify-center !items-center w-full text-slate-500">
+                            <div className="!h-32 flex !flex-col !justify-center !items-center w-full text-muted-foreground">
                     <span>No data</span>
                 </div>
             )}

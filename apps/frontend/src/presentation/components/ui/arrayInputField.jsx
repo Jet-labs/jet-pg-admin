@@ -9,7 +9,6 @@ const LocalEditableChip = ({ value, onChange, onDelete, type }) => {
       <Input
         type={type}
         placeholder="Add value here"
-        size="small"
         variant="borderless"
         style={{ width: 80, padding: 0, fontSize: 11 }}
         value={value}
@@ -34,7 +33,6 @@ const LocalInput = ({ handleAddValue, type }) => {
       <Input
         type={type}
         placeholder="Add value here"
-        size="small"
         style={{ width: 100, fontSize: 11 }}
         value={newValue}
         onChange={(e) => setNewValue(e.target.value)}

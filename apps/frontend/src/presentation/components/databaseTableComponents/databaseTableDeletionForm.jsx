@@ -63,13 +63,13 @@ export const DatabaseTableDeletionForm = ({
       <Button
         onClick={_handleDeleteDatabaseTable}
         disabled={isDeletingDatabaseTable}
-        type="button"
-        variant="danger-soft"
         loading={isDeletingDatabaseTable}
-        className="mr-2"
-        size="sm"
+        variant="outlined"
+        color="danger"
+        size="middle"
+
       >
-        <MdDeleteOutline className="text-xl text-red-600 hover:text-red-700" />
+        <MdDeleteOutline className="text-xl text-destructive hover:text-destructive" />
       </Button>
     </>
   );

@@ -146,18 +146,18 @@ export const TenantUserUpdationForm = ({ tenantID, tenantUserID }) => {
                 _handleSubmitTenantRoleSelectDialog
               }
             />
-            <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl p-3">
+            <h1 className="text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl p-3">
               {CONSTANTS.STRINGS.UPDATE_TENANT_USER_BY_ID_FORM_TITLE}
             </h1>
 
             <div className="flex flex-col justify-start items-stretch w-full px-3">
-              <span className="text-slate-700 font-semibold mt-4">
+              <span className="text-foreground font-semibold mt-4">
                 {CONSTANTS.STRINGS.UPDATE_TENANT_USER_BY_ID_PROFILE_TITLE}
               </span>
-              <span className="text-slate-500 text-xs font-light mt-2">
+              <span className="text-muted-foreground text-xs font-light mt-2">
                 {CONSTANTS.STRINGS.UPDATE_TENANT_USER_BY_ID_EMAIL_LABEL}
               </span>
-              <span className="text-slate-700 font-medium">
+              <span className="text-foreground font-medium">
                 {tenantUser.email}
               </span>
               <span className="!text-slate-600 font-normal text-xs mt-2">
@@ -171,7 +171,7 @@ export const TenantUserUpdationForm = ({ tenantID, tenantUserID }) => {
                     )}`}
               </span>
               <div className="flex flex-row justify-between items-center mt-10 mb-2 w-full">
-                <span className="text-slate-700 font-semibold  w-full ">
+                <span className="text-foreground font-semibold  w-full ">
                   {
                     CONSTANTS.STRINGS
                       .UPDATE_TENANT_USER_BY_ID_ASSIGNED_ROLES_TITLE
@@ -182,7 +182,7 @@ export const TenantUserUpdationForm = ({ tenantID, tenantUserID }) => {
                   disabled={isUpdatingTenantUserRoles}
                   variant="soft"
                   loading={isUpdatingTenantUserRoles}
-                  startIcon={<FaCog />}
+                  icon={<FaCog />}
                   size="sm"
                   className="!text-nowrap"
                 >
@@ -201,14 +201,14 @@ export const TenantUserUpdationForm = ({ tenantID, tenantUserID }) => {
                 tenantUser.roles.map((tenantUserRole) => {
                   return (
                     <div
-                      className="border border-slate-200 rounded mb-2 p-2 flex flex-row justify-between items-center"
+                      className="border border-border rounded mb-2 p-2 flex flex-row justify-between items-center"
                       key={`user_tenant_select_role_${tenantUserRole.roleID}`}
                     >
                       <div className="flex flex-col justify-start items-start">
                         <Link className=" underline font-semibold text-xs">
                           {tenantUserRole.roleTitle}
                         </Link>
-                        <span className="text-slate-500 font-light text-xs mt-1">
+                        <span className="text-muted-foreground font-light text-xs mt-1">
                           {tenantUserRole.roleDescription}
                         </span>
                       </div>

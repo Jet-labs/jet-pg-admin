@@ -36,6 +36,9 @@ export const CONSTANTS = {
     AI_CHAT_BOT_MESSAGE: "ai_chat_bot_message",
   },
   STRINGS: {
+    DELETE_VIEW_DIALOG_TITLE: "Delete view",
+    DELETE_VIEW_DIALOG_MESSAGE:
+      "Are you sure you want to delete this view? This action cannot be undone.",
     ADD_WORKFLOW_FORM_WORKFLOW_ADDITION_SUCCESS: "Workflow added successfully!",
     WORKFLOW_EDITOR_DATA_QUERY_TITLE_LABEL: "Query name",
     WORKFLOW_EDITOR_DATA_QUERY_TITLE_PLACEHOLDER: "Your query's name",
@@ -79,6 +82,36 @@ export const CONSTANTS = {
     DATABASE_TABLE_VIEW_CHANGES_SAVED_SUCCESS: "Changes saved successfully!",
     DATABASE_TABLE_VIEW_ADD_FILTER: "Add filter",
     DATABASE_TABLE_VIEW_ADD_ROW: "Add row",
+    DATABASE_TABLE_GRID_SAVE_ROW_CHANGES: (count) =>
+      `Save ${count} row change${count !== 1 ? "s" : ""}`,
+    DATABASE_TABLE_GRID_SAVE_NEW_ROWS: (count) =>
+      `Save ${count} new row${count !== 1 ? "s" : ""}`,
+    DATABASE_TABLE_GRID_DISCARD_CHANGES: "Discard changes",
+    DATABASE_TABLE_GRID_SELECT_ALL_ROWS: (count) =>
+      `Select all ${count} rows`,
+    DATABASE_TABLE_GRID_LOADING: "Loading...",
+    DATABASE_TABLE_GRID_NO_DATA: "No data available",
+    FILTER_MODAL_TITLE: "Advanced Filters",
+    FILTER_MODAL_SUBTITLE:
+      "Create complex filter conditions with groups and nested logic",
+    FILTER_ADD_RULE: "Add rule",
+    FILTER_ADD_GROUP: "Add group",
+    FILTER_APPLY: "Apply filters",
+    FILTER_CLEAR_ALL: "Clear all",
+    FILTER_CANCEL: "Cancel",
+    FILTER_MATCH_ALL: "ALL",
+    FILTER_MATCH_ANY: "ANY",
+    FILTER_MATCH_LABEL: "of the following:",
+    FILTER_SELECT_FIELD: "Select field",
+    FILTER_SELECT_OPERATOR: "Operator",
+    FILTER_ENTER_VALUE: "Enter value",
+    FILTER_ENTER_NUMBER: "Enter number",
+    FILTER_NO_VALUE_REQUIRED: "No value needed",
+    FILTER_ENTER_VALUES: "Enter values",
+    FILTER_MIN: "Min",
+    FILTER_MAX: "Max",
+    FILTER_START_DATE: "Start date",
+    FILTER_END_DATE: "End date",
     ROW_EXPORT_CONFIRMATION_TITLE: "Export rows",
     ROW_EXPORT_CONFIRMATION_BODY: "Select row export format",
     ROW_EXPORT_CONFIRMATION_CANCEL_BUTTON: "Cancel",
@@ -149,7 +182,7 @@ export const CONSTANTS = {
     UPDATE_TENANT_LOGO_UPLOAD_SUCCESS_TOAST: "Logo uploaded successfully!",
     UPDATE_TENANT_LOGO_UPLOAD_ERROR_MESSAGE: "Logo uploaded error!",
     UPDATE_TENANT_LOGO_UPLOAD_ERROR_TOAST: "Logo uploaded error!",
-    UPDATE_TENANT_MEMBERS_TITLE: "Tenant members",
+    UPDATE_TENANT_MEMBERS_TITLE: "Members",
     UPDATE_TENANT_CREATOR_TITLE: "Tenant creator",
     UPDATE_TENANT_ADD_MEMBERS_BUTTON: "Add member",
 
@@ -283,6 +316,9 @@ export const CONSTANTS = {
     UPDATE_TABLE_SUCCESS_TOAST: "Table updated successfully!",
     UPDATE_TABLE_BUTTON_TEXT: "Update table",
 
+    UPDATE_FUNCTION_BUTTON_TEXT: "Update function",
+    UPDATE_STORED_PROCEDURE_BUTTON_TEXT: "Update procedure",
+
     TABLE_EDITOR_FORM_NAME_FIELD_LABEL: "Table name",
     TABLE_EDITOR_FORM_NAME_FIELD_PLACEHOLDER: "Your table's name",
     TABLE_EDITOR_FORM_IF_NOT_EXIST_FIELD_LABEL:
@@ -355,6 +391,9 @@ export const CONSTANTS = {
     DASHBOARD_DRAWER_LIST_NO_DASHBOARD: "No dashboards found",
 
     ADD_TRIGGER_BUTTON_TEXT: "Add trigger",
+    ADD_FUNCTION_BUTTON_TEXT: "Add function",
+    ADD_VIEW_BUTTON_TEXT: "Add view",
+    ADD_PROCEDURE_BUTTON_TEXT: "Add procedure",
 
     TABLE_DRAWER_LIST_TITLE: "Tables",
     TRIGGER_DRAWER_LIST_TITLE: "Triggers",
@@ -824,6 +863,30 @@ export const CONSTANTS = {
     RAW_QUERY_EXCECUTOR_RESULT_PLACEHOLDER_ERROR: "Error executing query",
 
     VIEW_AUDIT_LOGS_TITLE: "Audit logs",
+
+    FUNCTION_CREATED_SUCCESS: "Function created successfully",
+    FUNCTION_UPDATED_SUCCESS: "Function updated successfully",
+    FUNCTION_DELETED_SUCCESS: "Function deleted successfully",
+    FUNCTION_EXECUTED_SUCCESS: "Function executed successfully",
+    FUNCTION_CREATE_ERROR: "Failed to create function",
+    FUNCTION_UPDATE_ERROR: "Failed to update function",
+    FUNCTION_DELETE_ERROR: "Failed to delete function",
+    FUNCTION_EXECUTE_ERROR: "Execution failed",
+    DELETE_FUNCTION_DIALOG_TITLE: "Delete function",
+    DELETE_FUNCTION_DIALOG_MESSAGE:
+      "Are you sure you want to delete this function? This action cannot be undone.",
+
+    PROCEDURE_CREATED_SUCCESS: "Procedure created successfully",
+    PROCEDURE_UPDATED_SUCCESS: "Procedure updated successfully",
+    PROCEDURE_DELETED_SUCCESS: "Procedure deleted successfully",
+    PROCEDURE_EXECUTED_SUCCESS: "Procedure executed successfully",
+    PROCEDURE_CREATE_ERROR: "Failed to create procedure",
+    PROCEDURE_UPDATE_ERROR: "Failed to update procedure",
+    PROCEDURE_DELETE_ERROR: "Failed to delete procedure",
+    PROCEDURE_EXECUTE_ERROR: "Execution failed",
+    DELETE_PROCEDURE_DIALOG_TITLE: "Delete procedure",
+    DELETE_PROCEDURE_DIALOG_MESSAGE:
+      "Are you sure you want to delete this procedure? This action cannot be undone.",
   },
 
   LOCAL_STORAGE_KEYS: {
@@ -940,6 +1003,11 @@ export const CONSTANTS = {
       path: (tenantID, databaseSchemaName) =>
         `/tenants/${tenantID}/schemas/${databaseSchemaName}/views/add`,
     },
+    UPDATE_DATABASE_VIEW: {
+      code: "/tenants/:tenantID/schemas/:databaseSchemaName/views/:databaseViewName/update",
+      path: (tenantID, databaseSchemaName, databaseViewName) =>
+        `/tenants/${tenantID}/schemas/${databaseSchemaName}/views/${databaseViewName}/update`,
+    },
     VIEW_STORED_PROCEDURES: {
       code: "/tenants/:tenantID/schemas/:databaseSchemaName/procedures",
       path: (tenantID, databaseSchemaName) =>
@@ -955,6 +1023,11 @@ export const CONSTANTS = {
       path: (tenantID, databaseSchemaName) =>
         `/tenants/${tenantID}/schemas/${databaseSchemaName}/procedures/add`,
     },
+    EDIT_STORED_PROCEDURE: {
+      code: "/tenants/:tenantID/schemas/:databaseSchemaName/procedures/:procedureName/edit",
+      path: (tenantID, databaseSchemaName, procedureName) =>
+        `/tenants/${tenantID}/schemas/${databaseSchemaName}/procedures/${procedureName}/edit`,
+    },
     VIEW_FUNCTIONS: {
       code: "/tenants/:tenantID/schemas/:databaseSchemaName/functions",
       path: (tenantID, databaseSchemaName) =>
@@ -969,6 +1042,11 @@ export const CONSTANTS = {
       code: "/tenants/:tenantID/schemas/:databaseSchemaName/functions/add",
       path: (tenantID, databaseSchemaName) =>
         `/tenants/${tenantID}/schemas/${databaseSchemaName}/functions/add`,
+    },
+    UPDATE_FUNCTION: {
+      code: "/tenants/:tenantID/schemas/:databaseSchemaName/functions/:functionName/edit",
+      path: (tenantID, databaseSchemaName, functionName) =>
+        `/tenants/${tenantID}/schemas/${databaseSchemaName}/functions/${functionName}/edit`,
     },
     ADD_DATASOURCE: {
       code: "/tenants/:tenantID/datasources/add",
@@ -1357,6 +1435,34 @@ export const CONSTANTS = {
         `/api/v1/tenants/${tenantID}/database/notifications/${databaseNotificationID}`,
       updateDatabaseNotificationByID: (tenantID, databaseNotificationID) =>
         `/api/v1/tenants/${tenantID}/database/notifications/${databaseNotificationID}`,
+    },
+    DATABASE_FUNCTION: {
+      getAllFunctionsAPI: (tenantID, databaseSchemaName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions`,
+      getFunctionByNameAPI: (tenantID, databaseSchemaName, functionName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions/${functionName}`,
+      createFunctionAPI: (tenantID, databaseSchemaName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions`,
+      updateFunctionAPI: (tenantID, databaseSchemaName, functionName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions/${functionName}`,
+      deleteFunctionAPI: (tenantID, databaseSchemaName, functionName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions/${functionName}`,
+      executeFunctionAPI: (tenantID, databaseSchemaName, functionName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/functions/${functionName}/execute`,
+    },
+    STORED_PROCEDURE: {
+      getAllStoredProceduresAPI: (tenantID, databaseSchemaName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures`,
+      getStoredProcedureByNameAPI: (tenantID, databaseSchemaName, procedureName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures/${procedureName}`,
+      createStoredProcedureAPI: (tenantID, databaseSchemaName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures`,
+      updateStoredProcedureAPI: (tenantID, databaseSchemaName, procedureName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures/${procedureName}`,
+      deleteStoredProcedureAPI: (tenantID, databaseSchemaName, procedureName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures/${procedureName}`,
+      executeStoredProcedureAPI: (tenantID, databaseSchemaName, procedureName) =>
+        `/api/v1/tenants/${tenantID}/database/schemas/${databaseSchemaName}/procedures/${procedureName}/execute`,
     },
   },
 
@@ -1808,5 +1914,12 @@ export const CONSTANTS = {
       name: "Text widget",
       value: "text",
     },
+  },
+
+  QUERY_KEYS: {
+    DATABASE_FUNCTIONS: "DATABASE_FUNCTIONS",
+    FUNCTION_DETAIL: "FUNCTION_DETAIL",
+    STORED_PROCEDURES: "STORED_PROCEDURES",
+    STORED_PROCEDURE_DETAIL: "STORED_PROCEDURE_DETAIL",
   },
 };

@@ -48,10 +48,10 @@ export const TenantDeletionForm = ({ tenantID }) => {
       <Button
         onClick={_handleDeleteTenant}
         disabled={isDeletingTenant}
-        type="button"
-        variant="danger-soft"
+        color="danger" variant="outlined"
+        size='middle'
         loading={isDeletingTenant}
-        className="ms-2"
+
       >
         {CONSTANTS.STRINGS.DELETE_TENANT_CONFIRM_BUTTON}
       </Button>

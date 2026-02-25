@@ -32,13 +32,12 @@ export const TenantPermissionSelectionInput = ({ label, value, onChange }) => {
     <div>
       <label
         htmlFor="rolePermissions"
-        className="block mb-1 text-sm font-medium text-slate-500"
+        className="block mb-1 text-sm font-medium text-muted-foreground"
       >
         {label || CONSTANTS.STRINGS.TENANT_PERMISSION_SELECTION_LABEL}
       </label>
       <div className="relative w-full">
         <Select
-          size="small"
           id="rolePermissions"
           mode="multiple"
           value={value}
@@ -48,7 +47,7 @@ export const TenantPermissionSelectionInput = ({ label, value, onChange }) => {
             <div className="flex flex-col">
               <span className="font-medium text-sm">{option.label}</span>
               {option.data.description && (
-                <span className="text-xs text-slate-500">{option.data.description}</span>
+                <span className="text-xs text-muted-foreground">{option.data.description}</span>
               )}
             </div>
           )}

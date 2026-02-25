@@ -46,7 +46,7 @@ export const DatabaseTriggerView = ({
 
   return (
     <section className="max-w-3xl w-full h-max">
-      <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl p-3">
+      <h1 className="text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl p-3">
         {CONSTANTS.STRINGS.TRIGGER_VIEW_TITLE}
       </h1>
 
@@ -62,10 +62,10 @@ export const DatabaseTriggerView = ({
             {/* Basic Information */}
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <label className="block text-xs text-slate-500 mb-1">
+                <label className="block text-xs text-muted-foreground mb-1">
                   {CONSTANTS.STRINGS.TRIGGER_VIEW_TRIGGER_NAME}
                 </label>
-                <div className="overflow-x-auto text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+                <div className="overflow-x-auto text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                   {databaseTrigger.databaseTriggerName || "-"}
                 </div>
               </div>
@@ -74,34 +74,34 @@ export const DatabaseTriggerView = ({
             {/* Trigger Configuration */}
             <div className="grid grid-cols-3 gap-4">
               <div className="col-span-1">
-                <label className="block text-xs text-slate-500 mb-1">
+                <label className="block text-xs text-muted-foreground mb-1">
                   {CONSTANTS.STRINGS.TRIGGER_VIEW_TABLE_NAME}
                 </label>
-                <div className="overflow-x-auto text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+                <div className="overflow-x-auto text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                   {databaseTrigger.databaseTableName || "-"}
                 </div>
               </div>
               <div className="col-span-1">
-                <label className="block text-xs text-slate-500 mb-1">
+                <label className="block text-xs text-muted-foreground mb-1">
                   {CONSTANTS.STRINGS.TRIGGER_VIEW_TRIGGER_TIMING}
                 </label>
-                <div className="text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+                <div className="text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                   {databaseTrigger.triggerTiming || "-"}
                 </div>
               </div>
               <div className="col-span-1">
-                <label className="block text-xs text-slate-500 mb-1">
+                <label className="block text-xs text-muted-foreground mb-1">
                   {CONSTANTS.STRINGS.TRIGGER_VIEW_FOR_EACH}
                 </label>
-                <div className="text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+                <div className="text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                   {databaseTrigger.forEach || "-"}
                 </div>
               </div>
               <div className="col-span-3">
-                <label className="block text-xs text-slate-500 mb-1">
+                <label className="block text-xs text-muted-foreground mb-1">
                   {CONSTANTS.STRINGS.TRIGGER_VIEW_TRIGGER_EVENTS}
                 </label>
-                <div className="text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+                <div className="text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                   {databaseTrigger.triggerEvents &&
                   databaseTrigger.triggerEvents.length > 0
                     ? databaseTrigger.triggerEvents.filter((v) => v).join(", ")
@@ -112,10 +112,10 @@ export const DatabaseTriggerView = ({
 
             {/* Function Reference */}
             <div>
-              <label className="block text-xs text-slate-500 mb-1">
+              <label className="block text-xs text-muted-foreground mb-1">
                 {CONSTANTS.STRINGS.TRIGGER_VIEW_FUNCTION_NAME}
               </label>
-              <div className="text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+              <div className="text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                 {databaseTrigger.triggerFunctionName || "-"}
               </div>
             </div>
@@ -124,10 +124,10 @@ export const DatabaseTriggerView = ({
             <div className="space-y-4 border-t pt-4">
               {databaseTrigger.whenCondition && (
                 <div>
-                  <label className="block text-xs text-slate-500 mb-1">
+                  <label className="block text-xs text-muted-foreground mb-1">
                     {CONSTANTS.STRINGS.TRIGGER_VIEW_WHEN_CONDITION}
                   </label>
-                  <div className="overflow-x-auto text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+                  <div className="overflow-x-auto text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                     {databaseTrigger.whenCondition}
                   </div>
                 </div>
@@ -136,18 +136,18 @@ export const DatabaseTriggerView = ({
               {databaseTrigger.triggerTiming === "INSTEAD OF" && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs text-slate-500 mb-1">
+                    <label className="block text-xs text-muted-foreground mb-1">
                       {CONSTANTS.STRINGS.TRIGGER_VIEW_REFERENCING_OLD}
                     </label>
-                    <div className="text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+                    <div className="text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                       {databaseTrigger.referencingOld || "-"}
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs text-slate-500 mb-1">
+                    <label className="block text-xs text-muted-foreground mb-1">
                       {CONSTANTS.STRINGS.TRIGGER_VIEW_REFERENCING_NEW}
                     </label>
-                    <div className="text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block w-full px-2.5 py-1.5">
+                    <div className="text-sm bg-surface-50 border border-border text-foreground rounded block w-full px-2.5 py-1.5">
                       {databaseTrigger.referencingNew || "-"}
                     </div>
                   </div>
@@ -156,18 +156,18 @@ export const DatabaseTriggerView = ({
 
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     {CONSTANTS.STRINGS.TRIGGER_VIEW_DEFERRABLE}:
                   </span>
-                  <div className="text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block px-2.5 py-1.5">
+                  <div className="text-sm bg-surface-50 border border-border text-foreground rounded block px-2.5 py-1.5">
                     {databaseTrigger.deferrable ? "Yes" : "No"}
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     {CONSTANTS.STRINGS.TRIGGER_VIEW_INITIALLY_DEFERRED}:
                   </span>
-                  <div className="text-sm bg-slate-50 border border-slate-300 text-slate-700 rounded block px-2.5 py-1.5">
+                  <div className="text-sm bg-surface-50 border border-border text-foreground rounded block px-2.5 py-1.5">
                     {databaseTrigger.initiallyDeferred ? "Yes" : "No"}
                   </div>
                 </div>

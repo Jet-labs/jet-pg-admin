@@ -85,6 +85,7 @@ const BooleanCellEditor = ({ value, onChange, onBlur }) => {
       options={[
         { value: 'true', label: 'true' },
         { value: 'false', label: 'false' },
+        { value: 'null', label: 'null' },
       ]}
       variant="borderless"
       className="w-full"
@@ -158,33 +159,44 @@ const EditableCell = ({
 }) => {
   const [isEditing, setIsEditing] = useState(false);
 
-  // Check for dirty changes from parent state
-  const dirtyChanges = column.columnDef.meta?.dirtyChanges;
-  const dirtyValue = dirtyChanges?.[row.original.__row__uid]?.[column.id];
-  const isDirty = dirtyValue !== undefined;
+  // On mount/remount, check parent ref for persisted dirty state
+  const persistedDirtyValue = column.columnDef.meta?.dirtyChangesRef?.current?.[row.original.__row__uid]?.[column.id];
+  const hasPersistedDirty = persistedDirtyValue !== undefined;
 
-  // Use dirty value if available, otherwise initial value
-  const displayValue = isDirty ? dirtyValue : initialValue;
+  // Track dirty state locally so highlights work without parent re-renders
+  const [isLocalDirty, setIsLocalDirty] = useState(hasPersistedDirty);
+  const [value, setValue] = useState(hasPersistedDirty ? persistedDirtyValue : initialValue);
 
-  const [value, setValue] = useState(displayValue);
-
-  // Sync state when props change (including dirty state updates)
+  // Sync when the underlying row data changes (e.g. after save/reload)
   useEffect(() => {
-    setValue(displayValue);
-  }, [displayValue]);
+    const dirtyVal = column.columnDef.meta?.dirtyChangesRef?.current?.[row.original.__row__uid]?.[column.id];
+    if (dirtyVal !== undefined) {
+      setValue(dirtyVal);
+      setIsLocalDirty(true);
+    } else {
+      setValue(initialValue);
+      setIsLocalDirty(false);
+    }
+  }, [initialValue]);
 
   const onBlur = () => {
     setIsEditing(false);
   };
 
   const onChange = (newValue) => {
+    const accepted = column.columnDef.meta?.updateDataRef?.current?.(row.index, column.id, newValue, row.original);
+    if (accepted === false) return; // Edit was rejected, don't update local state
     setValue(newValue);
-    column.columnDef.meta?.updateData(row.index, column.id, newValue, row.original);
+    setIsLocalDirty(true);
   };
 
   // If double clicked, enter edit mode
   const handleDoubleClick = () => {
     if (!column.columnDef.meta?.editable) return;
+    // Block editing existing rows while new rows are being added
+    if (!row.original.__is__new__row && column.columnDef.meta?.newRowsExistRef?.current) {
+      return;
+    }
     setIsEditing(true);
   }
 
@@ -192,7 +204,7 @@ const EditableCell = ({
   if (!isEditing) {
     return (
       <div
-        className={`w-full h-full min-h-[30px] flex items-center cursor-pointer px-1 -mx-1 ${isDirty ? "bg-[#ffe7a4] !text-black" : ""}`}
+        className={`w-full h-full min-h-[30px] flex items-center cursor-pointer px-1 ${isLocalDirty ? "bg-[#ffe7a4] !text-black" : ""}`}
         onDoubleClick={handleDoubleClick}
       >
         {getFieldFormatting({
@@ -200,7 +212,7 @@ const EditableCell = ({
           databaseSchemaName,
           type,
           isList: column.columnDef.meta?.isList,
-          value: displayValue, // Pass current value (including dirty)
+          value,
           customIntMapping,
           foreignKeyReference,
         })}
@@ -242,14 +254,14 @@ const getFieldFormatting = ({
   const foreignKeyIndicatorStyle =
     cellValue === undefined || cellValue === null || cellValue === ""
       ? ""
-      : "inline-flex items-center  text-blue-600 ";
+      : "inline-flex items-center  text-primary ";
 
 
   const renderForeignKeyIndicator = (val) => {
     return (
       <span className={foreignKeyIndicatorStyle}>
         {val === undefined || val === null || val === "" ? (
-          <div className="p-1 bg-red-100 mr-2 rounded cursor-not-allowed">
+          <div className="p-1 bg-destructive/10 mr-2 rounded cursor-not-allowed">
             <BiUnlink size={14} className="text-red-400" />
           </div>
         ) : (
@@ -288,11 +300,18 @@ const getFieldFormatting = ({
       );
 
     case CONSTANTS.JS_DATA_TYPES.BOOLEAN: {
+      if (cellValue === null || cellValue === undefined) {
+        return (
+          <div className={"w-full flex h-full flex-row justify-start items-center"}>
+            <span className={`${chipStyle} bg-surface-100 text-muted-foreground italic`}>null</span>
+          </div>
+        );
+      }
       const boolValue = Boolean(cellValue);
       const boolStyle = `${chipStyle} ${
         boolValue
           ? "bg-green-100 text-green-800 w-full flex  flex-row justify-start items-center p-2"
-          : "bg-red-100 text-red-800 w-full flex  flex-row justify-start items-center p-2"
+          : "bg-destructive/10 text-red-800 w-full flex  flex-row justify-start items-center p-2"
       }`;
       return isList ? (
         <div className="space-y-1 w-full flex h-full flex-row justify-start items-center">
@@ -378,7 +397,7 @@ const getFieldFormatting = ({
       }
 
       return (
-        <div className="max-h-32 overflow-auto rounded !text-slate-700 p-2">
+        <div className="max-h-32 overflow-auto rounded !text-foreground p-2">
           {parsedCellValue !== null ? (
             <ReactJson
               name={false}
@@ -389,7 +408,7 @@ const getFieldFormatting = ({
               style={{ backgroundColor: "transparent" }}
             />
           ) : (
-            <span className="text-red-500">Invalid JSON data</span>
+            <span className="text-destructive">Invalid JSON data</span>
           )}
         </div>
       );

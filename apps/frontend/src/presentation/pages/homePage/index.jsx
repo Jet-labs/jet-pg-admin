@@ -26,7 +26,7 @@ const HomePage = () => {
   ]);
 
   return (
-    <div className=" bg-gray-50 h-full w-full">
+    <div className=" bg-surface-50 h-full w-full">
       {tenants && <TenantStats tenants={tenants} />}
     </div>
   );

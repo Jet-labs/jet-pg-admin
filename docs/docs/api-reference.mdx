@@ -1,0 +1,56 @@
+---
+sidebar_position: 10
+---
+
+# API Reference
+
+Jet Admin provides a comprehensive REST API to manage databases, users, and dashboards programmatically.
+
+## 🚀 OpenAPI Specification
+
+Our API is documented using the OpenAPI 3.1.0 standard. You can find the raw specification file in the repository at:
+`apps/backend/openapi.json`
+
+## 🔐 Authentication
+
+Most API endpoints require a Bearer token in the `Authorization` header.
+
+```bash
+Authorization: Bearer <your_access_token>
+```
+
+For more details on how to obtain a token, see the **[Authentication Guide](./auth/authentication)**.
+
+## 📁 Key API Sections
+
+### 1. Tenants
+Manage organizations and their database connections.
+- `GET /api/v1/tenants`: List all tenants you have access to.
+- `POST /api/v1/tenants`: Create a new tenant.
+
+### 2. Databases & Schemas
+Interact with the connected PostgreSQL databases.
+- `GET /api/v1/tenants/{tenantID}/database/metadata`: Get high-level metadata of the tenant's database.
+- `POST /api/v1/tenants/{tenantID}/database/schemas`: Create a new schema.
+
+### 3. Tables & Data
+Full CRUD operations on database tables.
+- `GET /api/v1/tenants/{tenantID}/database/schemas/{schema}/tables`: List tables in a schema.
+- `POST /api/v1/tenants/{tenantID}/database/schemas/{schema}/tables/{table}/query`: Execute queries against a specific table.
+
+## 🛠️ Errors & Troubleshooting
+
+Jet Admin uses standard HTTP response codes to indicate the success or failure of an API request.
+
+| Code | Description |
+| :--- | :--- |
+| `200` | Success |
+| `201` | Created |
+| `400` | Bad Request (Check your parameters) |
+| `401` | Unauthorized (Invalid or expired token) |
+| `403` | Forbidden (Insufficient permissions) |
+| `404` | Not Found |
+| `500` | Internal Server Error |
+
+---
+💡 **Tip**: We recommend using [Insomnia](https://insomnia.rest/) or [Postman](https://www.postman.com/) to explore the API. You can import the `openapi.json` file directly into these tools.

@@ -2,6 +2,7 @@ import React from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllFunctionsAPI } from "../../data/apis/databaseFunction";
+import { CONSTANTS } from "../../constants";
 import PropTypes from "prop-types";
 
 const FunctionsStateContext = React.createContext(undefined);
@@ -20,7 +21,7 @@ const FunctionsContextProvider = ({ children }) => {
     isRefetching: isRefetchingFunctions,
     refetch: refetchFunctions,
   } = useQuery({
-    queryKey: ["DATABASE_FUNCTIONS", tenantID, databaseSchemaName],
+    queryKey: [CONSTANTS.QUERY_KEYS.DATABASE_FUNCTIONS, tenantID, databaseSchemaName],
     queryFn: () => getAllFunctionsAPI({ tenantID, databaseSchemaName }),
     refetchOnWindowFocus: false,
   });

@@ -1,7 +1,8 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { Modal, Spin, Typography } from "antd";
-import Button from "./button";
+import { Button } from "./button";
+import { Spinner } from "./spinner";
 
 const { Text } = Typography;
 
@@ -45,7 +46,7 @@ export const ConfirmationDialog = ({
               {loadingText}
             </Text>
           )}
-          <Spin size="small" />
+          <Spinner size="small" />
         </div>
       ) : (
           <Text style={{ fontSize: 13 }}>{message}</Text>

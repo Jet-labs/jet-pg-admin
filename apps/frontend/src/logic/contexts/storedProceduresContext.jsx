@@ -2,6 +2,7 @@ import React from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { getAllStoredProceduresAPI } from "../../data/apis/storedProcedure";
+import { CONSTANTS } from "../../constants";
 import PropTypes from "prop-types";
 
 const StoredProceduresStateContext = React.createContext(undefined);
@@ -20,7 +21,7 @@ const StoredProceduresContextProvider = ({ children }) => {
     isRefetching: isRefetchingStoredProcedures,
     refetch: refetchStoredProcedures,
   } = useQuery({
-    queryKey: ["STORED_PROCEDURES", tenantID, databaseSchemaName],
+    queryKey: [CONSTANTS.QUERY_KEYS.STORED_PROCEDURES, tenantID, databaseSchemaName],
     queryFn: () => getAllStoredProceduresAPI({ tenantID, databaseSchemaName }),
     refetchOnWindowFocus: false,
   });

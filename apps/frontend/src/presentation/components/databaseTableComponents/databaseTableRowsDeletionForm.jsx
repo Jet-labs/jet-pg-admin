@@ -14,21 +14,10 @@ export const DatabaseTableRowsDeletionForm = ({
   filterQuery,
   isAllRowSelectChecked,
   databaseTableRowCount,
-  rowSelectionModel,
+  rowSelectionCount,
   multipleSelectedQuery,
   reloadDatabaseTableRows,
 }) => {
-  DatabaseTableRowsDeletionForm.propTypes = {
-    tenantID: PropTypes.number.isRequired,
-    databaseSchemaName: PropTypes.string.isRequired,
-    databaseTableName: PropTypes.string.isRequired,
-    filterQuery: PropTypes.string,
-    isAllRowSelectChecked: PropTypes.bool.isRequired,
-    databaseTableRowCount: PropTypes.number.isRequired,
-    rowSelectionModel: PropTypes.array.isRequired,
-    multipleSelectedQuery: PropTypes.string,
-    reloadDatabaseTableRows: PropTypes.func,
-  };
   const { showConfirmation } = useGlobalUI();
   const {
     mutate: bulkDeleteDatabaseTableRows,
@@ -54,7 +43,7 @@ export const DatabaseTableRowsDeletionForm = ({
   });
 
   const _handleBulkDeleteDatabaseTableRows = async () => {
-    await showConfirmation({
+    const confirmed = await showConfirmation({
       title:
         CONSTANTS.STRINGS.DATABASE_TABLE_VIEW_CHANGES_DELETE_ROWS_DIALOG_TITLE,
       message:
@@ -63,7 +52,9 @@ export const DatabaseTableRowsDeletionForm = ({
       confirmText: "Delete",
       cancelText: "Cancel",
     });
-    bulkDeleteDatabaseTableRows();
+    if (confirmed) {
+      bulkDeleteDatabaseTableRows();
+    }
   };
 
   return (
@@ -79,9 +70,24 @@ export const DatabaseTableRowsDeletionForm = ({
           ? "Deleting selected rows..."
           : `Delete ${isAllRowSelectChecked
             ? databaseTableRowCount
-            : rowSelectionModel?.length
-          } ${rowSelectionModel?.length == 1 ? "row" : "rows"}`}
+            : rowSelectionCount
+          } ${(isAllRowSelectChecked ? databaseTableRowCount : rowSelectionCount) === 1
+            ? "row"
+            : "rows"
+          }`}
       </Button>
     </>
   );
+};
+
+DatabaseTableRowsDeletionForm.propTypes = {
+  tenantID: PropTypes.number.isRequired,
+  databaseSchemaName: PropTypes.string.isRequired,
+  databaseTableName: PropTypes.string.isRequired,
+  filterQuery: PropTypes.string,
+  isAllRowSelectChecked: PropTypes.bool.isRequired,
+  databaseTableRowCount: PropTypes.number.isRequired,
+  rowSelectionCount: PropTypes.number.isRequired,
+  multipleSelectedQuery: PropTypes.string,
+  reloadDatabaseTableRows: PropTypes.func,
 };

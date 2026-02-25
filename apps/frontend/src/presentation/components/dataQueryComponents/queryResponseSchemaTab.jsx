@@ -1,32 +1,32 @@
-import { loadLanguage } from "@uiw/codemirror-extensions-langs";
-import { githubLight } from "@uiw/codemirror-theme-github";
-import CodeMirror from "@uiw/react-codemirror";
+import PropTypes from "prop-types";
 import React from "react";
 import jsonSchemaGenerator from "to-json-schema";
-import PropTypes from "prop-types";
+import { CodeEditorField } from "../ui/codeEditorField";
 
 export const QueryResponseSchemaTab = ({ data }) => {
-    QueryResponseSchemaTab.propTypes = {
-        data: PropTypes.object,
-    };
-    const dataSchema = jsonSchemaGenerator(
-        data ? data : { arrays: { mode: "all" } }
-    );
+    const dataSchema = React.useMemo(() => {
+        return jsonSchemaGenerator(data ? data : { arrays: { mode: "all" } });
+    }, [data]);
+
+    const formattedSchema = React.useMemo(() => {
+        return JSON.stringify(dataSchema, null, 2);
+    }, [dataSchema]);
+
     return (
-        <div className="w-100 flex-grow h-full overflow-y-auto ">
-            <CodeMirror
-                value={JSON.stringify(dataSchema, null, 2)}
-                // height="400px"
-                theme={githubLight}
-                extensions={[loadLanguage("json")]}
-                style={{
-                    width: "100%",
-                    borderWidth: 0,
-                    borderBottomWidth: 1,
-                    outline: "none",
-                }}
-                className="border-slate-300 focus:border-slate-300 focus:outline-slate-300 flex-grow non-focusable-code-editor !h-full"
+        <div className="w-full h-full">
+            <CodeEditorField
+                code={formattedSchema}
+                language="json"
+                readOnly={true}
+                height="100%"
+                outlined={false}
+                rounded={false}
+                className="h-full w-full"
             />
         </div>
     );
+};
+
+QueryResponseSchemaTab.propTypes = {
+    data: PropTypes.oneOfType([PropTypes.object, PropTypes.array]),
 };

@@ -16,19 +16,9 @@ export const DatabaseTableRowsExportForm = ({
   filterQuery,
   isAllRowSelectChecked,
   databaseTableRowCount,
-  rowSelectionModel,
+  rowSelectionCount,
   multipleSelectedQuery,
 }) => {
-  DatabaseTableRowsExportForm.propTypes = {
-    tenantID: PropTypes.number.isRequired,
-    databaseSchemaName: PropTypes.string.isRequired,
-    databaseTableName: PropTypes.string.isRequired,
-    filterQuery: PropTypes.string,
-    isAllRowSelectChecked: PropTypes.bool.isRequired,
-    databaseTableRowCount: PropTypes.number.isRequired,
-    rowSelectionModel: PropTypes.array.isRequired,
-    multipleSelectedQuery: PropTypes.string,
-  };
   const [isExportRowsConfirmationOpen, setIsExportRowsConfirmationOpen] =
     useState(false);
   const [exportFormat, setExportFormat] = useState("json");
@@ -75,21 +65,21 @@ export const DatabaseTableRowsExportForm = ({
         disabled={isBulkExportingDatabaseTableRows}
         className={`flex items-center rounded px-2 py-0.5 text-xs mr-2 ${
           isBulkExportingDatabaseTableRows
-            ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-          : "bg-white text-primary border border-primary hover:bg-primary/10"
+            ? "bg-surface-300 text-muted-foreground cursor-not-allowed"
+          : "bg-card text-primary border border-primary hover:bg-primary/10"
         }`}
       >
         {isBulkExportingDatabaseTableRows ? (
           <>
             Exporting selected rows...
-            <Spin size="small" className="ml-2" />
+            <Spinner size="small" className="ml-2" />
           </>
         ) : (
           `Export ${
             isAllRowSelectChecked
               ? databaseTableRowCount
-              : rowSelectionModel?.length
-          } ${rowSelectionModel?.length === 1 ? "row" : "rows"}`
+              : rowSelectionCount
+            } ${rowSelectionCount === 1 ? "row" : "rows"}`
         )}
       </Button>
 
@@ -137,4 +127,15 @@ export const DatabaseTableRowsExportForm = ({
       </Modal>
     </>
   );
+};
+
+DatabaseTableRowsExportForm.propTypes = {
+  tenantID: PropTypes.number.isRequired,
+  databaseSchemaName: PropTypes.string.isRequired,
+  databaseTableName: PropTypes.string.isRequired,
+  filterQuery: PropTypes.string,
+  isAllRowSelectChecked: PropTypes.bool.isRequired,
+  databaseTableRowCount: PropTypes.number.isRequired,
+  rowSelectionCount: PropTypes.number.isRequired,
+  multipleSelectedQuery: PropTypes.string,
 };

@@ -35,7 +35,7 @@ const PrimaryKeyConstraintSelector = ({ databaseTableColumns,selectedDatabaseTab
 
   return (
     <div className="mb-4">
-      <span className="block mb-1 text-xs font-medium text-slate-500">
+      <span className="block mb-1 text-xs font-medium text-muted-foreground">
         {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_PRIMARY_KEY_TITLE}
       </span>
       <div className="relative w-full flex flex-col justify-start items-stretch">
@@ -64,10 +64,10 @@ const PrimaryKeyConstraintSelector = ({ databaseTableColumns,selectedDatabaseTab
             }}
           >
             <Button
-              type="button"
+
               variant="outline"
               size="sm"
-              startIcon={<FaPlus className="h-3 w-3" />}
+              icon={<FaPlus className="h-3 w-3" />}
             >
               {CONSTANTS.STRINGS.TABLE_EDITOR_FORM_PRIMARY_KEY_COLUMN_LABEL}
             </Button>
@@ -77,7 +77,7 @@ const PrimaryKeyConstraintSelector = ({ databaseTableColumns,selectedDatabaseTab
             (column, index) => (
               <span
                 key={index}
-                className="text-xs text-slate-700 border bg-white px-2 py-1 border-slate-300 rounded"
+                className="text-xs text-foreground border bg-card px-2 py-1 border-border rounded"
               >
                 {column}
               </span>
@@ -129,16 +129,16 @@ export const DatabaseTablePrimaryColumnSelection = ({
   console.log({ databaseTablePrimaryKey ,databaseTableColumns,getUserConfigError});
   return databaseTablePrimaryKey && databaseTableName ? (
     <div className="w-full flex flex-col justify-start items-center h-full">
-      <div className="flex flex-row justify-between items-center w-full px-3 py-2 border-b border-gray-200 ">
+      <div className="flex flex-row justify-between items-center w-full px-3 py-2 border-b border-border ">
         <div className="w-full  flex flex-col justify-center items-start">
-          <h1 className="text-lg font-bold leading-tight tracking-tight text-slate-700">
+          <h1 className="text-lg font-bold leading-tight tracking-tight text-foreground">
             {databaseTableName}
           </h1>
           <span className="text-xs text-primary mt-2">{`Custom primary key: ${databaseTablePrimaryKey}`}</span>
         </div>
         <div className="flex flex-row justify-center items-center gap-2">
           {isUpdatingUserConfig ? (
-            <Spin size="small" />
+            <Spinner size="small" />
           ) : (
             <div>
               <PrimaryKeyConstraintSelector
@@ -171,13 +171,13 @@ export const DatabaseTablePrimaryColumnSelection = ({
       error={getUserConfigError}
     >
       <div className="h-full w-full flex justify-center items-center p-6">
-        <div className="bg-white p-8 max-w-md text-center">
+          <div className="bg-card p-8 max-w-md text-center">
           <div className="flex justify-center mb-4">
               <div className="bg-primary/10 p-4 rounded-full">
                 <MdOutlineVpnKeyOff className="text-primary text-4xl" />
             </div>
           </div>
-          <h2 className="text-xl font-bold text-slate-700 mb-2">
+            <h2 className="text-xl font-bold text-foreground mb-2">
             {CONSTANTS.STRINGS.DATABASE_TABLE_NO_PRIMARY_KEY_TITLE}
           </h2>
           <p className="text-slate-600 mb-6">
@@ -185,7 +185,7 @@ export const DatabaseTablePrimaryColumnSelection = ({
           </p>
           <div className="flex flex-row justify-center items-center gap-2">
             {isUpdatingUserConfig ? (
-                <Spin size="small" />
+                <Spinner size="small" />
             ) : (
               <div>
                 <PrimaryKeyConstraintSelector

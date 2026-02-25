@@ -1,131 +1,163 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-@layer base {
-  :root {
-    /* Base HSL values */
-      --background: 0 0% 100%;
-      /* White */
-      --foreground: 222.2 84% 4.9%;
-      /* Slate-950 */
-
-    --card: 0 0% 100%;
-      --card-foreground: 222.2 84% 4.9%;
-
-    --popover: 0 0% 100%;
-      --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 238 87% 67%;
-      /* Indigo-500 */
-      --primary-foreground: 210 40% 98%;
-
-    --secondary: 210 40% 96.1%;
-      /* Slate-100 */
-      --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 210 40% 96.1%;
-      --muted-foreground: 215.4 16.3% 46.9%;
-      /* Slate-500 */
-
-    --accent: 210 40% 96.1%;
-      --accent-foreground: 222.2 47.4% 11.2%;
-
-    --destructive: 0 84.2% 60.2%;
-      --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-      /* Slate-200 */
-      --input: 214.3 31.8% 91.4%;
-      --ring: 238 87% 67%;
-      /* Indigo-500 */
-
-    --radius: 0.5rem;
-    }
-
-    .dark {
-      --background: 222.2 84% 4.9%;
-      /* Slate-950 */
-      --foreground: 210 40% 98%;
-      /* Slate-50 */
-
-    --card: 222.2 84% 4.9%;
-      --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-      --popover-foreground: 210 40% 98%;
-
-    --primary: 238 87% 67%;
-      /* Indigo-400 */
-      --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-      /* Slate-800 */
-      --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-      --muted-foreground: 215 20.2% 65.1%;
-      /* Slate-400 */
-
-    --accent: 217.2 32.6% 17.5%;
-      --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-      --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-      /* Slate-800 */
-      --input: 217.2 32.6% 17.5%;
-      --ring: 238 67% 67%;
-      /* Indigo-400 */
-    }
-}
 
 @layer base {
-  * {
-    @apply border-border;
-  }
+    :root {
+            --background: 0 0% 100%;
+        --foreground: 222.2 84% 4.9%;
+
+        --card: 0 0% 100%;
+            --card-foreground: 222.2 84% 4.9%;
+
+        --popover: 0 0% 100%;
+            --popover-foreground: 222.2 84% 4.9%;
+
+        --primary: 238 87% 67%;
+        --primary-foreground: 210 40% 98%;
+
+        --secondary: 210 40% 96.1%;
+        --secondary-foreground: 222.2 47.4% 11.2%;
+
+        --muted: 210 40% 96.1%;
+            --muted-foreground: 215.4 16.3% 46.9%;
+
+        --accent: 210 40% 96.1%;
+            --accent-foreground: 222.2 47.4% 11.2%;
+
+        --destructive: 0 84.2% 60.2%;
+            --destructive-foreground: 210 40% 98%;
+
+        --border: 214.3 31.8% 91.4%;
+        --input: 214.3 31.8% 91.4%;
+            --ring: 238 87% 67%;
+
+        --radius: 0.5rem;
+    --surface-50: 210 40% 98%;
+        --surface-100: 210 40% 96.1%;
+        --surface-200: 214.3 31.8% 91.4%;
+        --surface-300: 212.7 26.8% 83.9%;
+        --surface-400: 215 20.2% 65.1%;
+        --surface-500: 215.4 16.3% 46.9%;
+        --surface-600: 215.3 19.3% 34.5%;
+        --surface-700: 215.3 25% 26.7%;
+        --surface-800: 217.2 32.6% 17.5%;
+        --surface-900: 222.2 47.4% 11.2%;
+        --surface-950: 222.2 84% 4.9%;
+    }
+
+                                .dark {
+            /* Neutral modern dark background */
+                --background: 220 10% 8%;
+                --foreground: 0 0% 95%;
+                --card: 220 10% 11%;
+                --card-foreground: 0 0% 95%;
+                --popover: 220 10% 11%;
+                --popover-foreground: 0 0% 95%;
+            
+                --primary: 238 87% 67%;
+            --primary-foreground: 0 0% 100%;
+                --secondary: 220 10% 14%;
+                --secondary-foreground: 0 0% 92%;
+                --muted: 220 8% 16%;
+                --muted-foreground: 0 0% 65%;
+                --accent: 220 8% 16%;
+                --accent-foreground: 0 0% 95%;
+                --destructive: 0 62% 40%;
+                    --destructive-foreground: 0 0% 100%;
+                    --border: 220 8% 18%;
+                    --input: 220 8% 18%;
+                    --ring: 238 87% 67%;
+                    /* Neutral Surface Scale */
+                    --surface-50: 220 10% 8%;
+                    --surface-100: 220 10% 11%;
+                    --surface-200: 220 10% 14%;
+                    --surface-300: 220 8% 18%;
+                    --surface-400: 220 8% 22%;
+                    --surface-500: 220 8% 30%;
+                    --surface-600: 220 6% 45%;
+                    --surface-700: 220 6% 60%;
+                    --surface-800: 220 5% 75%;
+                    --surface-900: 220 5% 85%;
+                    --surface-950: 220 5% 92%;
+                }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                * {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @apply border-border;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                }
+
     body {
-    @apply bg-background text-foreground;
-      font-family: 'Inter', sans-serif;
-      font-feature-settings: "rlig" 1, "calt" 1;
+        @apply bg-background text-foreground;
+        font-family: "Inter", sans-serif;
+            font-feature-settings: "rlig" 1, "calt" 1;
     }
+
     h1,
     h2,
     h3,
     h4,
     h5,
     h6 {
-      @apply font-heading font-semibold tracking-tight;
+        @apply font-heading font-semibold tracking-tight;
     }
 }
 
-/* Scrollbar Styling */
 ::-webkit-scrollbar {
-  width: 8px;
+    width: 8px;
     height: 8px;
 }
+
 ::-webkit-scrollbar-track {
-  @apply bg-transparent;
+    background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/30 transition-colors;
+    @apply bg-muted-foreground/20 rounded-full transition-colors;
 }
 
-/* Glass Utilities */
-.glass {
-  @apply bg-white/70 dark:bg-slate-950/70 backdrop-blur-md border border-white/20 dark:border-slate-800/50 shadow-glass;
-}
-.glass-panel {
-  @apply bg-white/40 dark:bg-slate-900/40 backdrop-blur-sm border border-white/10 dark:border-slate-800/30;
+::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/30;
 }
 
-/* Override existing aggressively scoped overrides if necessary, or just rely on cascade */
-/* We remove the broad !important rules for MuiTypography etc to let Tailwind utility classes work */
 
-/* CodeMirror Fixes */
+
+@layer components {
+    .glass {
+        @apply bg-white/70 dark:bg-slate-950/70 backdrop-blur-md border border-white/20 dark:border-slate-800/50 shadow-lg;
+        }
+
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                .glass-panel {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @apply bg-white/40 dark:bg-slate-900/40 backdrop-blur-sm border border-white/10 dark:border-slate-800/30;
+    
+}
+
+}
+
+/* Ant Design Tabs: ensure flex layout chain for scrollable content */
+.ant-tabs.h-full {
+    display: flex;
+    flex-direction: column;
+}
+
+.ant-tabs.h-full>.ant-tabs-content-holder {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ant-tabs.h-full>.ant-tabs-content-holder>.ant-tabs-content {
+    height: 100%;
+}
+
+.ant-tabs.h-full>.ant-tabs-content-holder>.ant-tabs-content>.ant-tabs-tabpane-active {
+    height: 100%;
+    overflow: hidden;
+}
+
 .cm-focused {
-  outline-style: solid !important;
+    outline-style: solid !important;
 }
+
 .non-focusable-code-editor .cm-focused {
-  outline: none !important;
+    outline: none !important;
 }

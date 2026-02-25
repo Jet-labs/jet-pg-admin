@@ -1,105 +1,27 @@
 import React from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useParams, Link } from "react-router-dom";
-import { Spinner } from "../../components/ui/spinner";
+import { useParams } from "react-router-dom";
 import { TbMathFunction } from "react-icons/tb";
-import { MdChevronRight } from "react-icons/md";
-import { getAllFunctionsAPI } from "../../../data/apis/databaseFunction";
-import { CONSTANTS } from "../../../constants";
-import { extractError } from "../../../utils/error";
+import { DatabaseFunctionGrid } from "../../components/databaseFunctionComponents/databaseFunctionGrid";
 
 const ViewFunctionsPage = () => {
   const { tenantID, databaseSchemaName } = useParams();
-
-  const {
-    isLoading,
-    data: functions,
-    error,
-  } = useQuery({
-    queryKey: ["DATABASE_FUNCTIONS", tenantID, databaseSchemaName],
-    queryFn: () => getAllFunctionsAPI({ tenantID, databaseSchemaName }),
-    refetchOnWindowFocus: false,
-  });
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <Spinner size="small" />
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded m-4">
-        <h3 className="font-semibold mb-1">Error loading functions</h3>
-        <p className="text-sm">{extractError(error)}</p>
-      </div>
-    );
-  }
 
   return (
     <div className="p-4 h-full overflow-auto">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-700">Functions</h1>
-          <p className="text-sm text-slate-500">
-            {functions?.length || 0} functions in {databaseSchemaName} schema
+          <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
+            <TbMathFunction className="text-primary" /> Functions
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Manage functions in {databaseSchemaName}
           </p>
         </div>
       </div>
-
-      {functions && functions.length > 0 ? (
-        <div className="grid gap-3">
-          {functions.map((func) => (
-            <Link
-              key={func.function_name}
-              to={CONSTANTS.ROUTES.VIEW_FUNCTION_BY_NAME.path(
-                tenantID,
-                databaseSchemaName,
-                func.function_name
-              )}
-              className="block p-4 bg-white border border-slate-200 rounded hover:border-primary hover:shadow-sm transition-all"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-primary/10 rounded">
-                    <TbMathFunction size={20} className="text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="text-base font-semibold text-slate-700">
-                      {func.function_name}
-                      <span className="text-slate-400 font-normal">({func.arguments || ""})</span>
-                    </h3>
-                    <div className="flex gap-3 mt-1">
-                      <span className="text-xs text-slate-400">
-                        → {func.return_type}
-                      </span>
-                      <span className="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">
-                        {func.volatility}
-                      </span>
-                      <span className="text-xs text-slate-400">
-                        {func.language}
-                      </span>
-                    </div>
-                    {func.description && (
-                      <p className="text-sm text-slate-500 truncate max-w-md mt-1">
-                        {func.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <MdChevronRight size={20} className="text-slate-400" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className="flex flex-col items-center justify-center h-64 text-slate-500">
-          <TbMathFunction size={48} className="mb-2 text-slate-300" />
-          <p>No functions found in this schema</p>
-        </div>
-      )}
+      <DatabaseFunctionGrid
+        tenantID={tenantID}
+        databaseSchemaName={databaseSchemaName}
+      />
     </div>
   );
 };

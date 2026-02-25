@@ -49,7 +49,7 @@ export const TenantAdditionForm = () => {
     <div className="flex w-full h-full flex-col justify-start items-center overflow-hidden">
       <section className="max-w-3xl w-full">
         <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
-          <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl ">
+          <h1 className="text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl ">
             {CONSTANTS.STRINGS.ADD_TENANT_FORM_TITLE}
           </h1>
           <form
@@ -59,7 +59,7 @@ export const TenantAdditionForm = () => {
             <TenantEditor tenantEditorForm={addTenantForm} />
 
             <Button
-              type="submit"
+              htmlType="submit"
               loading={isCreatingNewTenant}
               disabled={isCreatingNewTenant}
             >

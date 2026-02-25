@@ -89,12 +89,18 @@ export const DatabaseTableAdditionForm = ({ tenantID, databaseSchemaName }) => {
   });
 
   return (
-    <section className="max-w-3xl w-full">
-      <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl  p-3">
-        {CONSTANTS.STRINGS.ADD_TABLE_FORM_TITLE}
-      </h1>
+    <div className="flex flex-col gap-4 w-full max-w-4xl py-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-xl font-semibold leading-tight tracking-tight text-foreground md:text-2xl">
+          {CONSTANTS.STRINGS.ADD_TABLE_FORM_TITLE}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Create a new table in the database schema.
+        </p>
+      </div>
+
       <form
-        className="space-y-3 md:space-y-4 p-3"
+        className="flex flex-col gap-4 w-full"
         onSubmit={tableAdditionForm.handleSubmit}
       >
         {tableAdditionForm && (
@@ -103,9 +109,11 @@ export const DatabaseTableAdditionForm = ({ tenantID, databaseSchemaName }) => {
             tenantID={tenantID}
           />
         )}
-        <div className="w-full flex flex-row justify-end">
+        <div className="w-full flex flex-row justify-end mt-4">
           <Button
-            type="submit"
+            htmlType="submit"
+            type="primary"
+            size="middle"
             loading={isAddingDatabaseTable}
             disabled={isAddingDatabaseTable}
           >
@@ -113,7 +121,6 @@ export const DatabaseTableAdditionForm = ({ tenantID, databaseSchemaName }) => {
           </Button>
         </div>
       </form>
-      <div className="w-full h-full overflow-y-auto"></div>
-    </section>
+    </div>
   );
 };

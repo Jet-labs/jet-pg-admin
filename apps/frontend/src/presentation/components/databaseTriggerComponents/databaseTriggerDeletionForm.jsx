@@ -9,6 +9,7 @@ import { CONSTANTS } from "../../../constants";
 import { deleteDatabaseTriggerByNameAPI } from "../../../data/apis/databaseTrigger";
 import { useGlobalUI } from "../../../logic/contexts/globalUIContext";
 import { displayError, displaySuccess } from "../../../utils/notification";
+import { DeleteOutlined } from "@ant-design/icons";
 
 export const DatabaseTriggerDeletionForm = ({
   tenantID,
@@ -68,13 +69,15 @@ export const DatabaseTriggerDeletionForm = ({
       <Button
         onClick={_handleDeleteDashboard}
         disabled={isDeletingDatabaseTrigger}
-        type="button"
-        variant="danger-soft"
+
+
         loading={isDeletingDatabaseTrigger}
         className="ms-2"
-        size="sm"
+        size="middle"
+        variant="outlined"
+        color="danger"
+        icon={<DeleteOutlined />}
       >
-        <MdDeleteOutline className="text-xl text-red-600 hover:text-red-700" />
       </Button>
     </>
   );

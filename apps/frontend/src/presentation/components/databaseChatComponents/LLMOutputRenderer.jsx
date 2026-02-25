@@ -26,7 +26,7 @@ SyntaxHighlighter.registerLanguage('js', javascript);
 import { LiveProvider, LivePreview, LiveError } from "react-live";
 import * as Recharts from "recharts";
 import { IoDownloadOutline, IoCodeSlash, IoStatsChart } from "react-icons/io5";
-import Button from "../../components/ui/button";
+import { Button } from "../../components/ui/button";
 
 /**
  * Helper: Safely extract text from React children
@@ -44,18 +44,18 @@ const extractTextFromNode = (node) => {
  */
 const MarkdownComponent = ({ blockMatch }) => {
     return (
-        <div className="prose prose-slate prose-sm max-w-none leading-relaxed text-slate-700">
+        <div className="prose prose-slate prose-sm max-w-none leading-relaxed text-foreground">
             <ReactMarkdown
                 remarkPlugins={[remarkGfm]}
                 components={{
                     table: ({ children }) => (
-                        <div className="overflow-hidden border border-slate-200 rounded-lg my-4">
+                        <div className="overflow-hidden border border-border rounded-lg my-4">
                             <table className="min-w-full divide-y divide-slate-200">{children}</table>
                         </div>
                     ),
-                    thead: ({ children }) => <thead className="bg-slate-50">{children}</thead>,
+                    thead: ({ children }) => <thead className="bg-surface-50">{children}</thead>,
                     th: ({ children }) => (
-                        <th className="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                        <th className="px-4 py-3 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                             {children}
                         </th>
                     ),
@@ -70,7 +70,7 @@ const MarkdownComponent = ({ blockMatch }) => {
 
                         if (!inline && match) {
                             return (
-                                <div className="rounded-lg overflow-hidden my-4 border border-slate-200 bg-[#1d1f21]">
+                                <div className="rounded-lg overflow-hidden my-4 border border-border bg-[#1d1f21]">
                                     <div className="px-4 py-2 bg-[#2d2f31] border-b border-gray-700 flex items-center gap-2">
                                         <span className="text-xs text-gray-400 font-mono ml-2">{match[1]}</span>
                                     </div>
@@ -87,7 +87,7 @@ const MarkdownComponent = ({ blockMatch }) => {
                             );
                         }
                         return (
-                            <code className="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-sm font-medium" {...props}>
+                            <code className="bg-surface-100 text-foreground px-1.5 py-0.5 rounded text-sm font-medium" {...props}>
                                 {children}
                             </code>
                         );
@@ -124,7 +124,7 @@ const CodeBlockComponent = ({ blockMatch }) => {
         : code.replace(/^```\w*\n?|```$/g, "");
 
     return (
-        <div className="rounded-lg overflow-hidden my-4 border border-slate-200 bg-[#1d1f21]">
+        <div className="rounded-lg overflow-hidden my-4 border border-border bg-[#1d1f21]">
             <div className="px-4 py-2 bg-[#2d2f31] border-b border-gray-700 flex items-center gap-2">
                 <span className="text-xs text-gray-400 font-mono">{language}</span>
             </div>
@@ -155,10 +155,10 @@ CodeBlockComponent.propTypes = {
  * Card Container Helper
  */
 const ResultCard = ({ title, icon: Icon, children, action }) => (
-    <div className="my-5 bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-slate-700 font-medium text-sm">
-                {Icon && <Icon className="text-slate-500" />}
+    <div className="my-5 bg-card border border-border rounded-lg overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-100 bg-surface-50 flex items-center justify-between">
+            <div className="flex items-center gap-2 text-foreground font-medium text-sm">
+                {Icon && <Icon className="text-muted-foreground" />}
                 {title}
             </div>
             {action}
@@ -208,7 +208,7 @@ const ChartRenderer = ({ jsx, data, chartType }) => {
                     scope={{ React, ...rechartsScope, data: processedData }}
                     noInline={false}
                 >
-                    <LiveError className="text-red-500 text-xs p-2 bg-red-50 rounded mb-2" />
+                    <LiveError className="text-destructive text-xs p-2 bg-destructive/10 rounded mb-2" />
                     <LivePreview />
                 </LiveProvider>
             </div>
@@ -236,7 +236,7 @@ const DataTableRenderer = ({ columns, rows, rowCount }) => {
                 <Button
                     variant="default"
                     size="sm"
-                    startIcon={<IoDownloadOutline className="text-sm" />}
+                    icon={<IoDownloadOutline className="text-sm" />}
                 >
                     Export CSV
                 </Button>
@@ -246,7 +246,7 @@ const DataTableRenderer = ({ columns, rows, rowCount }) => {
                 <thead>
                     <tr className="border-b-2 border-slate-100">
                         {columns.map((col) => (
-                            <th key={col} className="px-3 py-2 font-semibold text-slate-600 bg-white sticky top-0">
+                            <th key={col} className="px-3 py-2 font-semibold text-slate-600 bg-card sticky top-0">
                                 {col}
                             </th>
                         ))}
@@ -254,9 +254,9 @@ const DataTableRenderer = ({ columns, rows, rowCount }) => {
                 </thead>
                 <tbody className="divide-y divide-slate-50">
                     {displayRows.map((row, i) => (
-                        <tr key={i} className="hover:bg-slate-50 transition-colors group">
+                        <tr key={i} className="hover:bg-surface-50 transition-colors group">
                             {columns.map((col) => (
-                                <td key={col} className="px-3 py-2 text-slate-600 whitespace-nowrap group-hover:text-slate-900">
+                                <td key={col} className="px-3 py-2 text-slate-600 whitespace-nowrap group-hover:text-foreground">
                                     {row[col] === null ? <span className="text-slate-300 italic">null</span> : String(row[col])}
                                 </td>
                             ))}
@@ -306,13 +306,13 @@ const SQLPreviewRenderer = ({ query, collapsible = true }) => {
             <div className="mt-2">
                 <details className="group">
                     <summary className="list-none cursor-pointer">
-                        <div className="inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-primary transition-colors px-2 py-1.5 rounded-lg hover:bg-slate-100">
+                        <div className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-primary transition-colors px-2 py-1.5 rounded-lg hover:bg-surface-100">
                             <IoCodeSlash />
                             <span>View Generated SQL</span>
                             <svg className="w-3 h-3 transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                         </div>
                     </summary>
-                    <div className="mt-2 pl-1 border-l-2 border-slate-200">
+                    <div className="mt-2 pl-1 border-l-2 border-border">
                         <CodeView />
                     </div>
                 </details>
@@ -355,11 +355,11 @@ export const DatabaseChatRenderer = ({ response }) => {
                             return <ChartRenderer key={index} {...block} />;
                         case "error":
                             return (
-                                <div key={index} className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm flex gap-3 items-start">
+                                <div key={index} className="bg-destructive/10 border border-red-200 text-destructive px-4 py-3 rounded-lg text-sm flex gap-3 items-start">
                                     
                                     <div className="w-full break-words">
                                         
-                                        <span className="text-red-700">{block.content}
+                                        <span className="text-destructive">{block.content}
                                             </span>
                                         </div>
                                 </div>

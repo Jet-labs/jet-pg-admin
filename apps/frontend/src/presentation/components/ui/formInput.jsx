@@ -23,7 +23,7 @@ export const FormInput = ({
         )}
       </Text>
     )}
-    <Input status={error ? "error" : ""} size="small" {...props} />
+    <Input status={error ? "error" : ""}  {...props} />
     {error && (
       <Text type="danger" style={{ fontSize: 11, marginTop: 2, display: "block" }}>
         {error}

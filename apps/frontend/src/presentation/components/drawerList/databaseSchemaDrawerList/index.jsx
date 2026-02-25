@@ -1,56 +1,42 @@
 import { Link, useLocation, useParams } from "react-router-dom";
-
 import React, { useMemo } from "react";
 import { FaDatabase } from "react-icons/fa";
 import { VscGithubAction } from "react-icons/vsc";
-import { MdTableView, MdFunctions, MdSettings } from "react-icons/md";
+import { MdTableView, MdFunctions } from "react-icons/md";
 import { TbMathFunction } from "react-icons/tb";
 import { CONSTANTS } from "../../../../constants";
+import { Text } from "../../ui/typography";
 
 export const DatabaseSchemaDrawerList = () => {
   const location = useLocation();
   const { databaseSchemaName, tenantID } = useParams();
+
   const drawerList = useMemo(() => {
     return [
       {
         text: "Tables",
-        icon: <FaDatabase size={24} className="!text-sm" />,
-        to: CONSTANTS.ROUTES.VIEW_DATABASE_TABLES.path(
-          tenantID,
-          databaseSchemaName
-        ),
+        icon: <FaDatabase size={18} />,
+        to: CONSTANTS.ROUTES.VIEW_DATABASE_TABLES.path(tenantID, databaseSchemaName),
       },
       {
         text: "Views",
-        icon: <MdTableView size={24} className="!text-sm" />,
-        to: CONSTANTS.ROUTES.VIEW_DATABASE_VIEWS.path(
-          tenantID,
-          databaseSchemaName
-        ),
+        icon: <MdTableView size={18} />,
+        to: CONSTANTS.ROUTES.VIEW_DATABASE_VIEWS.path(tenantID, databaseSchemaName),
       },
       {
         text: "Functions",
-        icon: <TbMathFunction size={24} className="!text-sm" />,
-        to: CONSTANTS.ROUTES.VIEW_FUNCTIONS.path(
-          tenantID,
-          databaseSchemaName
-        ),
+        icon: <TbMathFunction size={18} />,
+        to: CONSTANTS.ROUTES.VIEW_FUNCTIONS.path(tenantID, databaseSchemaName),
       },
       {
         text: "Procedures",
-        icon: <MdFunctions size={24} className="!text-sm" />,
-        to: CONSTANTS.ROUTES.VIEW_STORED_PROCEDURES.path(
-          tenantID,
-          databaseSchemaName
-        ),
+        icon: <MdFunctions size={18} />,
+        to: CONSTANTS.ROUTES.VIEW_STORED_PROCEDURES.path(tenantID, databaseSchemaName),
       },
       {
         text: "Triggers",
-        icon: <VscGithubAction size={24} className="!text-sm" />,
-        to: CONSTANTS.ROUTES.VIEW_DATABASE_TRIGGERS.path(
-          tenantID,
-          databaseSchemaName
-        ),
+        icon: <VscGithubAction size={18} />,
+        to: CONSTANTS.ROUTES.VIEW_DATABASE_TRIGGERS.path(tenantID, databaseSchemaName),
       },
     ];
   }, [tenantID, databaseSchemaName]);
@@ -58,45 +44,39 @@ export const DatabaseSchemaDrawerList = () => {
   return (
     <aside
       id="logo-sidebar"
-      className="h-[calc(100vh-50px)] overflow-y-auto transition-transform bg-white border-r border-slate-200"
+      className="h-[calc(100vh-50px)] w-24 flex-shrink-0 overflow-y-auto bg-surface-50 border-r border-border/50 transition-all custom-scrollbar"
       aria-label="Sidebar"
     >
-      <div className=" bg-white p-2 w-full overflow-y-auto h-full">
+      <div className="flex flex-col gap-1 p-2 w-full h-full">
         {drawerList?.map((item) => {
           const isCurrentPage = location.pathname.includes(item.to);
 
           return (
-            <Link to={item.to} key={item.text} className="focus:outline-none ">
+            <Link to={item.to} key={item.text} className="focus:outline-none block w-full">
               <div
-                className={`flex flex-col items-center justify-center w-full rounded mb-2 p-3 ${
+                className={`group flex flex-col items-center justify-center w-full rounded-md py-3 transition-colors duration-200 ${
                   isCurrentPage
-                  ? "bg-primary/10"
-                  : "bg-gray-100 hover:bg-primary/10"
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-surface-100/80 hover:text-foreground"
                 }`}
               >
                 <div
-                  className={`flex flex-col items-center justify-center ${
-                    isCurrentPage ? "text-primary" : "text-gray-600"
+                  className={`flex flex-col items-center justify-center mb-1 max-h-min max-w-min mx-auto transition-transform duration-200 ${!isCurrentPage ? "group-hover:scale-110" : "scale-105"
                   }`}
                 >
                   {item.icon}
                 </div>
-                {
-                  <p
-                    className={`mt-1 text-xs font-semibold ${
-                      isCurrentPage ? "text-primary" : "text-gray-600"
+                <Text
+                  size="sm"
+                  className={`text-[10px] font-medium tracking-wide text-center leading-tight ${isCurrentPage ? "text-primary" : "text-inherit"
                     }`}
-                  >
-                    {item.text}
-                  </p>
-                }
+                >
+                  {item.text}
+                </Text>
               </div>
             </Link>
           );
         })}
-        {/* <span className="absolute bottom-0 py-2 text-center text-xs font-bold text-gray-600">
-          Version {CONSTANTS.APP_NAME}
-        </span> */}
       </div>
     </aside>
   );

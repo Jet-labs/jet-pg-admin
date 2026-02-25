@@ -107,7 +107,7 @@ export const TenantRoleUpdationForm = () => {
         error={loadTenantRoleByIDError}
       >
         <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
-          <h1 className="text-xl font-bold leading-tight tracking-tight text-slate-700 md:text-2xl ">
+          <h1 className="text-xl font-bold leading-tight tracking-tight text-foreground md:text-2xl ">
             {CONSTANTS.STRINGS.TENANT_ROLE_UPDATION_TITLE}
           </h1>
           {updateTenantRoleByIDForm && tenantRoleID && (
@@ -118,7 +118,7 @@ export const TenantRoleUpdationForm = () => {
               <div>
                 <label
                   htmlFor="roleTitle"
-                  className="block mb-1 text-sm font-medium text-slate-500"
+                  className="block mb-1 text-sm font-medium text-muted-foreground"
                 >
                   {
                     CONSTANTS.STRINGS
@@ -143,7 +143,7 @@ export const TenantRoleUpdationForm = () => {
               <div>
                 <label
                   htmlFor="roleDescription"
-                  className="block mb-1 text-sm font-medium text-slate-500"
+                  className="block mb-1 text-sm font-medium text-muted-foreground"
                 >
                   {
                     CONSTANTS.STRINGS
@@ -176,7 +176,7 @@ export const TenantRoleUpdationForm = () => {
                   tenantRoleID={tenantRoleID}
                 />
                 <Button
-                  type="submit"
+                  htmlType="submit"
                   loading={isUpdatingTenantRoleByID}
                   disabled={isUpdatingTenantRoleByID}
                 >

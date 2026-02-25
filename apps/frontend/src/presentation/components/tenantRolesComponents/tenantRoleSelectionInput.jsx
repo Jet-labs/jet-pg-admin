@@ -61,14 +61,13 @@ export const TenantRoleSelectionInput = ({
       <div>
         <label
           htmlFor="roleSelection"
-          className="block text-sm font-medium text-slate-500 mb-1"
+          className="block text-sm font-medium text-muted-foreground mb-1"
         >
           {label || CONSTANTS.STRINGS.TENANT_ROLE_SELECTION_SELECT_ROLES_LABEL}
         </label>
 
         <div className="relative w-full">
           <Select
-            size="small"
             id="roleSelection"
             mode="multiple"
             value={selectedTenantRoleIDs}
@@ -78,7 +77,7 @@ export const TenantRoleSelectionInput = ({
               <div className="flex flex-col">
                 <span className="font-medium text-sm">{option.label}</span>
                 {option.data.description && (
-                  <span className="text-xs text-slate-500">{option.data.description}</span>
+                  <span className="text-xs text-muted-foreground">{option.data.description}</span>
                 )}
               </div>
             )}

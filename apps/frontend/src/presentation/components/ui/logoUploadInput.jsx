@@ -3,7 +3,7 @@ import { CONSTANTS } from "../../../constants";
 import { UploadOutlined } from "@ant-design/icons";
 import PropTypes from "prop-types";
 import { Typography, Upload, Spin } from "antd";
-import Button from "./button";
+import { Button } from "./button";
 
 const { Text } = Typography;
 
@@ -30,7 +30,7 @@ export const LogoUpload = ({ isUploadingLogo, uploadError, onLogoUpload }) => {
           disabled={isUploadingLogo}
         >
           <Button
-            startIcon={isUploadingLogo ? undefined : <UploadOutlined />}
+            icon={isUploadingLogo ? undefined : <UploadOutlined size={30} />}
             loading={isUploadingLogo}
             size="sm"
             variant={uploadError ? "destructive" : "default"}

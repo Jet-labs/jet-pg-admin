@@ -38,17 +38,17 @@ export const TenantRoleSelectionDialog = ({
   if (!isTenantRoleSelectDialogOpen) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-full max-w-lg rounded bg-white shadow-xl">
+      <div className="w-full max-w-lg rounded bg-card shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b p-2 pl-4">
-          <h2 className="text-lg font-medium text-slate-700">
+          <h2 className="text-lg font-medium text-foreground">
             {CONSTANTS.STRINGS.TENANT_ROLE_SELECTION_TITLE}
           </h2>
           <Button
             onClick={handleCloseTenantRoleSelectDialog}
             variant="ghost"
             size="icon"
-            className="rounded p-1 font-thin text-slate-700 hover:text-primary bg-white outline-none focus:outline-none border-0"
+            className="rounded p-1 font-thin text-foreground hover:text-primary bg-card outline-none focus:outline-none border-0"
           >
             <FaTimes className="h-5 w-5" />
           </Button>
@@ -58,7 +58,7 @@ export const TenantRoleSelectionDialog = ({
         <div className="p-4 space-y-4">
           <div className="grid grid-cols-1 gap-2">
             {isAdminSelectionEnabled && (
-              <div className="w-full flex flex-col bg-slate-200 justify-start items-start gap-2 p-2 border-slate-200 rounded">
+              <div className="w-full flex flex-col bg-surface-200 justify-start items-start gap-2 p-2 border-border rounded">
                 <div className="w-full flex flex-row justify-start items-center gap-2">
                   <Checkbox
                     checked={
@@ -73,11 +73,11 @@ export const TenantRoleSelectionDialog = ({
                       );
                     }}
                   />
-                  <span className="text-sm font-medium mr-2 text-slate-700">
+                  <span className="text-sm font-medium mr-2 text-foreground">
                     {CONSTANTS.STRINGS.TENANT_ROLE_SELECTION_MEMBERSHIP_LABEL}
                   </span>
                 </div>
-                <span className="text-xs font-normal text-slate-700">
+                <span className="text-xs font-normal text-foreground">
                   {CONSTANTS.STRINGS.TENANT_ROLE_SELECTION_MEMBERSHIP_INFO}
                 </span>
               </div>

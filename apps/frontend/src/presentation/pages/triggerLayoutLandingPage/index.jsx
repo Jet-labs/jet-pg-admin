@@ -4,7 +4,7 @@ const TriggerLayoutLandingPage = () => {
   const { tenantID, databaseSchemaName } = useParams();
 
   return (
-    <div className="text-slate-500">TriggerLayoutLandingPage</div>
+    <div className="text-muted-foreground">TriggerLayoutLandingPage</div>
   );
 };
 

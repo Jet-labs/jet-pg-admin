@@ -432,6 +432,23 @@ export const databaseTableBulkRowExportAPI = async ({
       );
 
       if (response.data) {
+        if (response.data.type === "application/json") {
+          // If the server returned JSON despite the blob request, it might be an error
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const result = JSON.parse(reader.result);
+              if (result.error) {
+                displayError(result.error);
+              }
+            } catch (e) {
+              // Not JSON after all, or some other issue
+            }
+          };
+          reader.readAsText(response.data);
+          return false;
+        }
+
         let blob;
         if (exportFormat === "json") {
           // Create a FileReader to read the Blob as text
@@ -447,8 +464,6 @@ export const databaseTableBulkRowExportAPI = async ({
           triggerDownload(blob, `data.${exportFormat}`);
         }
         return true;
-      } else if (response.data.error) {
-        throw response.data.error;
       } else {
         throw CONSTANTS.ERROR_CODES.SERVER_ERROR;
       }

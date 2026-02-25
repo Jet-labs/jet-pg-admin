@@ -91,11 +91,11 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-3 border-b border-slate-200">
-        <h2 className="text-lg font-bold text-slate-700">
+      <div className="p-3 border-b border-border">
+        <h2 className="text-lg font-bold text-foreground">
           {CONSTANTS.STRINGS.RAW_QUERY_EXCECUTOR_TITLE}
         </h2>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-muted-foreground">
           {CONSTANTS.STRINGS.RAW_QUERY_EXCECUTOR_DESCRIPTION}
         </p>
       </div>
@@ -120,7 +120,7 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
                       disabled={!sqlQuery.trim()}
                       variant="ghost"
                       size="icon"
-                      className="rounded p-1.5 text-slate-600 hover:text-slate-800 hover:bg-slate-100"
+                      className="rounded p-1.5 text-slate-600 hover:text-slate-800 hover:bg-surface-100"
                     >
                       <MdFormatAlignLeft size={14} />
                     </Button>
@@ -136,8 +136,8 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
                       variant="ghost"
                       size="icon"
                       className={`rounded p-1.5 ${wordWrap
-                        ? "text-primary bg-slate-100 hover:bg-slate-200"
-                        : "text-slate-600 hover:text-slate-800 hover:bg-slate-100"
+                        ? "text-primary bg-surface-100 hover:bg-surface-200"
+                        : "text-slate-600 hover:text-slate-800 hover:bg-surface-100"
                       }`}
                     >
                       <MdWrapText size={14} />
@@ -160,7 +160,7 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
                   onClick={handleExecuteQuery}
                   disabled={isExecuting || !sqlQuery.trim()}
                   loading={isExecuting}
-                  startIcon={!isExecuting && <FaPlay size={12} />}
+                  icon={!isExecuting && <FaPlay size={12} />}
                   size="sm"
                 >
                   {isExecuting ? "Executing..." : "Execute Query"}
@@ -171,7 +171,7 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
           <ResizableHandle withHandle={true} />
           <ResizablePanel defaultSize={80}>
             {executeQueryError && (
-              <div className="bg-red-50 border border-red-200 text-red-700 p-3 rounded m-3">
+              <div className="bg-destructive/10 border border-red-200 text-destructive p-3 rounded m-3">
                 <h3 className="text-base font-semibold text-red-800 mb-1">Error</h3>
                 <pre className="text-sm whitespace-pre-wrap">
                   {extractError(executeQueryError)}
@@ -183,7 +183,7 @@ export const PGSQLQueryExecutor = ({ tenantID, initialQuery }) => {
             }
 
             {!queryResults && !executeQueryError && !isExecuting && (
-              <div className="flex items-center justify-center h-full text-slate-500 p-3">
+              <div className="flex items-center justify-center h-full text-muted-foreground p-3">
                 {CONSTANTS.STRINGS.RAW_QUERY_EXCECUTOR_RESULT_PLACEHOLDER}
               </div>
             )}

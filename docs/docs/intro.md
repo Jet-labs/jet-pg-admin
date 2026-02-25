@@ -1,85 +1,55 @@
+# 🚀 Introduction to Jet Admin
+
+Welcome to **Jet Admin**, the ultimate open-source platform for PostgreSQL management and data visualization. Jet Admin is designed to bridge the gap between database administration and business intelligence, giving you a powerful, unified interface to manage your data and gain insights.
+
+## ✨ Why Jet Admin?
+
+PostgreSQL is incredibly powerful, but managing schemas, writing complex queries, and visualizing that data often requires multiple disconnected tools. Jet Admin brings it all together:
+
+- **Unified Interface**: Manage tables, views, triggers, and functions from one place.
+- **Dynamic Dashboards**: Create real-time visualizations with a drag-and-drop builder.
+- **AI-Powered**: Use LLMs to help you understand your schema and build queries.
+- **Enterprise-Ready**: Built-in multi-tenancy and robust role-based access control.
+
 ---
-sidebar_position: 1
+
+## 🗺️ Path to Mastery
+
+Follow these guides to get the most out of Jet Admin:
+
+### 1. Getting Started
+- **[Installation Guide](./setup/setup-frontend)**: Get up and running in minutes.
+- **[Core Concepts](./concepts/datasource)**: Understand data sources, queries, and charts.
+
+### 2. Architecture & Design
+- **[Architecture Overview](./concepts/architecture-overview)**: How the system works under the hood.
+- **[Backend Deep Dive](./concepts/backend-architecture)**: Exploring the Node.js / Express engine.
+- **[Frontend Deep Dive](./concepts/frontend-architecture)**: Inside the React power-house.
+
+### 3. Feature Guides
+- **[Database Management](./database-concepts/tables)**: Tables, Views, and Triggers.
+- **[Building Queries](./query)**: PostgreSQL, JavaScript, and REST APIs.
+- **[Data Visualization](./chart)**: Charts, Dashboards, and Widgets.
+
 ---
 
-# Jet Admin
+## 🛠️ Core Capabilities
 
-Welcome to Jet Admin, a powerful web-based PostgreSQL management and visualization platform.
+| Category | Features |
+| :--- | :--- |
+| **Database** | Insert, Update, Delete, Select, Bulk Ops, DDL (Create/Alter/Drop) |
+| **Queries** | SQL Editor, JS Queries, REST Integration, AI Assistant |
+| **Visualization** | 10+ Chart types, D&D Dashboards, Real-time updates |
+| **Security** | Firebase Auth (Google, Email), RBAC, Multi-tenancy |
 
-## Overview
+---
 
-Jet Admin is a comprehensive solution for managing PostgreSQL databases through an intuitive web interface. It combines robust database management capabilities with powerful visualization tools, making it ideal for both developers and operations teams.
+## 🤝 Contributing
 
-## Core Features
+We welcome contributions from the community! Check out our **[Contribution Guide](./contribution)** to get started.
 
-#### Database Management
-- **Data Manipulation Language**
-  - [x] Insert
-  - [x] Update
-  - [x] Delete
-  - [x] Select
-  - [x] Bulk Delete
-  - [x] Bulk Update
-  - [x] Bulk Insert
-- **Data Definition Language (DDL)**
-  - [x] Create
-  - [x] Alter
-  - [x] Drop
-  - [ ] Truncate
-
-#### Queries
-- **PostgreSQL Queries**
-  - [x] Create query
-  - [x] Edit query
-  - [x] Delete query
-  - [x] Run query
-  - [ ] Duplicate query
-- **Javascript-based Query**
-- **Rest API-based Query**
-
-#### Charts
-- [x] Line chart
-- [x] Bar chart
-- [x] Pie chart
-- [x] Radial chart
-- [x] Doughnut chart
-- [x] Polar chart
-- [x] Radar chart (new)
-- [x] Scatter chart (new)
-- [x] Bubble chart (new)
-
-#### Authentication
-- [x] Firebase Authentication
-  - [x] Google Authentication
-  - [x] Email Authentication
-  - [ ] Phone Authentication
-  - [ ] Facebook Authentication
-  - [ ] Twitter Authentication
-  - [ ] Github Authentication
-  - [ ] Apple Authentication
-  - [ ] Microsoft Authentication
-- [ ] JWT-based authentication
-
-#### Authorization
-- [x] Global roles
-- [x] Tenant specific roles
-- [x] Permissions (per API)
-- [x] Map permissions to roles
-- [x] Map roles to users
-- [ ] Asset level permissions
-
-### Topics to cover
-
-- **Setup:** To get started with the project, follow the instructions in the [Frontend Setup](#frontend-setup) and [Backend Setup](#backend-setup) sections to set up the frontend and backend components respectively.
-- [**Concepts**](#concepts)
-- [**Database Schemas**](#schemas)
-- [**Tables**](#tables)
-- [**Queries**](#queries)
-- [**Charts**](#charts)
-- [**Widgets**](#widgets)
-- [**Dashboards**](#dashboards)
-- [**Accounts**](#accounts)
-- [**Authentication**](#authentication)
-- [**Authorization**](#authorization)
-- [**Scheduling (coming soon)**](#scheduling)
+---
+<div align="center">
+  Generated with ❤️ by Jet Admin Team
+</div>
 

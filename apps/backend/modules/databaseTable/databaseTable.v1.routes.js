@@ -43,7 +43,7 @@ router.delete(
     .notEmpty()
     .withMessage("databaseTableName is required"),
   expressUtils.validationChecker,
-  authMiddleware.checkUserPermissions(["tenant:database:table:update"]),
+  authMiddleware.checkUserPermissions(["tenant:database:table:delete"]),
   databaseTableController.deleteDatabaseTableByName
 );
 router.get(

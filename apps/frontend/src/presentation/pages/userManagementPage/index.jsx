@@ -4,7 +4,7 @@ import { TenantUsersList } from "../../components/tenantUsersComponents/tenantUs
 import { CONSTANTS } from "../../../constants";
 import { MdOutlinePersonAddAlt } from "react-icons/md";
 import { useParams } from "react-router-dom";
-import Button from "../../components/ui/button";
+import { Button } from "../../components/ui/button";
 const UserManagementPage = () => {
   const { tenantID } = useParams();
   const [isAddTenantUserDialogOpen, setIsAddTenantUserDialogOpen] =
@@ -18,7 +18,7 @@ const UserManagementPage = () => {
   return (
     <div className="flex flex-col justify-start items-center w-full h-full ">
       <div className="flex flex-row items-center justify-between py-3 w-2/3 sm:w-full md:w-full lg:w-2/3">
-        <h1 className="text-xl font-bold text-slate-700">
+        <h1 className="text-xl font-bold text-foreground">
           {CONSTANTS.STRINGS.TENANT_USER_MANAGEMENT_TITLE}
         </h1>
         <Button

@@ -15,7 +15,7 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { getAllDatabaseTablesAPI } from "../../../data/apis/databaseTable";
 import { CONSTANTS } from "../../../constants";
-import Button from "../../components/ui/button";
+import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 import { Spinner } from "../../components/ui/spinner";
 import { extractError } from "../../../utils/error";
@@ -50,7 +50,7 @@ const TableLayoutLandingPage = () => {
   if (error) {
     return (
       <div className="p-4">
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded max-w-2xl mx-auto">
+        <div className="bg-destructive/10 border border-red-200 text-destructive px-4 py-3 rounded max-w-2xl mx-auto">
           <strong className="font-bold">Error loading tables: </strong>
           <span className="block sm:inline">{extractError(error)}</span>
         </div>
@@ -80,19 +80,19 @@ const TableLayoutLandingPage = () => {
     : allTables;
 
   return (
-    <div className="bg-gray-50 h-full w-full p-3 overflow-y-auto">
+    <div className="bg-surface-50 h-full w-full p-3 overflow-y-auto">
       {/* Header Section */}
-      <div className="bg-white rounded border border-slate-200 p-4 mb-3">
+      <div className="bg-card rounded border border-border p-4 mb-3">
         <div className="flex justify-between items-center">
           <div className="flex items-center">
-            <div className="w-10 h-10 rounded border border-slate-200 bg-slate-100 flex items-center justify-center text-slate-500 mr-3">
+            <div className="w-10 h-10 rounded border border-border bg-surface-100 flex items-center justify-center text-muted-foreground mr-3">
               <FaTable size={20} />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-700">
+              <h1 className="text-xl font-bold text-foreground">
                 Database Tables
               </h1>
-              <p className="text-gray-500 text-sm">
+              <p className="text-muted-foreground text-sm">
                 {databaseSchemaName} schema • {tableCount} tables
               </p>
             </div>
@@ -122,8 +122,8 @@ const TableLayoutLandingPage = () => {
         <StatCard
           title="Total Tables"
           count={tableCount}
-          icon={<FaTable className="text-blue-500" />}
-          iconBgClass="bg-blue-100"
+          icon={<FaTable className="text-primary" />}
+          iconBgClass="bg-primary/10"
           subtext={`${databaseSchemaName} schema`}
         />
         <StatCard
@@ -150,8 +150,8 @@ const TableLayoutLandingPage = () => {
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded border border-slate-200 p-4 mb-3">
-        <h2 className="text-base font-semibold text-slate-700 mb-3">
+      <div className="bg-card rounded border border-border p-4 mb-3">
+        <h2 className="text-base font-semibold text-foreground mb-3">
           Quick Actions
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -187,10 +187,10 @@ const TableLayoutLandingPage = () => {
       </div>
 
       {/* Tables List */}
-      <div className="bg-white rounded border border-slate-200">
-        <div className="p-4 border-b border-slate-200">
+      <div className="bg-card rounded border border-border">
+        <div className="p-4 border-b border-border">
           <div className="flex justify-between items-center mb-3">
-            <h2 className="text-base font-semibold text-slate-700">
+            <h2 className="text-base font-semibold text-foreground">
               All Tables ({tableCount})
             </h2>
           </div>
@@ -202,7 +202,7 @@ const TableLayoutLandingPage = () => {
               placeholder="Search tables..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 bg-gray-50"
+              className="pl-8 bg-surface-50"
             />
           </div>
         </div>
@@ -210,7 +210,7 @@ const TableLayoutLandingPage = () => {
           {filteredTables.length > 0 ? (
             <ul className="divide-y divide-slate-100">
               {filteredTables.map((table, index) => (
-                <li key={index} className="bg-white">
+                <li key={index} className="bg-card">
                   <Button
                     variant="ghost"
                     onClick={() =>
@@ -224,11 +224,11 @@ const TableLayoutLandingPage = () => {
                     }
                     className="w-full justify-start text-left p-3 h-auto hover:bg-primary/5"
                   >
-                    <div className="w-10 h-10 rounded bg-slate-100 text-slate-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors mr-3 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded bg-surface-100 text-slate-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors mr-3 flex items-center justify-center shrink-0">
                       <FaTable size={14} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-medium text-slate-700 truncate">
+                      <div className="text-sm font-medium text-foreground truncate">
                         {table.databaseTableName}
                       </div>
                       <div className="text-xs text-muted-foreground flex items-center gap-3 font-normal">
@@ -275,7 +275,7 @@ const TableLayoutLandingPage = () => {
               ))}
             </ul>
           ) : (
-            <div className="text-center text-gray-500 text-sm py-12">
+              <div className="text-center text-muted-foreground text-sm py-12">
               {searchQuery ? (
                 <div>
                   <FaSearch className="mx-auto mb-2 text-2xl text-gray-300" />
@@ -305,8 +305,8 @@ const TableLayoutLandingPage = () => {
           )}
         </div>
         {filteredTables.length > 0 && (
-          <div className="p-3 border-t border-slate-200 bg-gray-50">
-            <p className="text-xs text-gray-500 text-center">
+          <div className="p-3 border-t border-border bg-surface-50">
+            <p className="text-xs text-muted-foreground text-center">
               Showing {filteredTables.length} of {tableCount} tables
             </p>
           </div>

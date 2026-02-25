@@ -25,7 +25,7 @@ const ResizableHandle = ({ withHandle, className, ...props }) => {
 
   return (
     <ResizablePrimitive.PanelResizeHandle
-      className={`group relative flex w-px items-center justify-center bg-slate-200 transition-all duration-200 ease-in-out 
+      className={`group relative flex w-px items-center justify-center bg-border transition-all duration-200 ease-in-out 
         hover:bg-primary 
         data-[panel-group-direction=vertical]:h-px 
         data-[panel-group-direction=vertical]:w-full 
@@ -37,8 +37,8 @@ const ResizableHandle = ({ withHandle, className, ...props }) => {
       {...props}
     >
       {withHandle && (
-        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-sm border border-slate-200">
-          <GoGrabber className="!text-lg bg-slate-100 text-slate-800" />
+        <div className="z-10 flex h-4 w-3 items-center justify-center rounded-sm border border-border">
+          <GoGrabber className="!text-lg bg-secondary text-foreground" />
         </div>
       )}
     </ResizablePrimitive.PanelResizeHandle>

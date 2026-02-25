@@ -2,6 +2,7 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 
 export default {
+  darkMode: 'class',
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
@@ -55,17 +56,17 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         surface: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          300: '#cbd5e1',
-          400: '#94a3b8',
-          500: '#64748b',
-          600: '#475569',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617', // Slate-950
+          50: "hsl(var(--surface-50))",
+          100: "hsl(var(--surface-100))",
+          200: "hsl(var(--surface-200))",
+          300: "hsl(var(--surface-300))",
+          400: "hsl(var(--surface-400))",
+          500: "hsl(var(--surface-500))",
+          600: "hsl(var(--surface-600))",
+          700: "hsl(var(--surface-700))",
+          800: "hsl(var(--surface-800))",
+          900: "hsl(var(--surface-900))",
+          950: "hsl(var(--surface-950))",
         }
       },
       borderRadius: {

@@ -15,7 +15,7 @@ import { getDatabaseMetadataBySchemaAPI } from "../../../data/apis/database";
 import { extractError } from "../../../utils/error";
 import { Spinner } from "../../components/ui/spinner";
 import { CONSTANTS } from "../../../constants";
-import Button from "../../components/ui/button";
+import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
 
 import { QuickActionCard } from "../../components/ui/quickActionCard";
@@ -48,7 +48,7 @@ const DatabaseSchemaLandingPage = () => {
   if (error) {
     return (
       <div className="p-4">
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded max-w-2xl mx-auto">
+        <div className="bg-destructive/10 border border-red-200 text-destructive px-4 py-3 rounded max-w-2xl mx-auto">
           <strong className="font-bold">Error loading schema metadata: </strong>
           <span className="block sm:inline">{extractError(error)}</span>
         </div>
@@ -69,19 +69,19 @@ const DatabaseSchemaLandingPage = () => {
     : allTables.slice(0, 8);
 
   return (
-    <div className="bg-gray-50 h-full w-full p-3 overflow-y-auto">
+    <div className="bg-surface-50 h-full w-full p-3 overflow-y-auto">
       {/* Header Section */}
-      <div className="bg-white rounded border border-slate-200 p-4 mb-3">
+      <div className="bg-card rounded border border-border p-4 mb-3">
         <div className="flex justify-between items-center">
           <div className="flex items-center">
-            <div className="w-10 h-10 rounded border border-slate-200 bg-slate-100 flex items-center justify-center text-slate-500 mr-3">
+            <div className="w-10 h-10 rounded border border-border bg-surface-100 flex items-center justify-center text-muted-foreground mr-3">
               <FaDatabase size={20} />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-700">
+              <h1 className="text-xl font-bold text-foreground">
                 {databaseSchemaName}
               </h1>
-              <p className="text-gray-500 text-sm">Schema Overview</p>
+              <p className="text-muted-foreground text-sm">Schema Overview</p>
             </div>
           </div>
           <Button
@@ -100,8 +100,8 @@ const DatabaseSchemaLandingPage = () => {
         <StatCard
           title="Tables"
           count={tableCount}
-          icon={<FaTable className="text-blue-500" />}
-          iconBgClass="bg-blue-100"
+          icon={<FaTable className="text-primary" />}
+          iconBgClass="bg-primary/10"
           subtext="Active Tables"
           onClick={() => navigate(CONSTANTS.ROUTES.VIEW_DATABASE_TABLES.path(tenantID, databaseSchemaName))}
         />
@@ -142,8 +142,8 @@ const DatabaseSchemaLandingPage = () => {
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Quick Actions */}
-        <div className="lg:col-span-2 bg-white rounded border border-slate-200 p-4">
-          <h2 className="text-lg font-medium text-slate-700 mb-3">
+        <div className="lg:col-span-2 bg-card rounded border border-border p-4">
+          <h2 className="text-lg font-medium text-foreground mb-3">
             Quick Actions
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -172,10 +172,10 @@ const DatabaseSchemaLandingPage = () => {
         </div>
 
         {/* Tables List */}
-        <div className="bg-white rounded border border-slate-200 flex flex-col">
-          <div className="p-4 border-b border-slate-200">
+        <div className="bg-card rounded border border-border flex flex-col">
+          <div className="p-4 border-b border-border">
             <div className="flex justify-between items-center mb-3">
-              <h2 className="text-lg font-medium text-slate-700">
+              <h2 className="text-lg font-medium text-foreground">
                 Tables
               </h2>
               <Button
@@ -196,7 +196,7 @@ const DatabaseSchemaLandingPage = () => {
                 placeholder="Search tables..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 bg-gray-50"
+                className="pl-8 bg-surface-50"
               />
             </div>
           </div>
@@ -204,17 +204,17 @@ const DatabaseSchemaLandingPage = () => {
             {filteredTables.length > 0 ? (
               <ul className="space-y-1">
                 {filteredTables.map((table, index) => (
-                  <li key={index} className="bg-white">
+                  <li key={index} className="bg-card">
                     <Button
                       variant="ghost"
                       onClick={() => navigate(`tables/${table.databaseTableName}`)}
                       className="w-full justify-start p-2 h-auto hover:bg-primary/10"
                     >
-                      <div className="w-8 h-8 rounded bg-slate-100 text-slate-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors mr-2 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded bg-surface-100 text-slate-400 group-hover:text-primary group-hover:bg-primary/10 transition-colors mr-2 flex items-center justify-center shrink-0">
                         <FaTable size={12} />
                       </div>
                       <div className="flex-1 min-w-0 text-left">
-                        <div className="text-sm font-medium text-slate-700 truncate">
+                        <div className="text-sm font-medium text-foreground truncate">
                           {table.databaseTableName}
                         </div>
                         <div className="text-xs text-muted-foreground font-normal">
@@ -226,14 +226,14 @@ const DatabaseSchemaLandingPage = () => {
                 ))}
               </ul>
             ) : (
-              <div className="text-center text-gray-500 text-sm py-8">
+                <div className="text-center text-muted-foreground text-sm py-8">
                 {searchQuery ? "No tables found" : "No tables in this schema"}
               </div>
             )}
           </div>
           {allTables.length > 8 && !searchQuery && (
-            <div className="p-2 border-t border-slate-200 bg-white">
-              <p className="text-xs text-gray-500 text-center">
+            <div className="p-2 border-t border-border bg-card">
+              <p className="text-xs text-muted-foreground text-center">
                 Showing 8 of {allTables.length} tables
               </p>
             </div>

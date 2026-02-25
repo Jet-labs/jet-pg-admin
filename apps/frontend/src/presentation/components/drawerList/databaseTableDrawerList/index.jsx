@@ -4,7 +4,9 @@ import { CONSTANTS } from "../../../../constants";
 import { useDatabaseTablesState } from "../../../../logic/contexts/databaseTablesContext";
 import { NoEntityUI } from "../../ui/noEntityUI";
 import { Button } from "../../ui/button";
+import { Text } from "../../ui/typography";
 import React from "react";
+import { PlusOutlined } from "@ant-design/icons";
 
 export const DatabaseTableDrawerList = () => {
   const { isLoadingDatabaseTables, isFetchingDatabaseTables, databaseTables } =
@@ -20,29 +22,30 @@ export const DatabaseTableDrawerList = () => {
   };
 
   return (
-    <div className=" bg-white   h-[calc(100vh-48px)] overflow-hidden p-2 w-full">
+    <div className="bg-surface-50 h-[calc(100vh-48px)] overflow-hidden flex flex-col p-3 w-full">
       <Button
         onClick={_navigateToAddMoreTable}
-        variant="soft-primary"
-        className="w-full mb-2"
-        startIcon={<FaPlus />}
+        variant="outlined"
+        size="middle"
+        className="mb-4"
+        icon={<PlusOutlined />}
       >
+
         {CONSTANTS.STRINGS.ADD_TABLE_BUTTON_TEXT}
       </Button>
 
       {isLoadingDatabaseTables || isFetchingDatabaseTables ? (
-        <div role="status" className=" animate-pulse w-full">
-          <div className="h-6 bg-gray-200 rounded   mb-2 w-full"></div>
-          <div className="h-6 bg-gray-200 rounded   mb-2 w-full"></div>
-          <div className="h-6 bg-gray-200 rounded   mb-2 w-full"></div>
-          <div className="h-6 bg-gray-200 rounded   mb-2 w-full"></div>
+        <div role="status" className="animate-pulse w-full flex-1 overflow-y-auto pr-1 space-y-2">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="h-9 bg-surface-100 rounded-md w-full"></div>
+          ))}
         </div>
       ) : databaseTables && databaseTables.length > 0 ? (
-          <div className="h-full w-full overflow-y-auto pb-10">
+          <div className="flex-1 w-full overflow-y-auto pr-1 pb-10 space-y-1">
           {databaseTables.map((databaseTable) => {
             const key = `databaseTable_${databaseTable.databaseTableName}`;
             const isActive =
-              routeParam?.databaseTableName == databaseTable.databaseTableName;
+              routeParam?.databaseTableName === databaseTable.databaseTableName;
 
             return (
               <Link
@@ -51,38 +54,33 @@ export const DatabaseTableDrawerList = () => {
                   databaseSchemaName,
                   databaseTable.databaseTableName
                 )}
-                // to={"/"}
                 key={key}
-                className="block mb-2 focus:outline-none "
+                className="block focus:outline-none"
               >
                 <div
-                  className={`flex items-center gap-2 px-2 py-1 rounded hover:bg-gray-100 ${
-                    isActive ? "bg-primary/10" : "bg-white text-gray-700"
+                  className={`flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${isActive
+                    ? "bg-primary/10"
+                    : "hover:bg-surface-100/80 text-muted-foreground hover:text-foreground"
                   }`}
                 >
-                  <div className="!w-[16px]">
-                    <FaTable
-                      className={`w-[16px] h-[16px] ${
-                        isActive ? "text-primary" : "text-slate-600"
+                  <FaTable
+                    size={14}
+                    className={`shrink-0 ${isActive ? "text-primary" : "opacity-60"
                       }`}
-                    />
-                  </div>
-
-                  <span
-                    className={`font-medium text-sm truncate ${
-                      isActive ? "font-bold" : ""
-                    } `}
+                  />
+                  <Text
+                    className={`truncate ${isActive ? "text-primary font-medium" : "text-inherit"}`}
+                    size="sm"
                   >
-                    {/* {StringUtils.truncateName(databaseTable.databaseTableName, 15)} */}
                     {databaseTable.databaseTableName}
-                  </span>
+                  </Text>
                 </div>
               </Link>
             );
           })}
         </div>
       ) : (
-        <div className=" text-gray-500 dark:text-gray-400">
+            <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground/60 p-4 text-center">
           <NoEntityUI message={CONSTANTS.STRINGS.TABLE_DRAWER_LIST_NO_TABLE} />
         </div>
       )}
